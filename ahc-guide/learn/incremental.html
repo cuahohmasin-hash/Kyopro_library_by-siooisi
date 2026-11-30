@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="変更で影響を受ける部分だけを計算し直す差分計算と、不採用の変更を元に戻す巻き戻し（undo）。集計値の持ち方、影響範囲の見つけ方、検証の仕方。">
+<meta name="generator" content="ahc-guide build.py">
+<title>差分計算と巻き戻し | AHC 道しるべ</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script>try{var t=localStorage.getItem('ahcg-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../assets/app.js" defer></script>
+</head>
+<body data-page="learn/incremental" data-root="../">
+<a class="skip" href="#main">本文へ移動</a>
+<header class="topbar">
+<button type="button" class="icon-btn menu-btn" aria-label="メニューを開閉" aria-expanded="false" aria-controls="sidebar">☰</button>
+<a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">道</span><span class="brand-text">AHC 道しるべ<small>ヒューリスティックの考え方と手順</small></span></a>
+<div class="search"><input type="search" id="q" placeholder="検索（/ で移動）例: 焼きなまし 温度" autocomplete="off" aria-label="サイト内検索" aria-controls="search-results"><div id="search-results" class="search-results" role="listbox" hidden></div></div>
+<button type="button" class="icon-btn theme-btn" aria-label="ライト/ダーク切り替え" title="ライト/ダーク切り替え">◐</button>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="サイトの目次"><a class="side-home" href="../index.html">トップ</a>
+<details class="side-sec" data-sec="start"><summary>はじめに</summary><ul><li><a href="../start/what-is-ahc.html" data-page="start/what-is-ahc">AHCとは</a></li><li><a href="../start/ai-rules.html" data-page="start/ai-rules">AI利用ルール（必読）</a></li><li><a href="../start/setup.html" data-page="start/setup">環境構築・ローカル実行</a></li><li><a href="../start/roadmap.html" data-page="start/roadmap">学習ロードマップ</a></li></ul></details>
+<details class="side-sec" data-sec="think"><summary>考え方・進め方</summary><ul><li><a href="../think/process.html" data-page="think/process">段階的な思考の道筋</a></li><li><a href="../think/read-problem.html" data-page="think/read-problem">問題の読み方・得点分析</a></li><li><a href="../think/choose-method.html" data-page="think/choose-method">手法の選び方</a></li><li><a href="../think/evaluation.html" data-page="think/evaluation">評価関数の作り方</a></li><li><a href="../think/when-stuck.html" data-page="think/when-stuck">詰まったときの問いリスト</a></li><li><a href="../think/review.html" data-page="think/review">コンテスト後の復習</a></li></ul></details>
+<details class="side-sec" data-sec="learn" open><summary>教科書・基礎</summary><ul><li><a href="../learn/baseline.html" data-page="learn/baseline">有効な解を出す</a></li><li><a href="../learn/greedy.html" data-page="learn/greedy">貪欲法</a></li><li><a href="../learn/time-random.html" data-page="learn/time-random">時間管理と乱数</a></li><li><a href="../learn/hill-climbing.html" data-page="learn/hill-climbing">山登り法</a></li><li><a href="../learn/simulated-annealing.html" data-page="learn/simulated-annealing">焼きなまし法</a></li><li><a href="../learn/sa-tuning.html" data-page="learn/sa-tuning">焼きなましの調整</a></li><li><a href="../learn/beam-search.html" data-page="learn/beam-search">ビームサーチ</a></li><li><a href="../learn/beam-advanced.html" data-page="learn/beam-advanced">ビームサーチの改善</a></li><li><a href="../learn/multistart-chokudai.html" data-page="learn/multistart-chokudai">多点スタート・chokudaiサーチ</a></li><li><a href="../learn/incremental.html" data-page="learn/incremental" aria-current="page">差分計算と巻き戻し</a></li><li><a href="../learn/speedup.html" data-page="learn/speedup">高速化の基本</a></li><li><a href="../learn/experiments.html" data-page="learn/experiments">実験の回し方</a></li></ul></details>
+<details class="side-sec" data-sec="adv"><summary>教科書・応用</summary><ul><li><a href="../adv/lns.html" data-page="adv/lns">破壊再構築（LNS）</a></li><li><a href="../adv/routing.html" data-page="adv/routing">経路・巡回の問題</a></li><li><a href="../adv/grid.html" data-page="adv/grid">グリッド問題の典型</a></li><li><a href="../adv/estimation.html" data-page="adv/estimation">推定・インタラクティブ問題</a></li><li><a href="../adv/exact-subproblem.html" data-page="adv/exact-subproblem">部分問題を厳密に解く</a></li><li><a href="../adv/turn-based.html" data-page="adv/turn-based">ターン制・オンライン問題</a></li></ul></details>
+<details class="side-sec" data-sec="contest"><summary>コンテスト中</summary><ul><li><a href="../contest/short-playbook.html" data-page="contest/short-playbook">短期の手順書（4時間）</a></li><li><a href="../contest/long-playbook.html" data-page="contest/long-playbook">長期の手順書（約10日）</a></li><li><a href="../contest/submit-check.html" data-page="contest/submit-check">提出前チェックリスト</a></li><li><a href="../contest/reverse-index.html" data-page="contest/reverse-index">困ったときの逆引き</a></li></ul></details>
+<details class="side-sec" data-sec="tpl"><summary>C++テンプレ</summary><ul><li><a href="../tpl/index.html" data-page="tpl/index">テンプレ一覧と注意</a></li><li><a href="../tpl/basic.html" data-page="tpl/basic">基本骨組み</a></li><li><a href="../tpl/sa.html" data-page="tpl/sa">焼きなましテンプレ</a></li><li><a href="../tpl/beam.html" data-page="tpl/beam">ビームサーチテンプレ</a></li></ul></details>
+<details class="side-sec" data-sec="problems"><summary>過去問</summary><ul><li><a href="../problems/index.html" data-page="problems/index">過去問カタログ</a></li><li><a href="../problems/practice.html" data-page="problems/practice">手法別の練習セット</a></li></ul></details>
+<details class="side-sec" data-sec="retro"><summary>自分のAHC振り返り</summary><ul><li><a href="../retro/index.html" data-page="retro/index">振り返りの一覧</a></li><li><a href="../retro/ahc046.html" data-page="retro/ahc046">AHC046 Skating with Blocks</a></li><li><a href="../retro/ahc063.html" data-page="retro/ahc063">AHC063 Colorful Ouroboros</a></li><li><a href="../retro/ahc064.html" data-page="retro/ahc064">AHC064 Non-Crossing Railcar Rearrangement</a></li><li><a href="../retro/ahc065.html" data-page="retro/ahc065">AHC065 Conveyor Design</a></li><li><a href="../retro/ahc066.html" data-page="retro/ahc066">AHC066 Macro Controller</a></li><li><a href="../retro/ahc067.html" data-page="retro/ahc067">AHC067 Castle Renovation with Linked Doors</a></li><li><a href="../retro/ahc068.html" data-page="retro/ahc068">AHC068 Rectangle Swap</a></li><li><a href="../retro/ahc069.html" data-page="retro/ahc069">AHC069 Picnic</a></li><li><a href="../retro/ahc071.html" data-page="retro/ahc071">AHC071 Brick Cover</a></li><li><a href="../retro/ahc072.html" data-page="retro/ahc072">AHC072 Somersault Slimes</a></li><li><a href="../retro/ahc073.html" data-page="retro/ahc073">AHC073 Circles of Inversion</a></li><li><a href="../retro/ahc074.html" data-page="retro/ahc074">AHC074 Layered Barcode Display</a></li><li><a href="../retro/ahc075.html" data-page="retro/ahc075">AHC075 Testcase Generation</a></li></ul></details>
+<details class="side-sec" data-sec="ref"><summary>資料</summary><ul><li><a href="../ref/resources.html" data-page="ref/resources">学習資料リンク集</a></li><li><a href="../ref/glossary.html" data-page="ref/glossary">用語集</a></li><li><a href="../ref/about.html" data-page="ref/about">このサイトについて</a></li></ul></details></aside>
+<main id="main" tabindex="-1">
+<article class="content">
+<p class="crumbs"><a href="../index.html">トップ</a> › 教科書・基礎</p>
+<h1>差分計算と巻き戻し</h1>
+<p class="page-meta">基礎 · 読む目安 20分</p>
+<p class="lead">山登り・焼きなまし・ビームサーチの速さは、ほぼ<strong>1回の評価の速さ</strong>で決まります。変更のたびに全部を計算し直すのではなく、<strong>変わった所だけ</strong>を計算するのが<a class="term" href="../ref/glossary.html#g-delta" data-tip="変更で影響を受ける部分だけを計算し直して、評価の変化を求めること。">差分計算</a>です。1回の試行が 100 倍速くなれば、同じ時間で 100 倍の改善を試せます。</p>
+
+<div class="keypoints"><p class="kp-title">この章で分かること</p><ul>
+<li>差分計算の考え方（影響範囲と集計値）</li>
+<li>2つの書き方：適用せずに差分を計算する／適用してから計算し、だめなら巻き戻す</li>
+<li>差分計算のバグを見つける方法</li>
+</ul></div>
+
+<h2 id="idea"><a class="anchor" href="#idea" aria-hidden="true">#</a>考え方: 何が変わるか</h2>
+<ol class="steps">
+<li><strong>評価を部品の和に分ける</strong>：巡回路なら「辺の長さの和」、グループ分けなら「各グループのずれの和」。</li>
+<li><strong>変更で変わる部品を見つける</strong>：2-opt なら2本の辺、荷物の移動なら2台のトラック。これを<strong>影響範囲</strong>と呼ぶ。</li>
+<li><strong>影響範囲だけ計算し直す</strong>：変わる前の値を引いて、変わった後の値を足す。</li>
+</ol>
+<table>
+<thead><tr><th>問題と近傍</th><th>影響範囲</th><th>全計算</th><th>差分</th></tr></thead>
+<tbody>
+<tr><td>巡回路の 2-opt</td><td>辺 2 本</td><td>O(N)</td><td>O(1)</td></tr>
+<tr><td>荷物を別のトラックへ</td><td>トラック 2 台</td><td>O(N)</td><td>O(1)</td></tr>
+<tr><td>グリッドの1マスを変える</td><td>周りのマス</td><td>O(N^2)</td><td>O(1)〜O(周り)</td></tr>
+<tr><td>1行を作り直す（<a class="contest" href="../problems/index.html#ahc071" data-tip="AHC071 Brick Cover：壁の手前にレンガを積み、床の穴をすべて覆う。レンガのコストを小さくする。">AHC071</a> の11位解）</td><td>その行より下</td><td>O(H·W)</td><td>変化が止まった所で打ち切り</td></tr>
+</tbody>
+</table>
+
+<h2 id="aggregate"><a class="anchor" href="#aggregate" aria-hidden="true">#</a>集計値を持っておく</h2>
+<p>差分計算のために、解そのものとは別に<strong>集計値</strong>を持ちます。</p>
+<div class="codeblock" data-lang="cpp"><div class="code-bar"><span class="code-title">templates/sa_skeleton.cpp — state</span><span class="code-actions"><a class="code-file" href="../templates/sa_skeleton.cpp">ファイルを開く</a><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code><span class="tk-c">// ★ 解と、差分計算のための集計値をまとめて持つ</span>
+<span class="tk-k">struct</span> State {
+    <span class="tk-t">vector</span>&lt;<span class="tk-k">int</span>&gt; bin;  <span class="tk-c">// bin[i] = 荷物 i を積むトラック</span>
+    <span class="tk-t">vector</span>&lt;<span class="tk-t">ll</span>&gt; load;  <span class="tk-c">// load[k] = トラック k の積載量（bin から計算できるが、毎回数えると遅いので持つ）</span>
+    <span class="tk-t">ll</span> cost = <span class="tk-n">0</span>;      <span class="tk-c">// 評価値 = sum_k load[k]^2（合計は一定なので、ずれの二乗和の最小化と同じ）</span>
+
+    <span class="tk-k">void</span> init_greedy() {  <span class="tk-c">// 初期解: 重い順に、いま一番軽いトラックへ</span>
+        <span class="tk-t">vector</span>&lt;<span class="tk-k">int</span>&gt; order(N);
+        iota(order.begin(), order.end(), <span class="tk-n">0</span>);
+        sort(order.begin(), order.end(), [](<span class="tk-k">int</span> a, <span class="tk-k">int</span> b) { <span class="tk-k">return</span> W[a] &gt; W[b]; });
+        bin.assign(N, <span class="tk-n">0</span>);
+        load.assign(K, <span class="tk-n">0</span>);
+        <span class="tk-k">for</span> (<span class="tk-k">int</span> i : order) {
+            <span class="tk-k">int</span> k = <span class="tk-k">int</span>(min_element(load.begin(), load.end()) - load.begin());
+            bin[i] = k;
+            load[k] += W[i];
+        }
+        cost = <span class="tk-n">0</span>;
+        <span class="tk-k">for</span> (<span class="tk-t">ll</span> l : load) cost += l * l;
+    }
+};</code></pre></div>
+<p><code>load[k]</code>（各トラックの積載量）は <code>bin</code> から計算できますが、毎回数え直すと遅いので持っておきます。変更するときは、解と集計値の<strong>両方</strong>を必ず一緒に更新します。</p>
+
+<h2 id="two-ways"><a class="anchor" href="#two-ways" aria-hidden="true">#</a>2つの書き方</h2>
+<h3 id="no-apply"><a class="anchor" href="#no-apply" aria-hidden="true">#</a>A. 適用せずに差分を計算する</h3>
+<p>変更前の値と変更内容から、変化量を式で求めます。採用したときだけ適用するので、巻き戻しが要りません。</p>
+<div class="codeblock" data-lang="cpp"><div class="code-bar"><span class="code-title">templates/sa_skeleton.cpp — delta</span><span class="code-actions"><a class="code-file" href="../templates/sa_skeleton.cpp">ファイルを開く</a><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code><span class="tk-c">// ★ 適用せずに評価値の変化量を計算する（変わるのはトラック 2 台分だけ → O(1)）</span>
+<span class="tk-t">ll</span> delta(<span class="tk-k">const</span> State&amp; s, <span class="tk-k">const</span> Move&amp; m) {
+    <span class="tk-k">if</span> (m.type == Move::RELOCATE) {
+        <span class="tk-t">ll</span> w = W[m.i], a = s.load[m.from], b = s.load[m.to];
+        <span class="tk-c">// (a-w)^2 + (b+w)^2 - a^2 - b^2</span>
+        <span class="tk-k">return</span> <span class="tk-n">2</span> * w * (b - a + w);
+    }
+    <span class="tk-k">int</span> ka = s.bin[m.i], kb = s.bin[m.j];
+    <span class="tk-t">ll</span> d = W[m.j] - W[m.i];  <span class="tk-c">// トラック ka は d 増え、kb は d 減る</span>
+    <span class="tk-t">ll</span> a = s.load[ka], b = s.load[kb];
+    <span class="tk-c">// (a+d)^2 + (b-d)^2 - a^2 - b^2</span>
+    <span class="tk-k">return</span> <span class="tk-n">2</span> * d * (a - b + d);
+}</code></pre></div>
+<h3 id="apply-undo"><a class="anchor" href="#apply-undo" aria-hidden="true">#</a>B. 適用してから計算し、だめなら巻き戻す</h3>
+<p>変化量を式で書くのが難しいとき（影響が連鎖するときなど）は、実際に変更を適用し、影響範囲を計算し直し、不採用なら元に戻します。元に戻す操作を<a class="term" href="../ref/glossary.html#g-undo" data-tip="不採用にした変更を取り消して、元の状態に戻すこと。">巻き戻し</a>（undo）と呼びます。</p>
+<div class="codeblock" data-lang="cpp"><div class="code-bar"><span class="code-title">templates/sa_skeleton.cpp — apply</span><span class="code-actions"><a class="code-file" href="../templates/sa_skeleton.cpp">ファイルを開く</a><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code><span class="tk-c">// ★ 変更の適用と取り消し。delta を適用せずに計算できない問題では、</span>
+<span class="tk-c">//    「apply → 評価値を計算 → 不採用なら undo」という使い方をする（巻き戻し方式）。</span>
+<span class="tk-k">void</span> apply(State&amp; s, <span class="tk-k">const</span> Move&amp; m, <span class="tk-t">ll</span> d) {
+    <span class="tk-k">if</span> (m.type == Move::RELOCATE) {
+        s.load[m.from] -= W[m.i];
+        s.load[m.to] += W[m.i];
+        s.bin[m.i] = m.to;
+    } <span class="tk-k">else</span> {
+        <span class="tk-k">int</span> ka = s.bin[m.i], kb = s.bin[m.j];
+        <span class="tk-t">ll</span> diff = W[m.j] - W[m.i];
+        s.load[ka] += diff;
+        s.load[kb] -= diff;
+        swap(s.bin[m.i], s.bin[m.j]);
+    }
+    s.cost += d;
+}
+<span class="tk-k">void</span> undo(State&amp; s, <span class="tk-k">const</span> Move&amp; m, <span class="tk-t">ll</span> d) {
+    <span class="tk-k">if</span> (m.type == Move::RELOCATE) {
+        Move back = m;
+        swap(back.from, back.to);
+        apply(s, back, -d);
+    } <span class="tk-k">else</span> {
+        apply(s, m, -d);  <span class="tk-c">// 交換はもう一度同じ交換をすれば元に戻る</span>
+    }
+}</code></pre></div>
+<ul>
+<li>交換のように「もう一度同じ変更をすれば戻る」ものは簡単。</li>
+<li>複雑な変更は、変える前の値をスタックに積んでおき、逆順に戻す。</li>
+<li>状態全体をコピーして戻すのは最後の手段（重い）。</li>
+</ul>
+
+<h2 id="verify"><a class="anchor" href="#verify" aria-hidden="true">#</a>差分計算のバグを見つける</h2>
+<p>差分計算は間違えやすく、間違っていても「なんとなく動く」ので気づきにくいのが怖い所です。必ず次の2つを確かめます。</p>
+<ol class="steps">
+<li><strong>差分の値＝全計算の値</strong>：デバッグ用に、変更のたびに評価を全部計算し直し、差分で求めた値と比べる。小さいケースで数万回試して一致すれば安心。</li>
+<li><strong>巻き戻しで完全に戻る</strong>：ランダムな変更を apply → undo して、解と集計値が元と一致するか確かめる。</li>
+</ol>
+<div class="codeblock" data-lang="cpp"><div class="code-bar"><span class="code-title">sa_skeleton.cpp の main にある確認（抜粋）</span><span class="code-actions"><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code>State copy = s;
+<span class="tk-k">for</span> (<span class="tk-k">int</span> t = <span class="tk-n">0</span>; t &lt; <span class="tk-n">1000</span>; ++t) {
+    Move m;
+    <span class="tk-k">if</span> (!propose(s, r, m)) <span class="tk-k">continue</span>;
+    <span class="tk-t">ll</span> d = delta(s, m);
+    apply(s, m, d);
+    undo(s, m, d);
+}
+assert(copy.bin == s.bin &amp;&amp; copy.load == s.load &amp;&amp; copy.cost == s.cost);</code></pre></div>
+<div class="box tip">
+<p class="box-title">デバッグ用のスイッチを作っておく</p>
+<p><code>constexpr bool DEBUG_CHECK = false;</code> のようなスイッチで、全計算との比較を有効・無効にできるようにしておくと、改良のたびに気軽に確かめられます。提出前に無効にするのを忘れずに。</p>
+</div>
+
+<h2 id="beyond"><a class="anchor" href="#beyond" aria-hidden="true">#</a>もっと先へ</h2>
+<ul>
+<li><strong>部分的に打ち切る</strong>：計算の途中で「もう採用されない」と分かったら止める（焼きなましの閾値を先に決める方法、<a href="../learn/sa-tuning.html#speed">高速化</a>）。</li>
+<li><strong>前計算</strong>：距離表（全点間の BFS 距離など）を最初に作っておくと、差分の中で O(1) で引ける。</li>
+<li><strong>操作の連鎖</strong>：1つの変更が次々に影響する問題では、「変化が止まったら打ち切る」（<a class="contest" href="../problems/index.html#ahc071" data-tip="AHC071 Brick Cover：壁の手前にレンガを積み、床の穴をすべて覆う。レンガのコストを小さくする。">AHC071</a> の11位解）。</li>
+</ul>
+
+<label class="read-mark"><input type="checkbox" data-read="learn/incremental"> このページを読んだ（ブラウザに記録）</label>
+<nav class="prev-next" aria-label="前後のページ"><a class="pn prev" href="../learn/multistart-chokudai.html"><small>前へ</small>多点スタートと chokudai サーチ</a><a class="pn next" href="../learn/speedup.html"><small>次へ</small>高速化の基本</a></nav>
+</article>
+<nav class="toc" aria-label="このページの目次"><p>このページの目次</p><ul><li class="toc-2"><a href="#idea">考え方: 何が変わるか</a></li><li class="toc-2"><a href="#aggregate">集計値を持っておく</a></li><li class="toc-2"><a href="#two-ways">2つの書き方</a></li><li class="toc-3"><a href="#no-apply">A. 適用せずに差分を計算する</a></li><li class="toc-3"><a href="#apply-undo">B. 適用してから計算し、だめなら巻き戻す</a></li><li class="toc-2"><a href="#verify">差分計算のバグを見つける</a></li><li class="toc-2"><a href="#beyond">もっと先へ</a></li></ul></nav>
+</main>
+</div>
+<footer class="footer"><p>AHC 道しるべ — 生成AI（Claude）が作成した学習資料です。コンテスト中に使う前に <a href="../start/ai-rules.html">AI利用ルール</a> を確認してください。</p><p>build 2026-12-01 · <a href="https://github.com/cuahohmasin-hash/Kyopro_library_by-siooisi" target="_blank" rel="noopener">GitHub</a></p></footer>
+<div id="tip" class="tip-pop" role="tooltip" hidden></div>
+</body>
+</html>

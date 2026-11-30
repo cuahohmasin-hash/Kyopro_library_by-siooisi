@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="手法ごとに、練習に向いた過去問をおすすめ順に並べたセット。各問題で何を意識して練習するかつき。">
+<meta name="generator" content="ahc-guide build.py">
+<title>手法別の練習セット | AHC 道しるべ</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script>try{var t=localStorage.getItem('ahcg-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../assets/app.js" defer></script>
+</head>
+<body data-page="problems/practice" data-root="../">
+<a class="skip" href="#main">本文へ移動</a>
+<header class="topbar">
+<button type="button" class="icon-btn menu-btn" aria-label="メニューを開閉" aria-expanded="false" aria-controls="sidebar">☰</button>
+<a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">道</span><span class="brand-text">AHC 道しるべ<small>ヒューリスティックの考え方と手順</small></span></a>
+<div class="search"><input type="search" id="q" placeholder="検索（/ で移動）例: 焼きなまし 温度" autocomplete="off" aria-label="サイト内検索" aria-controls="search-results"><div id="search-results" class="search-results" role="listbox" hidden></div></div>
+<button type="button" class="icon-btn theme-btn" aria-label="ライト/ダーク切り替え" title="ライト/ダーク切り替え">◐</button>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="サイトの目次"><a class="side-home" href="../index.html">トップ</a>
+<details class="side-sec" data-sec="start"><summary>はじめに</summary><ul><li><a href="../start/what-is-ahc.html" data-page="start/what-is-ahc">AHCとは</a></li><li><a href="../start/ai-rules.html" data-page="start/ai-rules">AI利用ルール（必読）</a></li><li><a href="../start/setup.html" data-page="start/setup">環境構築・ローカル実行</a></li><li><a href="../start/roadmap.html" data-page="start/roadmap">学習ロードマップ</a></li></ul></details>
+<details class="side-sec" data-sec="think"><summary>考え方・進め方</summary><ul><li><a href="../think/process.html" data-page="think/process">段階的な思考の道筋</a></li><li><a href="../think/read-problem.html" data-page="think/read-problem">問題の読み方・得点分析</a></li><li><a href="../think/choose-method.html" data-page="think/choose-method">手法の選び方</a></li><li><a href="../think/evaluation.html" data-page="think/evaluation">評価関数の作り方</a></li><li><a href="../think/when-stuck.html" data-page="think/when-stuck">詰まったときの問いリスト</a></li><li><a href="../think/review.html" data-page="think/review">コンテスト後の復習</a></li></ul></details>
+<details class="side-sec" data-sec="learn"><summary>教科書・基礎</summary><ul><li><a href="../learn/baseline.html" data-page="learn/baseline">有効な解を出す</a></li><li><a href="../learn/greedy.html" data-page="learn/greedy">貪欲法</a></li><li><a href="../learn/time-random.html" data-page="learn/time-random">時間管理と乱数</a></li><li><a href="../learn/hill-climbing.html" data-page="learn/hill-climbing">山登り法</a></li><li><a href="../learn/simulated-annealing.html" data-page="learn/simulated-annealing">焼きなまし法</a></li><li><a href="../learn/sa-tuning.html" data-page="learn/sa-tuning">焼きなましの調整</a></li><li><a href="../learn/beam-search.html" data-page="learn/beam-search">ビームサーチ</a></li><li><a href="../learn/beam-advanced.html" data-page="learn/beam-advanced">ビームサーチの改善</a></li><li><a href="../learn/multistart-chokudai.html" data-page="learn/multistart-chokudai">多点スタート・chokudaiサーチ</a></li><li><a href="../learn/incremental.html" data-page="learn/incremental">差分計算と巻き戻し</a></li><li><a href="../learn/speedup.html" data-page="learn/speedup">高速化の基本</a></li><li><a href="../learn/experiments.html" data-page="learn/experiments">実験の回し方</a></li></ul></details>
+<details class="side-sec" data-sec="adv"><summary>教科書・応用</summary><ul><li><a href="../adv/lns.html" data-page="adv/lns">破壊再構築（LNS）</a></li><li><a href="../adv/routing.html" data-page="adv/routing">経路・巡回の問題</a></li><li><a href="../adv/grid.html" data-page="adv/grid">グリッド問題の典型</a></li><li><a href="../adv/estimation.html" data-page="adv/estimation">推定・インタラクティブ問題</a></li><li><a href="../adv/exact-subproblem.html" data-page="adv/exact-subproblem">部分問題を厳密に解く</a></li><li><a href="../adv/turn-based.html" data-page="adv/turn-based">ターン制・オンライン問題</a></li></ul></details>
+<details class="side-sec" data-sec="contest"><summary>コンテスト中</summary><ul><li><a href="../contest/short-playbook.html" data-page="contest/short-playbook">短期の手順書（4時間）</a></li><li><a href="../contest/long-playbook.html" data-page="contest/long-playbook">長期の手順書（約10日）</a></li><li><a href="../contest/submit-check.html" data-page="contest/submit-check">提出前チェックリスト</a></li><li><a href="../contest/reverse-index.html" data-page="contest/reverse-index">困ったときの逆引き</a></li></ul></details>
+<details class="side-sec" data-sec="tpl"><summary>C++テンプレ</summary><ul><li><a href="../tpl/index.html" data-page="tpl/index">テンプレ一覧と注意</a></li><li><a href="../tpl/basic.html" data-page="tpl/basic">基本骨組み</a></li><li><a href="../tpl/sa.html" data-page="tpl/sa">焼きなましテンプレ</a></li><li><a href="../tpl/beam.html" data-page="tpl/beam">ビームサーチテンプレ</a></li></ul></details>
+<details class="side-sec" data-sec="problems" open><summary>過去問</summary><ul><li><a href="../problems/index.html" data-page="problems/index">過去問カタログ</a></li><li><a href="../problems/practice.html" data-page="problems/practice" aria-current="page">手法別の練習セット</a></li></ul></details>
+<details class="side-sec" data-sec="retro"><summary>自分のAHC振り返り</summary><ul><li><a href="../retro/index.html" data-page="retro/index">振り返りの一覧</a></li><li><a href="../retro/ahc046.html" data-page="retro/ahc046">AHC046 Skating with Blocks</a></li><li><a href="../retro/ahc063.html" data-page="retro/ahc063">AHC063 Colorful Ouroboros</a></li><li><a href="../retro/ahc064.html" data-page="retro/ahc064">AHC064 Non-Crossing Railcar Rearrangement</a></li><li><a href="../retro/ahc065.html" data-page="retro/ahc065">AHC065 Conveyor Design</a></li><li><a href="../retro/ahc066.html" data-page="retro/ahc066">AHC066 Macro Controller</a></li><li><a href="../retro/ahc067.html" data-page="retro/ahc067">AHC067 Castle Renovation with Linked Doors</a></li><li><a href="../retro/ahc068.html" data-page="retro/ahc068">AHC068 Rectangle Swap</a></li><li><a href="../retro/ahc069.html" data-page="retro/ahc069">AHC069 Picnic</a></li><li><a href="../retro/ahc071.html" data-page="retro/ahc071">AHC071 Brick Cover</a></li><li><a href="../retro/ahc072.html" data-page="retro/ahc072">AHC072 Somersault Slimes</a></li><li><a href="../retro/ahc073.html" data-page="retro/ahc073">AHC073 Circles of Inversion</a></li><li><a href="../retro/ahc074.html" data-page="retro/ahc074">AHC074 Layered Barcode Display</a></li><li><a href="../retro/ahc075.html" data-page="retro/ahc075">AHC075 Testcase Generation</a></li></ul></details>
+<details class="side-sec" data-sec="ref"><summary>資料</summary><ul><li><a href="../ref/resources.html" data-page="ref/resources">学習資料リンク集</a></li><li><a href="../ref/glossary.html" data-page="ref/glossary">用語集</a></li><li><a href="../ref/about.html" data-page="ref/about">このサイトについて</a></li></ul></details></aside>
+<main id="main" tabindex="-1">
+<article class="content">
+<p class="crumbs"><a href="../index.html">トップ</a> › 過去問</p>
+<h1>手法別の練習セット</h1>
+<p class="page-meta">全員 · 読む目安 10分</p>
+<p class="lead">手法を1つ学んだら、その手法が素直に効く過去問で練習しましょう。下のセットは、<a href="../problems/index.html">過去問カタログ</a>のうち練習に向いた回を、手法ごとにおすすめ順で並べたものです。</p>
+<div class="box tip">
+<p class="box-title">練習の進め方</p>
+<p>本番と同じく4時間（長期の回でも最初は4時間で区切る）、<a href="../contest/short-playbook.html">短期の手順書</a>のタイマーを使って解き、その後に解説を読みます。やり方は <a href="../start/roadmap.html#practice">学習ロードマップ</a> を参照してください。</p>
+</div>
+
+<h2 id="greedy"><a class="anchor" href="#greedy" aria-hidden="true">#</a>貪欲法</h2>
+<table>
+<thead><tr><th>回</th><th>練習で意識すること</th></tr></thead>
+<tbody>
+<tr><td><a class="contest" href="../problems/index.html#ahc026" data-tip="AHC026 Stack of Boxes：山積みの箱を番号順に取り出す。邪魔な箱を別の山へ移す回数・重さのコストを小さくする。">AHC026</a></td><td>移し先の山の「選ぶ基準」を何通りも比べる。二度動かす箱を減らす評価を考える</td></tr>
+<tr><td><a class="contest" href="../problems/index.html#ahc024" data-tip="AHC024 Topological Map：区の隣接関係を保ったまま地図を描き直し、何もないマスをできるだけ多くする。">AHC024</a></td><td>制約（隣接関係・連結）を壊さないか確かめながら消す。順番を変えて何度も試す</td></tr>
+<tr><td><a class="contest" href="../problems/index.html#ahc042" data-tip="AHC042 Oni wa Soto, Fuku wa Uchi：行や列をずらして鬼を盤面の外へ追い出す。福は追い出さず、操作回数を少なくする。">AHC042</a></td><td>貪欲 → 候補を広げた貪欲 → ビームサーチ、と段階的に強くする</td></tr>
+<tr><td><a class="contest" href="../problems/index.html#ahc060" data-tip="AHC060 Ice Cream Collection：グラフ上の木を巡ってアイスの色を集め、ショップで新しい並びの文字列を作った数（長さ）を大きくする。">AHC060</a></td><td>状態を工夫した BFS で「次の目標への最短経路」を選ぶ貪欲</td></tr>
+</tbody>
+</table>
+
+<h2 id="sa"><a class="anchor" href="#sa" aria-hidden="true">#</a>山登り法・焼きなまし法</h2>
+<table>
+<thead><tr><th>回</th><th>練習で意識すること</th></tr></thead>
+<tbody>
+<tr><td><a class="contest" href="../problems/index.html#ahc001" data-tip="AHC001 AtCoder Ad：各企業の希望点を含み、希望面積に近い長方形を重ならないように配置する。">AHC001</a></td><td>長方形の辺を伸び縮みさせる近傍。差分計算で1回 O(1) に</td></tr>
+<tr><td><a class="contest" href="../problems/index.html#ahc049" data-tip="AHC049 Durability-Constrained Transport：耐久力の制約を守りながら段ボール箱を積み重ねて運び出し、運搬コストを小さくする。">AHC049</a></td><td>「1往復＝1グループ」として、グループ間の移動・交換で焼きなまし</td></tr>
+<tr><td><a class="contest" href="../problems/index.html#ahc006" data-tip="AHC006 Food Delivery：1000件の注文から50件を選び、受け取り→配達の順序を守りながら総移動距離を短くする。">AHC006</a></td><td>制約（受け取り→配達）を壊さない近傍の設計。訪問する注文の選び直し</td></tr>
+<tr><td><a class="contest" href="../problems/index.html#ahc028" data-tip="AHC028 Lucky Words：キーボード上を移動して文字を打ち、すべての単語を含む文字列を打つコストを小さくする。">AHC028</a></td><td>問題を TSP に言い換える。単語間のコストを DP で前計算</td></tr>
+<tr><td><a class="contest" href="../problems/index.html#ahc039" data-tip="AHC039 Purse Seine Fishing：多角形の網でサバを多く、イワシを少なく囲う。">AHC039</a></td><td>座標を粗くしたグリッドで、形を少しずつ変える焼きなまし</td></tr>
+<tr><td><a class="contest" href="../problems/index.html#ahc055" data-tip="AHC055 Weakpoint：武器と宝箱の関係を使い、すべての宝箱を開けるまでの攻撃回数を小さくする。">AHC055</a></td><td>貪欲で順番を作り、順番を焼きなます</td></tr>
+<tr><td><a class="contest" href="../problems/index.html#ahc041" data-tip="AHC041 Christmas Tree Cutting：平面グラフを高さ制限付きの根付き木に分け、深い所に美しい頂点が来るほど得点が高い。">AHC041</a></td><td>木の親の付け替えを近傍にする</td></tr>
+<tr><td><a class="contest" href="../problems/index.html#ahc020" data-tip="AHC020 Broadcasting：放送局の出力と電線を決め、すべての住民に放送を届ける費用を小さくする。">AHC020</a></td><td>割り当て＋最小全域木を組み合わせた焼きなまし</td></tr>
+</tbody>
+</table>
+
+<h2 id="beam"><a class="anchor" href="#beam" aria-hidden="true">#</a>ビームサーチ</h2>
+<table>
+<thead><tr><th>回</th><th>練習で意識すること</th></tr></thead>
+<tbody>
+<tr><td><a class="contest" href="../problems/index.html#ahc032" data-tip="AHC032 Mod Stamp：3×3のスタンプを押して各マスの値を増やし、998244353で割った余りの合計を大きくする。">AHC032</a></td><td>左上から値が確定していく順に押す場所を決めるビーム</td></tr>
+<tr><td><a class="contest" href="../problems/index.html#ahc002" data-tip="AHC002 Walking on Tiles：タイルを踏み重ねないように歩き、踏んだマスの点数の合計を大きくする。">AHC002</a></td><td>貪欲・ビーム・chokudai サーチを同じ問題で比べる</td></tr>
+<tr><td><a class="contest" href="../problems/index.html#ahc063" data-tip="AHC063 Colorful Ouroboros：ヘビを動かして餌を食べ、好みの色の並びを作る操作回数を小さくする。">AHC063</a></td><td>「色列の一致が1つ伸びるまで」を1ステップにする。展開回数の罰で多様性を保つ</td></tr>
+<tr><td><a class="contest" href="../problems/index.html#ahc073" data-tip="AHC073 Circles of Inversion：魔法陣（反転のワープ）を配置し、目的地を順に訪れる手数を小さくする。">AHC073</a></td><td>ゴールから逆向きにビーム。決めにくい配置を後から決める</td></tr>
+</tbody>
+</table>
+
+<h2 id="sim"><a class="anchor" href="#sim" aria-hidden="true">#</a>先読み・シミュレーション（オンライン）</h2>
+<table>
+<thead><tr><th>回</th><th>練習で意識すること</th></tr></thead>
+<tbody>
+<tr><td><a class="contest" href="../problems/index.html#ahc015" data-tip="AHC015 Halloween Candy：ランダムな位置に置かれるキャンディーを毎回箱を傾けて寄せ、同じ味をかたまりにする。">AHC015</a></td><td>次のキャンディーを乱数で仮定し、傾ける方向ごとに数手先を試す</td></tr>
+<tr><td><a class="contest" href="../problems/index.html#ahc007" data-tip="AHC007 Online MST：辺の本当の長さが1本ずつ明かされる中で、採用するかを即決し、全域木を安く作る。">AHC007</a></td><td>未知の値をサンプルして「今の辺が必要になる確率」を見積もる</td></tr>
+</tbody>
+</table>
+
+<h2 id="est"><a class="anchor" href="#est" aria-hidden="true">#</a>推定・インタラクティブ</h2>
+<table>
+<thead><tr><th>回</th><th>練習で意識すること</th></tr></thead>
+<tbody>
+<tr><td><a class="contest" href="../problems/index.html#ahc003" data-tip="AHC003 Shortest Path Queries：辺の長さが未知のグリッドで最短路の質問に答え続け、返ってくる経路長から辺の長さを推定する。">AHC003</a></td><td>生成方法に沿った少数のパラメータで推定する</td></tr>
+<tr><td><a class="contest" href="../problems/index.html#ahc018" data-tip="AHC018 Excavation：硬さの分からない岩盤を掘って、水源から家へ水路をつなぐ。掘る力と回数のコストを小さくする。">AHC018</a></td><td>調べるコストと精度の釣り合い。推定コストでの最短路</td></tr>
+<tr><td><a class="contest" href="../problems/index.html#ahc025" data-tip="AHC025 Balancing by Balance：天秤で重さを比べる質問を使って、品物をD個のグループに重さが均等になるよう分ける。">AHC025</a></td><td>比較の結果から重さを推定し、推定値で分割を最適化</td></tr>
+</tbody>
+</table>
+
+<h2 id="adv"><a class="anchor" href="#adv" aria-hidden="true">#</a>破壊再構築・構築・厳密解の組み合わせ</h2>
+<table>
+<thead><tr><th>回</th><th>練習で意識すること</th></tr></thead>
+<tbody>
+<tr><td><a class="contest" href="../problems/index.html#ahc059" data-tip="AHC059 Stack to Match Pairs：カードを山に積んだり取ったりして、同じ番号の2枚をそろえて取る移動回数を小さくする。">AHC059</a></td><td>区間を壊して最良の挿入で作り直す LNS</td></tr>
+<tr><td><a class="contest" href="../problems/index.html#ahc071" data-tip="AHC071 Brick Cover：壁の手前にレンガを積み、床の穴をすべて覆う。レンガのコストを小さくする。">AHC071</a></td><td>構造（区画）を固定して DP で厳密に解く。固定を外す</td></tr>
+<tr><td><a class="contest" href="../problems/index.html#ahc057" data-tip="AHC057 Molecules：トーラス平面上を動く点を順に合体させて分子を作る。合体の距離のコストを小さくする。">AHC057</a></td><td>段階を決め打ちして、各段階をマッチングで解く</td></tr>
+<tr><td><a class="contest" href="../problems/index.html#ahc067" data-tip="AHC067 Castle Renovation with Linked Doors：スイッチと扉のある魔王城を設計し、勇者の最短経路をできるだけ長くする。">AHC067</a></td><td>log の得点で「何倍にできるか」を考え、指数的に効く構造を設計する</td></tr>
+</tbody>
+</table>
+
+<h2 id="own"><a class="anchor" href="#own" aria-hidden="true">#</a>自分の回をやり直す</h2>
+<p><a href="../retro/index.html">自分のAHC振り返り</a>の各ページに「練習としてやり直すなら」の手順があります。上位解との差がはっきりしている <a href="../retro/ahc064.html">AHC064</a>（1ターンの操作の組）と <a href="../retro/ahc073.html">AHC073</a>（逆向きビーム）は、やり直しの効果が分かりやすい回です。</p>
+
+<label class="read-mark"><input type="checkbox" data-read="problems/practice"> このページを読んだ（ブラウザに記録）</label>
+<nav class="prev-next" aria-label="前後のページ"><a class="pn prev" href="../problems/index.html"><small>前へ</small>過去問カタログ（AHC001〜075）</a><a class="pn next" href="../retro/index.html"><small>次へ</small>自分のAHC振り返り</a></nav>
+</article>
+<nav class="toc" aria-label="このページの目次"><p>このページの目次</p><ul><li class="toc-2"><a href="#greedy">貪欲法</a></li><li class="toc-2"><a href="#sa">山登り法・焼きなまし法</a></li><li class="toc-2"><a href="#beam">ビームサーチ</a></li><li class="toc-2"><a href="#sim">先読み・シミュレーション（オンライン）</a></li><li class="toc-2"><a href="#est">推定・インタラクティブ</a></li><li class="toc-2"><a href="#adv">破壊再構築・構築・厳密解の組み合わせ</a></li><li class="toc-2"><a href="#own">自分の回をやり直す</a></li></ul></nav>
+</main>
+</div>
+<footer class="footer"><p>AHC 道しるべ — 生成AI（Claude）が作成した学習資料です。コンテスト中に使う前に <a href="../start/ai-rules.html">AI利用ルール</a> を確認してください。</p><p>build 2026-12-01 · <a href="https://github.com/cuahohmasin-hash/Kyopro_library_by-siooisi" target="_blank" rel="noopener">GitHub</a></p></footer>
+<div id="tip" class="tip-pop" role="tooltip" hidden></div>
+</body>
+</html>

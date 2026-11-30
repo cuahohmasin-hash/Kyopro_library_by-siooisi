@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="制限時間いっぱい探索するためのタイマーの書き方、時計を見る頻度、時間に応じた進め方、速い乱数と seed の扱い。">
+<meta name="generator" content="ahc-guide build.py">
+<title>時間管理と乱数 | AHC 道しるべ</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script>try{var t=localStorage.getItem('ahcg-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../assets/app.js" defer></script>
+</head>
+<body data-page="learn/time-random" data-root="../">
+<a class="skip" href="#main">本文へ移動</a>
+<header class="topbar">
+<button type="button" class="icon-btn menu-btn" aria-label="メニューを開閉" aria-expanded="false" aria-controls="sidebar">☰</button>
+<a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">道</span><span class="brand-text">AHC 道しるべ<small>ヒューリスティックの考え方と手順</small></span></a>
+<div class="search"><input type="search" id="q" placeholder="検索（/ で移動）例: 焼きなまし 温度" autocomplete="off" aria-label="サイト内検索" aria-controls="search-results"><div id="search-results" class="search-results" role="listbox" hidden></div></div>
+<button type="button" class="icon-btn theme-btn" aria-label="ライト/ダーク切り替え" title="ライト/ダーク切り替え">◐</button>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="サイトの目次"><a class="side-home" href="../index.html">トップ</a>
+<details class="side-sec" data-sec="start"><summary>はじめに</summary><ul><li><a href="../start/what-is-ahc.html" data-page="start/what-is-ahc">AHCとは</a></li><li><a href="../start/ai-rules.html" data-page="start/ai-rules">AI利用ルール（必読）</a></li><li><a href="../start/setup.html" data-page="start/setup">環境構築・ローカル実行</a></li><li><a href="../start/roadmap.html" data-page="start/roadmap">学習ロードマップ</a></li></ul></details>
+<details class="side-sec" data-sec="think"><summary>考え方・進め方</summary><ul><li><a href="../think/process.html" data-page="think/process">段階的な思考の道筋</a></li><li><a href="../think/read-problem.html" data-page="think/read-problem">問題の読み方・得点分析</a></li><li><a href="../think/choose-method.html" data-page="think/choose-method">手法の選び方</a></li><li><a href="../think/evaluation.html" data-page="think/evaluation">評価関数の作り方</a></li><li><a href="../think/when-stuck.html" data-page="think/when-stuck">詰まったときの問いリスト</a></li><li><a href="../think/review.html" data-page="think/review">コンテスト後の復習</a></li></ul></details>
+<details class="side-sec" data-sec="learn" open><summary>教科書・基礎</summary><ul><li><a href="../learn/baseline.html" data-page="learn/baseline">有効な解を出す</a></li><li><a href="../learn/greedy.html" data-page="learn/greedy">貪欲法</a></li><li><a href="../learn/time-random.html" data-page="learn/time-random" aria-current="page">時間管理と乱数</a></li><li><a href="../learn/hill-climbing.html" data-page="learn/hill-climbing">山登り法</a></li><li><a href="../learn/simulated-annealing.html" data-page="learn/simulated-annealing">焼きなまし法</a></li><li><a href="../learn/sa-tuning.html" data-page="learn/sa-tuning">焼きなましの調整</a></li><li><a href="../learn/beam-search.html" data-page="learn/beam-search">ビームサーチ</a></li><li><a href="../learn/beam-advanced.html" data-page="learn/beam-advanced">ビームサーチの改善</a></li><li><a href="../learn/multistart-chokudai.html" data-page="learn/multistart-chokudai">多点スタート・chokudaiサーチ</a></li><li><a href="../learn/incremental.html" data-page="learn/incremental">差分計算と巻き戻し</a></li><li><a href="../learn/speedup.html" data-page="learn/speedup">高速化の基本</a></li><li><a href="../learn/experiments.html" data-page="learn/experiments">実験の回し方</a></li></ul></details>
+<details class="side-sec" data-sec="adv"><summary>教科書・応用</summary><ul><li><a href="../adv/lns.html" data-page="adv/lns">破壊再構築（LNS）</a></li><li><a href="../adv/routing.html" data-page="adv/routing">経路・巡回の問題</a></li><li><a href="../adv/grid.html" data-page="adv/grid">グリッド問題の典型</a></li><li><a href="../adv/estimation.html" data-page="adv/estimation">推定・インタラクティブ問題</a></li><li><a href="../adv/exact-subproblem.html" data-page="adv/exact-subproblem">部分問題を厳密に解く</a></li><li><a href="../adv/turn-based.html" data-page="adv/turn-based">ターン制・オンライン問題</a></li></ul></details>
+<details class="side-sec" data-sec="contest"><summary>コンテスト中</summary><ul><li><a href="../contest/short-playbook.html" data-page="contest/short-playbook">短期の手順書（4時間）</a></li><li><a href="../contest/long-playbook.html" data-page="contest/long-playbook">長期の手順書（約10日）</a></li><li><a href="../contest/submit-check.html" data-page="contest/submit-check">提出前チェックリスト</a></li><li><a href="../contest/reverse-index.html" data-page="contest/reverse-index">困ったときの逆引き</a></li></ul></details>
+<details class="side-sec" data-sec="tpl"><summary>C++テンプレ</summary><ul><li><a href="../tpl/index.html" data-page="tpl/index">テンプレ一覧と注意</a></li><li><a href="../tpl/basic.html" data-page="tpl/basic">基本骨組み</a></li><li><a href="../tpl/sa.html" data-page="tpl/sa">焼きなましテンプレ</a></li><li><a href="../tpl/beam.html" data-page="tpl/beam">ビームサーチテンプレ</a></li></ul></details>
+<details class="side-sec" data-sec="problems"><summary>過去問</summary><ul><li><a href="../problems/index.html" data-page="problems/index">過去問カタログ</a></li><li><a href="../problems/practice.html" data-page="problems/practice">手法別の練習セット</a></li></ul></details>
+<details class="side-sec" data-sec="retro"><summary>自分のAHC振り返り</summary><ul><li><a href="../retro/index.html" data-page="retro/index">振り返りの一覧</a></li><li><a href="../retro/ahc046.html" data-page="retro/ahc046">AHC046 Skating with Blocks</a></li><li><a href="../retro/ahc063.html" data-page="retro/ahc063">AHC063 Colorful Ouroboros</a></li><li><a href="../retro/ahc064.html" data-page="retro/ahc064">AHC064 Non-Crossing Railcar Rearrangement</a></li><li><a href="../retro/ahc065.html" data-page="retro/ahc065">AHC065 Conveyor Design</a></li><li><a href="../retro/ahc066.html" data-page="retro/ahc066">AHC066 Macro Controller</a></li><li><a href="../retro/ahc067.html" data-page="retro/ahc067">AHC067 Castle Renovation with Linked Doors</a></li><li><a href="../retro/ahc068.html" data-page="retro/ahc068">AHC068 Rectangle Swap</a></li><li><a href="../retro/ahc069.html" data-page="retro/ahc069">AHC069 Picnic</a></li><li><a href="../retro/ahc071.html" data-page="retro/ahc071">AHC071 Brick Cover</a></li><li><a href="../retro/ahc072.html" data-page="retro/ahc072">AHC072 Somersault Slimes</a></li><li><a href="../retro/ahc073.html" data-page="retro/ahc073">AHC073 Circles of Inversion</a></li><li><a href="../retro/ahc074.html" data-page="retro/ahc074">AHC074 Layered Barcode Display</a></li><li><a href="../retro/ahc075.html" data-page="retro/ahc075">AHC075 Testcase Generation</a></li></ul></details>
+<details class="side-sec" data-sec="ref"><summary>資料</summary><ul><li><a href="../ref/resources.html" data-page="ref/resources">学習資料リンク集</a></li><li><a href="../ref/glossary.html" data-page="ref/glossary">用語集</a></li><li><a href="../ref/about.html" data-page="ref/about">このサイトについて</a></li></ul></details></aside>
+<main id="main" tabindex="-1">
+<article class="content">
+<p class="crumbs"><a href="../index.html">トップ</a> › 教科書・基礎</p>
+<h1>時間管理と乱数</h1>
+<p class="page-meta">入門 · 読む目安 15分</p>
+<p class="lead">AHC の探索は「制限時間ぎりぎりまで改善し続ける」のが基本です。そのために、時間を正しく測る<strong>タイマー</strong>と、何千万回呼んでも速い<strong>乱数</strong>が必要です。どちらも一度書けば使い回せます。</p>
+
+<div class="keypoints"><p class="kp-title">この章で分かること</p><ul>
+<li>タイマーの書き方と、時間制限に対する余裕の取り方</li>
+<li>時計を見る回数を減らす工夫と、進み具合（0→1）の使い方</li>
+<li>速い乱数（xorshift）と、seed を固定する理由</li>
+</ul></div>
+
+<h2 id="timer"><a class="anchor" href="#timer" aria-hidden="true">#</a>タイマー</h2>
+<div class="codeblock" data-lang="cpp"><div class="code-bar"><span class="code-title">templates/basic.cpp — timer</span><span class="code-actions"><a class="code-file" href="../templates/basic.cpp">ファイルを開く</a><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code><span class="tk-c">// 経過時間を測る。steady_clock は時刻合わせの影響を受けない時計</span>
+<span class="tk-k">struct</span> Timer {
+    chrono::steady_clock::time_point start = chrono::steady_clock::now();
+    <span class="tk-k">double</span> elapsed() <span class="tk-k">const</span> {  <span class="tk-c">// 開始からの経過秒</span>
+        <span class="tk-k">return</span> chrono::duration&lt;<span class="tk-k">double</span>&gt;(chrono::steady_clock::now() - start).count();
+    }
+};
+<span class="tk-c">// グローバルに置くとプログラム開始と同時に動き出す（入力の読み込み時間も含めて測れる）</span>
+Timer timer;</code></pre></div>
+<ul>
+<li><code>steady_clock</code> を使う。<code>system_clock</code> は時刻合わせで戻ることがある。</li>
+<li>タイマーは<strong>プログラムの開始時</strong>に動かす（グローバル変数にする）。入力の読み込みや前計算も制限時間に含まれるため。</li>
+</ul>
+
+<h2 id="margin"><a class="anchor" href="#margin" aria-hidden="true">#</a>どこで止めるか</h2>
+<p>制限時間 2 秒なら、<strong>1.8〜1.9 秒</strong>で探索を止め、出力の時間を残します。</p>
+<ul>
+<li>出力が大きい問題・後処理がある問題は、もっと余裕を取る。</li>
+<li>手元の時間と AtCoder の時間は違う。多数ケースで最大時間を確かめ、提出後の実行時間も見る。</li>
+<li>1回の処理が重い（1回 0.1 秒など）なら、「次の1回が終わる時刻」を見積もってから始める。</li>
+</ul>
+<div class="codeblock" data-lang="cpp"><div class="code-bar"><span class="code-title">templates/basic.cpp — params</span><span class="code-actions"><a class="code-file" href="../templates/basic.cpp">ファイルを開く</a><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code><span class="tk-c">// 調整したい値は 1 か所に集める（あとで変えやすい・実験しやすい）</span>
+<span class="tk-k">namespace</span> param {
+<span class="tk-k">constexpr</span> <span class="tk-k">double</span> TIME_LIMIT = <span class="tk-n">1.80</span>;  <span class="tk-c">// 秒。実行時間制限 2 秒なら 1.8〜1.9 秒くらいで止める</span>
+<span class="tk-k">constexpr</span> <span class="tk-t">uint64_t</span> SEED = <span class="tk-n">12345</span>;     <span class="tk-c">// 乱数の種。固定すると毎回同じ結果になり、比較しやすい</span>
+}  <span class="tk-c">// namespace param</span></code></pre></div>
+
+<h2 id="check-freq"><a class="anchor" href="#check-freq" aria-hidden="true">#</a>時計を見る回数を減らす</h2>
+<p>時計を読む処理（<code>chrono::steady_clock::now()</code>）は、1回の探索より重いことがあります。<strong>数百回に1回だけ</strong>見れば十分です。</p>
+<div class="codeblock" data-lang="cpp"><div class="code-bar"><span class="code-title">128 回に 1 回だけ時計を見る</span><span class="code-actions"><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code><span class="tk-k">for</span> (<span class="tk-k">long</span> <span class="tk-k">long</span> iter = <span class="tk-n">0</span>; ; ++iter) {
+    <span class="tk-k">if</span> ((iter &amp; <span class="tk-n">127</span>) == <span class="tk-n">0</span> &amp;&amp; timer.elapsed() &gt; param::TIME_LIMIT) <span class="tk-k">break</span>;
+    <span class="tk-c">// ... 1回分の探索 ...</span>
+}</code></pre></div>
+<p><code>iter &amp; 127</code> は「iter を 128 で割った余り」と同じで、0 になるのは 128 回に 1 回です。</p>
+
+<h2 id="progress"><a class="anchor" href="#progress" aria-hidden="true">#</a>進み具合 progress を使う</h2>
+<p>焼きなましの温度や、探索の切り替えには「全体のどこまで来たか」を表す値が便利です。</p>
+<div class="codeblock" data-lang="cpp"><div class="code-bar"><span class="code-title">0（開始）→ 1（終了）の進み具合</span><span class="code-actions"><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code><span class="tk-k">double</span> progress = timer.elapsed() / param::TIME_LIMIT;   <span class="tk-c">// 0.0 → 1.0</span>
+<span class="tk-k">double</span> temp = T_START * pow(T_END / T_START, progress);     <span class="tk-c">// 焼きなましの温度</span>
+<span class="tk-k">if</span> (progress &gt; <span class="tk-n">0.7</span>) use_fine_moves = <span class="tk-k">true</span>;                  <span class="tk-c">// 終盤は細かい近傍だけ、など</span></code></pre></div>
+<p>探索を始める前の処理（入力・初期解）に時間がかかる場合は、探索の開始時刻を引いて「探索の中での進み具合」にします（<a href="../tpl/sa.html">sa_skeleton.cpp</a> の <code>anneal</code> 参照）。</p>
+
+<h2 id="rng"><a class="anchor" href="#rng" aria-hidden="true">#</a>速い乱数</h2>
+<p>焼きなましでは乱数を何千万回も使います。<code>rand()</code> は質が悪く、<code>mt19937</code> は質は良いですが少し重めです。AHC では、とても速い <a class="term" href="../ref/glossary.html#g-xorshift" data-tip="シフトと xor だけで作る、とても速い乱数。焼きなましなどで多用する。">xorshift</a> がよく使われます。</p>
+<div class="codeblock" data-lang="cpp"><div class="code-bar"><span class="code-title">templates/basic.cpp — rng</span><span class="code-actions"><a class="code-file" href="../templates/basic.cpp">ファイルを開く</a><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code><span class="tk-c">// xorshift64（Marsaglia）: とても速い乱数。焼きなましなどで何千万回も呼ぶので速さが大事</span>
+<span class="tk-k">struct</span> Rng {
+    <span class="tk-t">uint64_t</span> x;
+    <span class="tk-k">explicit</span> Rng(<span class="tk-t">uint64_t</span> seed) : x(seed ? seed : <span class="tk-n">88172645463325252ULL</span>) {}
+    <span class="tk-t">uint64_t</span> next() {
+        x ^= x &lt;&lt; <span class="tk-n">13</span>;
+        x ^= x &gt;&gt; <span class="tk-n">7</span>;
+        x ^= x &lt;&lt; <span class="tk-n">17</span>;
+        <span class="tk-k">return</span> x;
+    }
+    <span class="tk-c">// [0, n) の整数（掛け算で範囲に縮める。% より速く偏りも小さい）</span>
+    <span class="tk-k">int</span> next_int(<span class="tk-k">int</span> n) { <span class="tk-k">return</span> <span class="tk-k">int</span>((<span class="tk-k">unsigned</span> __int128)next() * <span class="tk-t">uint64_t</span>(n) &gt;&gt; <span class="tk-n">64</span>); }
+    <span class="tk-c">// [lo, hi] の整数</span>
+    <span class="tk-k">int</span> next_int(<span class="tk-k">int</span> lo, <span class="tk-k">int</span> hi) { <span class="tk-k">return</span> lo + next_int(hi - lo + <span class="tk-n">1</span>); }
+    <span class="tk-c">// [0, 1) の実数</span>
+    <span class="tk-k">double</span> next_double() { <span class="tk-k">return</span> <span class="tk-k">double</span>(next() &gt;&gt; <span class="tk-n">11</span>) * (<span class="tk-n">1.0</span> / <span class="tk-n">9007199254740992.0</span>); }
+};</code></pre></div>
+<ul>
+<li><code>next_int(n)</code>：0 以上 n 未満の整数。掛け算で範囲に縮めるので <code>%</code> より速い。</li>
+<li><code>next_double()</code>：0 以上 1 未満の実数。焼きなましの受理判定に使う。</li>
+<li>標準の <code>mt19937_64</code> を使っても間違いではありません。速さが効く場面で xorshift に替えます。</li>
+</ul>
+
+<h2 id="seed"><a class="anchor" href="#seed" aria-hidden="true">#</a>seed（種）を固定する</h2>
+<p>乱数の種を固定すると、同じ入力なら毎回同じ動きになります。</p>
+<ul>
+<li><strong>比較が公平になる</strong>：変更前と変更後の差が、乱数のぶれではなく変更の効果だと分かる。</li>
+<li><strong>バグを再現できる</strong>：おかしな出力が出たケースを、何度でも同じように再現できる。</li>
+</ul>
+<div class="box warn">
+<p class="box-title">時間で止めると、seed を固定しても結果はぶれる</p>
+<p>探索を「時間」で止めると、その時の PC の混み具合で回数が変わり、結果が少しずつ違います。<a href="../tpl/sa.html">sa_tsp.cpp</a> でも、同じ設定で 10,509 と 10,483 のように実行ごとに差が出ました。小さな改善を比べるときは、<strong>試行回数を固定</strong>して比べると確実です（<a href="../learn/experiments.html">実験の回し方</a>）。</p>
+</div>
+
+<h2 id="checklist"><a class="anchor" href="#checklist" aria-hidden="true">#</a>チェック</h2>
+<ul class="checklist" data-key="time-random">
+<li>タイマーはプログラム開始時に動き出す</li>
+<li>制限時間に対して 0.1〜0.2 秒の余裕がある</li>
+<li>時計は数百回に1回だけ見ている</li>
+<li>速い乱数を使い、seed を固定できる</li>
+<li>多数ケースでの最大実行時間を確かめた</li>
+</ul>
+
+<label class="read-mark"><input type="checkbox" data-read="learn/time-random"> このページを読んだ（ブラウザに記録）</label>
+<nav class="prev-next" aria-label="前後のページ"><a class="pn prev" href="../learn/greedy.html"><small>前へ</small>貪欲法</a><a class="pn next" href="../learn/hill-climbing.html"><small>次へ</small>山登り法</a></nav>
+</article>
+<nav class="toc" aria-label="このページの目次"><p>このページの目次</p><ul><li class="toc-2"><a href="#timer">タイマー</a></li><li class="toc-2"><a href="#margin">どこで止めるか</a></li><li class="toc-2"><a href="#check-freq">時計を見る回数を減らす</a></li><li class="toc-2"><a href="#progress">進み具合 progress を使う</a></li><li class="toc-2"><a href="#rng">速い乱数</a></li><li class="toc-2"><a href="#seed">seed（種）を固定する</a></li><li class="toc-2"><a href="#checklist">チェック</a></li></ul></nav>
+</main>
+</div>
+<footer class="footer"><p>AHC 道しるべ — 生成AI（Claude）が作成した学習資料です。コンテスト中に使う前に <a href="../start/ai-rules.html">AI利用ルール</a> を確認してください。</p><p>build 2026-12-01 · <a href="https://github.com/cuahohmasin-hash/Kyopro_library_by-siooisi" target="_blank" rel="noopener">GitHub</a></p></footer>
+<div id="tip" class="tip-pop" role="tooltip" hidden></div>
+</body>
+</html>

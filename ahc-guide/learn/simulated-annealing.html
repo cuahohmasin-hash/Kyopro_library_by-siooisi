@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="悪くなる変更も確率的に受け入れて、山登り法の行き止まり（局所最適）を抜ける方法。受理確率 exp(-Δ/T)、温度の下げ方、最良解の保存を、TSPの例で学ぶ。">
+<meta name="generator" content="ahc-guide build.py">
+<title>焼きなまし法 | AHC 道しるべ</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script>try{var t=localStorage.getItem('ahcg-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../assets/app.js" defer></script>
+</head>
+<body data-page="learn/simulated-annealing" data-root="../">
+<a class="skip" href="#main">本文へ移動</a>
+<header class="topbar">
+<button type="button" class="icon-btn menu-btn" aria-label="メニューを開閉" aria-expanded="false" aria-controls="sidebar">☰</button>
+<a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">道</span><span class="brand-text">AHC 道しるべ<small>ヒューリスティックの考え方と手順</small></span></a>
+<div class="search"><input type="search" id="q" placeholder="検索（/ で移動）例: 焼きなまし 温度" autocomplete="off" aria-label="サイト内検索" aria-controls="search-results"><div id="search-results" class="search-results" role="listbox" hidden></div></div>
+<button type="button" class="icon-btn theme-btn" aria-label="ライト/ダーク切り替え" title="ライト/ダーク切り替え">◐</button>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="サイトの目次"><a class="side-home" href="../index.html">トップ</a>
+<details class="side-sec" data-sec="start"><summary>はじめに</summary><ul><li><a href="../start/what-is-ahc.html" data-page="start/what-is-ahc">AHCとは</a></li><li><a href="../start/ai-rules.html" data-page="start/ai-rules">AI利用ルール（必読）</a></li><li><a href="../start/setup.html" data-page="start/setup">環境構築・ローカル実行</a></li><li><a href="../start/roadmap.html" data-page="start/roadmap">学習ロードマップ</a></li></ul></details>
+<details class="side-sec" data-sec="think"><summary>考え方・進め方</summary><ul><li><a href="../think/process.html" data-page="think/process">段階的な思考の道筋</a></li><li><a href="../think/read-problem.html" data-page="think/read-problem">問題の読み方・得点分析</a></li><li><a href="../think/choose-method.html" data-page="think/choose-method">手法の選び方</a></li><li><a href="../think/evaluation.html" data-page="think/evaluation">評価関数の作り方</a></li><li><a href="../think/when-stuck.html" data-page="think/when-stuck">詰まったときの問いリスト</a></li><li><a href="../think/review.html" data-page="think/review">コンテスト後の復習</a></li></ul></details>
+<details class="side-sec" data-sec="learn" open><summary>教科書・基礎</summary><ul><li><a href="../learn/baseline.html" data-page="learn/baseline">有効な解を出す</a></li><li><a href="../learn/greedy.html" data-page="learn/greedy">貪欲法</a></li><li><a href="../learn/time-random.html" data-page="learn/time-random">時間管理と乱数</a></li><li><a href="../learn/hill-climbing.html" data-page="learn/hill-climbing">山登り法</a></li><li><a href="../learn/simulated-annealing.html" data-page="learn/simulated-annealing" aria-current="page">焼きなまし法</a></li><li><a href="../learn/sa-tuning.html" data-page="learn/sa-tuning">焼きなましの調整</a></li><li><a href="../learn/beam-search.html" data-page="learn/beam-search">ビームサーチ</a></li><li><a href="../learn/beam-advanced.html" data-page="learn/beam-advanced">ビームサーチの改善</a></li><li><a href="../learn/multistart-chokudai.html" data-page="learn/multistart-chokudai">多点スタート・chokudaiサーチ</a></li><li><a href="../learn/incremental.html" data-page="learn/incremental">差分計算と巻き戻し</a></li><li><a href="../learn/speedup.html" data-page="learn/speedup">高速化の基本</a></li><li><a href="../learn/experiments.html" data-page="learn/experiments">実験の回し方</a></li></ul></details>
+<details class="side-sec" data-sec="adv"><summary>教科書・応用</summary><ul><li><a href="../adv/lns.html" data-page="adv/lns">破壊再構築（LNS）</a></li><li><a href="../adv/routing.html" data-page="adv/routing">経路・巡回の問題</a></li><li><a href="../adv/grid.html" data-page="adv/grid">グリッド問題の典型</a></li><li><a href="../adv/estimation.html" data-page="adv/estimation">推定・インタラクティブ問題</a></li><li><a href="../adv/exact-subproblem.html" data-page="adv/exact-subproblem">部分問題を厳密に解く</a></li><li><a href="../adv/turn-based.html" data-page="adv/turn-based">ターン制・オンライン問題</a></li></ul></details>
+<details class="side-sec" data-sec="contest"><summary>コンテスト中</summary><ul><li><a href="../contest/short-playbook.html" data-page="contest/short-playbook">短期の手順書（4時間）</a></li><li><a href="../contest/long-playbook.html" data-page="contest/long-playbook">長期の手順書（約10日）</a></li><li><a href="../contest/submit-check.html" data-page="contest/submit-check">提出前チェックリスト</a></li><li><a href="../contest/reverse-index.html" data-page="contest/reverse-index">困ったときの逆引き</a></li></ul></details>
+<details class="side-sec" data-sec="tpl"><summary>C++テンプレ</summary><ul><li><a href="../tpl/index.html" data-page="tpl/index">テンプレ一覧と注意</a></li><li><a href="../tpl/basic.html" data-page="tpl/basic">基本骨組み</a></li><li><a href="../tpl/sa.html" data-page="tpl/sa">焼きなましテンプレ</a></li><li><a href="../tpl/beam.html" data-page="tpl/beam">ビームサーチテンプレ</a></li></ul></details>
+<details class="side-sec" data-sec="problems"><summary>過去問</summary><ul><li><a href="../problems/index.html" data-page="problems/index">過去問カタログ</a></li><li><a href="../problems/practice.html" data-page="problems/practice">手法別の練習セット</a></li></ul></details>
+<details class="side-sec" data-sec="retro"><summary>自分のAHC振り返り</summary><ul><li><a href="../retro/index.html" data-page="retro/index">振り返りの一覧</a></li><li><a href="../retro/ahc046.html" data-page="retro/ahc046">AHC046 Skating with Blocks</a></li><li><a href="../retro/ahc063.html" data-page="retro/ahc063">AHC063 Colorful Ouroboros</a></li><li><a href="../retro/ahc064.html" data-page="retro/ahc064">AHC064 Non-Crossing Railcar Rearrangement</a></li><li><a href="../retro/ahc065.html" data-page="retro/ahc065">AHC065 Conveyor Design</a></li><li><a href="../retro/ahc066.html" data-page="retro/ahc066">AHC066 Macro Controller</a></li><li><a href="../retro/ahc067.html" data-page="retro/ahc067">AHC067 Castle Renovation with Linked Doors</a></li><li><a href="../retro/ahc068.html" data-page="retro/ahc068">AHC068 Rectangle Swap</a></li><li><a href="../retro/ahc069.html" data-page="retro/ahc069">AHC069 Picnic</a></li><li><a href="../retro/ahc071.html" data-page="retro/ahc071">AHC071 Brick Cover</a></li><li><a href="../retro/ahc072.html" data-page="retro/ahc072">AHC072 Somersault Slimes</a></li><li><a href="../retro/ahc073.html" data-page="retro/ahc073">AHC073 Circles of Inversion</a></li><li><a href="../retro/ahc074.html" data-page="retro/ahc074">AHC074 Layered Barcode Display</a></li><li><a href="../retro/ahc075.html" data-page="retro/ahc075">AHC075 Testcase Generation</a></li></ul></details>
+<details class="side-sec" data-sec="ref"><summary>資料</summary><ul><li><a href="../ref/resources.html" data-page="ref/resources">学習資料リンク集</a></li><li><a href="../ref/glossary.html" data-page="ref/glossary">用語集</a></li><li><a href="../ref/about.html" data-page="ref/about">このサイトについて</a></li></ul></details></aside>
+<main id="main" tabindex="-1">
+<article class="content">
+<p class="crumbs"><a href="../index.html">トップ</a> › 教科書・基礎</p>
+<h1>焼きなまし法</h1>
+<p class="page-meta">基礎 · 読む目安 25分</p>
+<p class="lead"><a class="term" href="../ref/glossary.html#g-sa" data-tip="悪くなる変更も確率 exp(−Δ/T) で受け入れ、その確率を時間とともに下げる局所探索。">焼きなまし法</a>（Simulated Annealing, SA）は、山登り法に「悪くなる変更も、ときどき受け入れる」という一工夫を加えた方法です。最初はよく受け入れ、時間とともにだんだん受け入れなくしていきます。AHC で最もよく使われる手法の1つです。</p>
+
+<div class="keypoints"><p class="kp-title">この章で分かること</p><ul>
+<li>なぜ悪い変更を受け入れると良い解に届くのか</li>
+<li>受理確率 exp(−Δ/T) と温度 T の意味</li>
+<li>温度の下げ方と、最良解を別に保存する理由</li>
+<li>山登りとの比較（実際の数字）</li>
+</ul></div>
+
+<h2 id="idea"><a class="anchor" href="#idea" aria-hidden="true">#</a>考え方</h2>
+<p><a href="../learn/hill-climbing.html">山登り法</a>は、谷を越えられないので局所最適で止まります。焼きなまし法は、悪くなる変更を<strong>確率的に</strong>受け入れることで谷を越えます。ただし、ずっと受け入れていると良い解に落ち着かないので、受け入れる確率を時間とともに下げていきます。</p>
+<ul>
+<li><strong>序盤（温度が高い）</strong>：かなり悪くなる変更も受け入れる。解はあちこち動き回り、良い「山」を探す。</li>
+<li><strong>終盤（温度が低い）</strong>：ほとんど悪い変更を受け入れない。山登り法と同じになり、今いる山の頂上へ登りきる。</li>
+</ul>
+<p class="small">名前は、金属を熱してからゆっくり冷ますと結晶がそろう「焼きなまし」から来ています。</p>
+
+<h2 id="accept"><a class="anchor" href="#accept" aria-hidden="true">#</a>受理の判定</h2>
+<p>最小化の問題で、変更による評価の増え方を Δ（デルタ）とします。Δ ≤ 0 なら良くなる（か同じ）なので必ず採用。Δ &gt; 0（悪くなる）なら、次の確率で採用します。</p>
+<p style="text-align:center;font-size:1.2em"><code>採用する確率 = exp(−Δ / T)</code></p>
+<table>
+<thead><tr><th>悪化量 Δ</th><th>T = 30 のとき</th><th>T = 3 のとき</th><th>T = 0.3 のとき</th></tr></thead>
+<tbody>
+<tr><td>3</td><td>約 90%</td><td>約 37%</td><td>約 0.005%</td></tr>
+<tr><td>30</td><td>約 37%</td><td>約 0.005%</td><td>ほぼ 0</td></tr>
+<tr><td>100</td><td>約 3.6%</td><td>ほぼ 0</td><td>ほぼ 0</td></tr>
+</tbody>
+</table>
+<p>T を<a class="term" href="../ref/glossary.html#g-temperature" data-tip="焼きなまし法で、悪化をどれくらい受け入れるかを決める値。高いほど受け入れやすい。">温度</a>と呼びます。温度が高いほど悪化を受け入れやすく、悪化量が大きいほど受け入れにくい。この2つを1つの式で表したのが exp(−Δ/T) です。</p>
+<div class="codeblock" data-lang="cpp"><div class="code-bar"><span class="code-title">templates/sa_tsp.cpp — accept</span><span class="code-actions"><a class="code-file" href="../templates/sa_tsp.cpp">ファイルを開く</a><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code><span class="tk-k">bool</span> ok;
+<span class="tk-k">if</span> (delta &lt;= <span class="tk-n">0</span>) ok = <span class="tk-k">true</span>;                     <span class="tk-c">// 良くなる・同じなら必ず採用</span>
+<span class="tk-k">else</span> <span class="tk-k">if</span> (mode == <span class="tk-n">1</span>) ok = <span class="tk-k">false</span>;                <span class="tk-c">// 山登りは悪化を受け入れない</span>
+<span class="tk-k">else</span> ok = rng.next_double() &lt; exp(-delta / temp);  <span class="tk-c">// 焼きなまし: 悪化量と温度で確率的に採用</span></code></pre></div>
+<div class="box warn">
+<p class="box-title">最大化の問題では符号に注意</p>
+<p>得点を最大化する場合、Δ を「得点の増え方」にすると、良くなる＝Δ &gt; 0 です。受理の条件は <code>Δ &gt;= 0 || rand &lt; exp(Δ / T)</code>（マイナスが付かない）になります。符号を間違えると、悪い方へ進む焼きなましになります。<strong>自分のコードがどちら向きかをコメントに書いておく</strong>と安全です。</p>
+</div>
+
+<h2 id="schedule"><a class="anchor" href="#schedule" aria-hidden="true">#</a>温度の下げ方</h2>
+<p>開始温度 T<sub>start</sub> から終了温度 T<sub>end</sub> へ、時間の進み具合 progress（0 → 1）に合わせて下げます。よく使うのは<strong>指数的に下げる</strong>方法です。</p>
+<p style="text-align:center"><code>T = T_start × (T_end / T_start)^progress</code></p>
+<figure class="fig">
+<svg viewBox="0 0 560 220" role="img" aria-label="温度の下がり方">
+<line x1="50" y1="180" x2="530" y2="180" class="s-muted" stroke-width="1.5"/>
+<line x1="50" y1="20" x2="50" y2="180" class="s-muted" stroke-width="1.5"/>
+<path d="M 50 30 C 130 120, 250 160, 530 175" class="s-accent" stroke-width="2.5"/>
+<path d="M 50 30 L 530 175" class="s-accent2" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="40" y="34" text-anchor="end">高</text><text x="40" y="180" text-anchor="end">低</text>
+<text x="290" y="205" text-anchor="middle">経過時間（progress 0 → 1）</text>
+<text x="200" y="120" class="small">指数的（よく使う）</text>
+<text x="330" y="95" class="small">直線的</text>
+</svg>
+<figcaption>指数的に下げると、低い温度の時間が長くなり、終盤の細かい改善に時間を使えます。</figcaption>
+</figure>
+<div class="codeblock" data-lang="cpp"><div class="code-bar"><span class="code-title">templates/sa_tsp.cpp — loop</span><span class="code-actions"><a class="code-file" href="../templates/sa_tsp.cpp">ファイルを開く</a><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code><span class="tk-c">// mode = 0: 焼きなまし, 1: 山登り</span>
+<span class="tk-t">vector</span>&lt;<span class="tk-k">int</span>&gt; anneal(<span class="tk-t">vector</span>&lt;<span class="tk-k">int</span>&gt; t, <span class="tk-k">int</span> mode) {
+    Rng rng(param::SEED);
+    <span class="tk-k">double</span> cur = tour_length(t);
+    <span class="tk-t">vector</span>&lt;<span class="tk-k">int</span>&gt; best = t;
+    <span class="tk-k">double</span> best_len = cur;
+    <span class="tk-k">double</span> temp = param::T_START;
+    <span class="tk-k">long</span> <span class="tk-k">long</span> iter = <span class="tk-n">0</span>, accepted = <span class="tk-n">0</span>;
+    <span class="tk-k">while</span> (<span class="tk-k">true</span>) {
+        <span class="tk-k">if</span> ((iter &amp; <span class="tk-n">255</span>) == <span class="tk-n">0</span>) {  <span class="tk-c">// 256 回に 1 回だけ時計を見て温度を更新</span>
+            <span class="tk-k">double</span> progress = timer.elapsed() / param::TIME_LIMIT;  <span class="tk-c">// 0 → 1</span>
+            <span class="tk-k">if</span> (progress &gt;= <span class="tk-n">1.0</span>) <span class="tk-k">break</span>;
+            <span class="tk-c">// 温度は開始温度から終了温度へ「指数的に」下げる</span>
+            temp = param::T_START * pow(param::T_END / param::T_START, progress);
+        }
+        ++iter;
+        <span class="tk-k">int</span> i = rng.next_int(N), j = rng.next_int(N);
+        <span class="tk-k">if</span> (i &gt; j) swap(i, j);
+        <span class="tk-k">if</span> (j - i &lt; <span class="tk-n">2</span> || (i == <span class="tk-n">0</span> &amp;&amp; j == N - <span class="tk-n">1</span>)) <span class="tk-k">continue</span>;  <span class="tk-c">// 変化しない組は飛ばす</span>
+        <span class="tk-k">double</span> delta = two_opt_delta(t, i, j);  <span class="tk-c">// 負なら短くなる（良くなる）</span>
+        <span class="tk-k">bool</span> ok;
+        <span class="tk-k">if</span> (delta &lt;= <span class="tk-n">0</span>) ok = <span class="tk-k">true</span>;                     <span class="tk-c">// 良くなる・同じなら必ず採用</span>
+        <span class="tk-k">else</span> <span class="tk-k">if</span> (mode == <span class="tk-n">1</span>) ok = <span class="tk-k">false</span>;                <span class="tk-c">// 山登りは悪化を受け入れない</span>
+        <span class="tk-k">else</span> ok = rng.next_double() &lt; exp(-delta / temp);  <span class="tk-c">// 焼きなまし: 悪化量と温度で確率的に採用</span>
+        <span class="tk-k">if</span> (!ok) <span class="tk-k">continue</span>;
+        reverse(t.begin() + i + <span class="tk-n">1</span>, t.begin() + j + <span class="tk-n">1</span>);  <span class="tk-c">// 採用したら実際に反転</span>
+        cur += delta;
+        ++accepted;
+        <span class="tk-k">if</span> (cur &lt; best_len - <span class="tk-n">1e-9</span>) best_len = cur, best = t;  <span class="tk-c">// 最良解は別に保存しておく</span>
+    }
+    cerr &lt;&lt; <span class="tk-s">&quot;iterations = &quot;</span> &lt;&lt; iter &lt;&lt; <span class="tk-s">&quot;, accepted = &quot;</span> &lt;&lt; accepted &lt;&lt; <span class="tk-s">&#x27;\n&#x27;</span>;
+    <span class="tk-k">return</span> best;
+}</code></pre></div>
+<ul>
+<li>温度の更新と時計を見るのは 256 回に 1 回。毎回やると遅い。</li>
+<li><strong>最良解を別に保存</strong>しておく。焼きなましは悪い変更も受け入れるので、最後の解が一番良いとは限らない。</li>
+</ul>
+
+<h2 id="result"><a class="anchor" href="#result" aria-hidden="true">#</a>山登りとの比較</h2>
+<p><a href="../tpl/sa.html">sa_tsp.cpp</a>（200 点の巡回路、1.8 秒）の結果です。</p>
+<table>
+<thead><tr><th>方法</th><th>巡回路の長さ（短いほど良い）</th><th>メモ</th></tr></thead>
+<tbody>
+<tr><td>最近傍法（貪欲）</td><td>12,994</td><td></td></tr>
+<tr><td>山登り（2-opt）</td><td>10,914</td><td>採用 52 回で止まる</td></tr>
+<tr><td>焼きなまし（2-opt, T: 30 → 0.3）</td><td><strong>10,509</strong></td><td>試行 6,500 万回・採用 12 万回</td></tr>
+</tbody>
+</table>
+<p>同じ近傍・同じ時間でも、悪化を受け入れるだけで約 4% 短くなりました。山登りは「採用 52 回」で止まっていますが、焼きなましは 12 万回も解を動かしながら、良い山を探しています。</p>
+
+<h2 id="when"><a class="anchor" href="#when" aria-hidden="true">#</a>焼きなましが効く問題・効かない問題</h2>
+<table>
+<thead><tr><th>効きやすい</th><th>効きにくい</th></tr></thead>
+<tbody>
+<tr><td>答えが完成形（配置・順列・割り当て）で表せる</td><td>途中の状態が後に影響する長い操作列</td></tr>
+<tr><td>小さな変更の影響が局所的で、差分計算が速い</td><td>1つ変えると全体の評価をやり直す必要がある</td></tr>
+<tr><td>良い解の近くに、また良い解がある</td><td>制約が厳しく、少し変えると不正になる</td></tr>
+</tbody>
+</table>
+<p>効きにくい問題でも、表し方を変えると使えることがあります（例: 操作列を「訪問順」に言い換える、制約違反をペナルティにする）。</p>
+
+<h2 id="steps"><a class="anchor" href="#steps" aria-hidden="true">#</a>自分の問題に使う手順</h2>
+<ol class="steps">
+<li>解を表す変数と、差分計算に必要な集計値を決める（<a href="../tpl/sa.html">sa_skeleton.cpp の State</a>）。</li>
+<li>近傍を1〜3種類決め、それぞれの差分計算を書く。</li>
+<li>差分の値を、全部計算し直した値と比べて確かめる（バグ取り）。</li>
+<li>まず山登り（温度0）で動かす。その後、温度を入れて比べる。</li>
+<li>温度を調整する（<a href="../learn/sa-tuning.html">焼きなましの調整</a>）。</li>
+</ol>
+
+<details class="exercise"><summary>演習: 温度を変えてみる</summary>
+<p><a href="../templates/sa_tsp.cpp">sa_tsp.cpp</a> の <code>T_START</code> と <code>T_END</code> を 10 倍・1/10 倍にして動かし、長さを比べましょう。このPCでは、開始温度 3（終了 0.03）で 10,915 となり、山登りとほぼ同じになりました。なぜそうなるかを、受理確率の表から説明してみてください。</p>
+</details>
+
+<label class="read-mark"><input type="checkbox" data-read="learn/simulated-annealing"> このページを読んだ（ブラウザに記録）</label>
+<nav class="prev-next" aria-label="前後のページ"><a class="pn prev" href="../learn/hill-climbing.html"><small>前へ</small>山登り法</a><a class="pn next" href="../learn/sa-tuning.html"><small>次へ</small>焼きなましの調整</a></nav>
+</article>
+<nav class="toc" aria-label="このページの目次"><p>このページの目次</p><ul><li class="toc-2"><a href="#idea">考え方</a></li><li class="toc-2"><a href="#accept">受理の判定</a></li><li class="toc-2"><a href="#schedule">温度の下げ方</a></li><li class="toc-2"><a href="#result">山登りとの比較</a></li><li class="toc-2"><a href="#when">焼きなましが効く問題・効かない問題</a></li><li class="toc-2"><a href="#steps">自分の問題に使う手順</a></li></ul></nav>
+</main>
+</div>
+<footer class="footer"><p>AHC 道しるべ — 生成AI（Claude）が作成した学習資料です。コンテスト中に使う前に <a href="../start/ai-rules.html">AI利用ルール</a> を確認してください。</p><p>build 2026-12-01 · <a href="https://github.com/cuahohmasin-hash/Kyopro_library_by-siooisi" target="_blank" rel="noopener">GitHub</a></p></footer>
+<div id="tip" class="tip-pop" role="tooltip" hidden></div>
+</body>
+</html>

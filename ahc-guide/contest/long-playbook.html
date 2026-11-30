@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="10日前後の長期AHCを、日ごとの段階で進める手順書。部門の選択、複数方針の試作、改善サイクル、最終提出の注意まで。">
+<meta name="generator" content="ahc-guide build.py">
+<title>長期AHCの手順書（約10日） | AHC 道しるべ</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script>try{var t=localStorage.getItem('ahcg-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../assets/app.js" defer></script>
+</head>
+<body data-page="contest/long-playbook" data-root="../">
+<a class="skip" href="#main">本文へ移動</a>
+<header class="topbar">
+<button type="button" class="icon-btn menu-btn" aria-label="メニューを開閉" aria-expanded="false" aria-controls="sidebar">☰</button>
+<a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">道</span><span class="brand-text">AHC 道しるべ<small>ヒューリスティックの考え方と手順</small></span></a>
+<div class="search"><input type="search" id="q" placeholder="検索（/ で移動）例: 焼きなまし 温度" autocomplete="off" aria-label="サイト内検索" aria-controls="search-results"><div id="search-results" class="search-results" role="listbox" hidden></div></div>
+<button type="button" class="icon-btn theme-btn" aria-label="ライト/ダーク切り替え" title="ライト/ダーク切り替え">◐</button>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="サイトの目次"><a class="side-home" href="../index.html">トップ</a>
+<details class="side-sec" data-sec="start"><summary>はじめに</summary><ul><li><a href="../start/what-is-ahc.html" data-page="start/what-is-ahc">AHCとは</a></li><li><a href="../start/ai-rules.html" data-page="start/ai-rules">AI利用ルール（必読）</a></li><li><a href="../start/setup.html" data-page="start/setup">環境構築・ローカル実行</a></li><li><a href="../start/roadmap.html" data-page="start/roadmap">学習ロードマップ</a></li></ul></details>
+<details class="side-sec" data-sec="think"><summary>考え方・進め方</summary><ul><li><a href="../think/process.html" data-page="think/process">段階的な思考の道筋</a></li><li><a href="../think/read-problem.html" data-page="think/read-problem">問題の読み方・得点分析</a></li><li><a href="../think/choose-method.html" data-page="think/choose-method">手法の選び方</a></li><li><a href="../think/evaluation.html" data-page="think/evaluation">評価関数の作り方</a></li><li><a href="../think/when-stuck.html" data-page="think/when-stuck">詰まったときの問いリスト</a></li><li><a href="../think/review.html" data-page="think/review">コンテスト後の復習</a></li></ul></details>
+<details class="side-sec" data-sec="learn"><summary>教科書・基礎</summary><ul><li><a href="../learn/baseline.html" data-page="learn/baseline">有効な解を出す</a></li><li><a href="../learn/greedy.html" data-page="learn/greedy">貪欲法</a></li><li><a href="../learn/time-random.html" data-page="learn/time-random">時間管理と乱数</a></li><li><a href="../learn/hill-climbing.html" data-page="learn/hill-climbing">山登り法</a></li><li><a href="../learn/simulated-annealing.html" data-page="learn/simulated-annealing">焼きなまし法</a></li><li><a href="../learn/sa-tuning.html" data-page="learn/sa-tuning">焼きなましの調整</a></li><li><a href="../learn/beam-search.html" data-page="learn/beam-search">ビームサーチ</a></li><li><a href="../learn/beam-advanced.html" data-page="learn/beam-advanced">ビームサーチの改善</a></li><li><a href="../learn/multistart-chokudai.html" data-page="learn/multistart-chokudai">多点スタート・chokudaiサーチ</a></li><li><a href="../learn/incremental.html" data-page="learn/incremental">差分計算と巻き戻し</a></li><li><a href="../learn/speedup.html" data-page="learn/speedup">高速化の基本</a></li><li><a href="../learn/experiments.html" data-page="learn/experiments">実験の回し方</a></li></ul></details>
+<details class="side-sec" data-sec="adv"><summary>教科書・応用</summary><ul><li><a href="../adv/lns.html" data-page="adv/lns">破壊再構築（LNS）</a></li><li><a href="../adv/routing.html" data-page="adv/routing">経路・巡回の問題</a></li><li><a href="../adv/grid.html" data-page="adv/grid">グリッド問題の典型</a></li><li><a href="../adv/estimation.html" data-page="adv/estimation">推定・インタラクティブ問題</a></li><li><a href="../adv/exact-subproblem.html" data-page="adv/exact-subproblem">部分問題を厳密に解く</a></li><li><a href="../adv/turn-based.html" data-page="adv/turn-based">ターン制・オンライン問題</a></li></ul></details>
+<details class="side-sec" data-sec="contest" open><summary>コンテスト中</summary><ul><li><a href="../contest/short-playbook.html" data-page="contest/short-playbook">短期の手順書（4時間）</a></li><li><a href="../contest/long-playbook.html" data-page="contest/long-playbook" aria-current="page">長期の手順書（約10日）</a></li><li><a href="../contest/submit-check.html" data-page="contest/submit-check">提出前チェックリスト</a></li><li><a href="../contest/reverse-index.html" data-page="contest/reverse-index">困ったときの逆引き</a></li></ul></details>
+<details class="side-sec" data-sec="tpl"><summary>C++テンプレ</summary><ul><li><a href="../tpl/index.html" data-page="tpl/index">テンプレ一覧と注意</a></li><li><a href="../tpl/basic.html" data-page="tpl/basic">基本骨組み</a></li><li><a href="../tpl/sa.html" data-page="tpl/sa">焼きなましテンプレ</a></li><li><a href="../tpl/beam.html" data-page="tpl/beam">ビームサーチテンプレ</a></li></ul></details>
+<details class="side-sec" data-sec="problems"><summary>過去問</summary><ul><li><a href="../problems/index.html" data-page="problems/index">過去問カタログ</a></li><li><a href="../problems/practice.html" data-page="problems/practice">手法別の練習セット</a></li></ul></details>
+<details class="side-sec" data-sec="retro"><summary>自分のAHC振り返り</summary><ul><li><a href="../retro/index.html" data-page="retro/index">振り返りの一覧</a></li><li><a href="../retro/ahc046.html" data-page="retro/ahc046">AHC046 Skating with Blocks</a></li><li><a href="../retro/ahc063.html" data-page="retro/ahc063">AHC063 Colorful Ouroboros</a></li><li><a href="../retro/ahc064.html" data-page="retro/ahc064">AHC064 Non-Crossing Railcar Rearrangement</a></li><li><a href="../retro/ahc065.html" data-page="retro/ahc065">AHC065 Conveyor Design</a></li><li><a href="../retro/ahc066.html" data-page="retro/ahc066">AHC066 Macro Controller</a></li><li><a href="../retro/ahc067.html" data-page="retro/ahc067">AHC067 Castle Renovation with Linked Doors</a></li><li><a href="../retro/ahc068.html" data-page="retro/ahc068">AHC068 Rectangle Swap</a></li><li><a href="../retro/ahc069.html" data-page="retro/ahc069">AHC069 Picnic</a></li><li><a href="../retro/ahc071.html" data-page="retro/ahc071">AHC071 Brick Cover</a></li><li><a href="../retro/ahc072.html" data-page="retro/ahc072">AHC072 Somersault Slimes</a></li><li><a href="../retro/ahc073.html" data-page="retro/ahc073">AHC073 Circles of Inversion</a></li><li><a href="../retro/ahc074.html" data-page="retro/ahc074">AHC074 Layered Barcode Display</a></li><li><a href="../retro/ahc075.html" data-page="retro/ahc075">AHC075 Testcase Generation</a></li></ul></details>
+<details class="side-sec" data-sec="ref"><summary>資料</summary><ul><li><a href="../ref/resources.html" data-page="ref/resources">学習資料リンク集</a></li><li><a href="../ref/glossary.html" data-page="ref/glossary">用語集</a></li><li><a href="../ref/about.html" data-page="ref/about">このサイトについて</a></li></ul></details></aside>
+<main id="main" tabindex="-1">
+<article class="content">
+<p class="crumbs"><a href="../index.html">トップ</a> › コンテスト中</p>
+<h1>長期AHCの手順書（約10日）</h1>
+<p class="page-meta">全員 · コンテスト中</p>
+<p class="lead">長期 AHC は時間がたっぷりある分、「調整だけで日が過ぎる」ことが起きやすいコンテストです。日ごとの段階を決め、毎日1回は前提を疑う時間を取りましょう。開始時に「開始」を押すと、今日の段階が強調されます（単位は日）。</p>
+
+<div class="box rule">
+<p class="box-title">最初に部門を選ぶ（AHC074 以降）</p>
+<p>長期 AHC は With AI 部門と Human Only 部門の2部門制です。<strong>部門を選ぶまで提出できません</strong>。With AI 部門を選ぶなら、コンテストのために AI を使う<em>前に</em>選びます。Human Only 部門の禁止事項は短期 AHC とほぼ同じです（<a href="../start/ai-rules.html">ルール</a>）。</p>
+</div>
+
+<div class="clock" data-key="long" data-unit="day" data-total="10"></div>
+
+<section class="phase" data-from="0" data-to="1">
+<h2 id="d1"><a class="anchor" href="#d1" aria-hidden="true">#</a><span class="ph-time">1日目</span>読む・分析・有効な解</h2>
+<ul class="checklist" data-key="long-d1">
+<li>部門を選んだ（コンテストページの「部門」タブ）</li>
+<li>問題文・得点・入力生成方法を丁寧に読み、メモにまとめた</li>
+<li>提出間隔（例: 30 分）と最終順位の決まり方（最後の提出のシステムテスト）を確認した</li>
+<li>ベースラインを提出した</li>
+<li>多数ケースの並列実行と、自作の得点計算（公式と一致）を用意した</li>
+<li>上界・下界を見積もった</li>
+<li>入力のパラメータ（N・密度など）ごとに、問題の性質がどう変わるかを眺めた</li>
+</ul>
+</section>
+
+<section class="phase" data-from="1" data-to="3">
+<h2 id="d2"><a class="anchor" href="#d2" aria-hidden="true">#</a><span class="ph-time">2〜3日目</span>複数の方針を小さく試作して比べる</h2>
+<ul class="checklist" data-key="long-d2">
+<li>方針を3つ以上書き出した（延長案・前提を変えた案・表現を変えた案）</li>
+<li>それぞれ骨組みだけ作り、seed 0〜20 で比べた</li>
+<li>負けた案も「どこで負けたか」を記録して残した</li>
+<li>主方針を決めた。理由を1文で書いた</li>
+</ul>
+<p class="small">参考: <a href="../think/choose-method.html">手法の選び方</a></p>
+</section>
+
+<section class="phase" data-from="3" data-to="7">
+<h2 id="d4"><a class="anchor" href="#d4" aria-hidden="true">#</a><span class="ph-time">4〜7日目</span>主方針を伸ばす（毎日1回は前提を疑う）</h2>
+<ul class="checklist" data-key="long-d4">
+<li>改善を1つずつ入れ、100 ケース以上で比べている</li>
+<li>小さな差は回数固定・多ケースで測っている</li>
+<li>工夫ごとのアブレーション（外したら何点下がるか）を取った</li>
+<li>毎日、最悪ケースをビジュアライザで見た</li>
+<li>毎日1回、「探索の単位・状態の表し方・評価」を変える案を考えた</li>
+<li>パラメータ（N など）でケースを分け、切り替えの価値を確かめた</li>
+<li>速さが効くと分かった段階で高速化した</li>
+</ul>
+<p class="small">参考: <a href="../learn/experiments.html">実験の回し方</a>、<a href="../think/when-stuck.html">詰まったときの問いリスト</a></p>
+</section>
+
+<section class="phase" data-from="7" data-to="9">
+<h2 id="d8"><a class="anchor" href="#d8" aria-hidden="true">#</a><span class="ph-time">8〜9日目</span>詰めと安定化</h2>
+<ul class="checklist" data-key="long-d8">
+<li>パラメータを多ケースで調整した（勝った設定の周りだけ小さく）</li>
+<li>時間の使い方を見直し、最大時間に余裕を持たせた</li>
+<li>大きなケース・極端なケースで不正にならないことを確かめた</li>
+<li>提出の結果（AtCoder 上の実行時間）を確認した</li>
+</ul>
+</section>
+
+<section class="phase" data-from="9" data-to="10">
+<h2 id="d10"><a class="anchor" href="#d10" aria-hidden="true">#</a><span class="ph-time">最終日</span>最終提出</h2>
+<ul class="checklist" data-key="long-d10">
+<li>新しい大きな変更はしない</li>
+<li>最良の版を最終提出の候補として決め、ファイルを分けて保存した</li>
+<li><strong>最後の提出がシステムテストの対象</strong>。最後に出すのがその版であることを確認した</li>
+<li>終了時刻と提出間隔を考え、余裕を持って提出した</li>
+</ul>
+</section>
+
+<section class="phase" data-from="10" data-to="100000">
+<h2 id="after"><a class="anchor" href="#after" aria-hidden="true">#</a>終了後</h2>
+<ul class="checklist" data-key="long-after">
+<li>システムテストの結果を記録した</li>
+<li>上位解を「状態・候補・評価・時間配分」で読み、差を構造で書いた（<a href="../think/review.html">復習</a>）</li>
+<li>教訓を行動の形で1〜3行にまとめた</li>
+</ul>
+</section>
+
+<label class="read-mark"><input type="checkbox" data-read="contest/long-playbook"> このページを読んだ（ブラウザに記録）</label>
+<nav class="prev-next" aria-label="前後のページ"><a class="pn prev" href="../contest/short-playbook.html"><small>前へ</small>短期AHCの手順書（4時間）</a><a class="pn next" href="../contest/submit-check.html"><small>次へ</small>提出前チェックリスト</a></nav>
+</article>
+<nav class="toc" aria-label="このページの目次"><p>このページの目次</p><ul><li class="toc-2"><a href="#d1">1日目 読む・分析・有効な解</a></li><li class="toc-2"><a href="#d2">2〜3日目 複数の方針を小さく試作して比べる</a></li><li class="toc-2"><a href="#d4">4〜7日目 主方針を伸ばす（毎日1回は前提を疑う）</a></li><li class="toc-2"><a href="#d8">8〜9日目 詰めと安定化</a></li><li class="toc-2"><a href="#d10">最終日 最終提出</a></li><li class="toc-2"><a href="#after">終了後</a></li></ul></nav>
+</main>
+</div>
+<footer class="footer"><p>AHC 道しるべ — 生成AI（Claude）が作成した学習資料です。コンテスト中に使う前に <a href="../start/ai-rules.html">AI利用ルール</a> を確認してください。</p><p>build 2026-12-01 · <a href="https://github.com/cuahohmasin-hash/Kyopro_library_by-siooisi" target="_blank" rel="noopener">GitHub</a></p></footer>
+<div id="tip" class="tip-pop" role="tooltip" hidden></div>
+</body>
+</html>

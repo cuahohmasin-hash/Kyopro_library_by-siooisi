@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="その場で一番良さそうな選択を繰り返す貪欲法。選ぶ基準（評価）の工夫、順番の工夫、乱択して何度も試す方法、貪欲の限界まで。">
+<meta name="generator" content="ahc-guide build.py">
+<title>貪欲法 | AHC 道しるべ</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script>try{var t=localStorage.getItem('ahcg-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../assets/app.js" defer></script>
+</head>
+<body data-page="learn/greedy" data-root="../">
+<a class="skip" href="#main">本文へ移動</a>
+<header class="topbar">
+<button type="button" class="icon-btn menu-btn" aria-label="メニューを開閉" aria-expanded="false" aria-controls="sidebar">☰</button>
+<a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">道</span><span class="brand-text">AHC 道しるべ<small>ヒューリスティックの考え方と手順</small></span></a>
+<div class="search"><input type="search" id="q" placeholder="検索（/ で移動）例: 焼きなまし 温度" autocomplete="off" aria-label="サイト内検索" aria-controls="search-results"><div id="search-results" class="search-results" role="listbox" hidden></div></div>
+<button type="button" class="icon-btn theme-btn" aria-label="ライト/ダーク切り替え" title="ライト/ダーク切り替え">◐</button>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="サイトの目次"><a class="side-home" href="../index.html">トップ</a>
+<details class="side-sec" data-sec="start"><summary>はじめに</summary><ul><li><a href="../start/what-is-ahc.html" data-page="start/what-is-ahc">AHCとは</a></li><li><a href="../start/ai-rules.html" data-page="start/ai-rules">AI利用ルール（必読）</a></li><li><a href="../start/setup.html" data-page="start/setup">環境構築・ローカル実行</a></li><li><a href="../start/roadmap.html" data-page="start/roadmap">学習ロードマップ</a></li></ul></details>
+<details class="side-sec" data-sec="think"><summary>考え方・進め方</summary><ul><li><a href="../think/process.html" data-page="think/process">段階的な思考の道筋</a></li><li><a href="../think/read-problem.html" data-page="think/read-problem">問題の読み方・得点分析</a></li><li><a href="../think/choose-method.html" data-page="think/choose-method">手法の選び方</a></li><li><a href="../think/evaluation.html" data-page="think/evaluation">評価関数の作り方</a></li><li><a href="../think/when-stuck.html" data-page="think/when-stuck">詰まったときの問いリスト</a></li><li><a href="../think/review.html" data-page="think/review">コンテスト後の復習</a></li></ul></details>
+<details class="side-sec" data-sec="learn" open><summary>教科書・基礎</summary><ul><li><a href="../learn/baseline.html" data-page="learn/baseline">有効な解を出す</a></li><li><a href="../learn/greedy.html" data-page="learn/greedy" aria-current="page">貪欲法</a></li><li><a href="../learn/time-random.html" data-page="learn/time-random">時間管理と乱数</a></li><li><a href="../learn/hill-climbing.html" data-page="learn/hill-climbing">山登り法</a></li><li><a href="../learn/simulated-annealing.html" data-page="learn/simulated-annealing">焼きなまし法</a></li><li><a href="../learn/sa-tuning.html" data-page="learn/sa-tuning">焼きなましの調整</a></li><li><a href="../learn/beam-search.html" data-page="learn/beam-search">ビームサーチ</a></li><li><a href="../learn/beam-advanced.html" data-page="learn/beam-advanced">ビームサーチの改善</a></li><li><a href="../learn/multistart-chokudai.html" data-page="learn/multistart-chokudai">多点スタート・chokudaiサーチ</a></li><li><a href="../learn/incremental.html" data-page="learn/incremental">差分計算と巻き戻し</a></li><li><a href="../learn/speedup.html" data-page="learn/speedup">高速化の基本</a></li><li><a href="../learn/experiments.html" data-page="learn/experiments">実験の回し方</a></li></ul></details>
+<details class="side-sec" data-sec="adv"><summary>教科書・応用</summary><ul><li><a href="../adv/lns.html" data-page="adv/lns">破壊再構築（LNS）</a></li><li><a href="../adv/routing.html" data-page="adv/routing">経路・巡回の問題</a></li><li><a href="../adv/grid.html" data-page="adv/grid">グリッド問題の典型</a></li><li><a href="../adv/estimation.html" data-page="adv/estimation">推定・インタラクティブ問題</a></li><li><a href="../adv/exact-subproblem.html" data-page="adv/exact-subproblem">部分問題を厳密に解く</a></li><li><a href="../adv/turn-based.html" data-page="adv/turn-based">ターン制・オンライン問題</a></li></ul></details>
+<details class="side-sec" data-sec="contest"><summary>コンテスト中</summary><ul><li><a href="../contest/short-playbook.html" data-page="contest/short-playbook">短期の手順書（4時間）</a></li><li><a href="../contest/long-playbook.html" data-page="contest/long-playbook">長期の手順書（約10日）</a></li><li><a href="../contest/submit-check.html" data-page="contest/submit-check">提出前チェックリスト</a></li><li><a href="../contest/reverse-index.html" data-page="contest/reverse-index">困ったときの逆引き</a></li></ul></details>
+<details class="side-sec" data-sec="tpl"><summary>C++テンプレ</summary><ul><li><a href="../tpl/index.html" data-page="tpl/index">テンプレ一覧と注意</a></li><li><a href="../tpl/basic.html" data-page="tpl/basic">基本骨組み</a></li><li><a href="../tpl/sa.html" data-page="tpl/sa">焼きなましテンプレ</a></li><li><a href="../tpl/beam.html" data-page="tpl/beam">ビームサーチテンプレ</a></li></ul></details>
+<details class="side-sec" data-sec="problems"><summary>過去問</summary><ul><li><a href="../problems/index.html" data-page="problems/index">過去問カタログ</a></li><li><a href="../problems/practice.html" data-page="problems/practice">手法別の練習セット</a></li></ul></details>
+<details class="side-sec" data-sec="retro"><summary>自分のAHC振り返り</summary><ul><li><a href="../retro/index.html" data-page="retro/index">振り返りの一覧</a></li><li><a href="../retro/ahc046.html" data-page="retro/ahc046">AHC046 Skating with Blocks</a></li><li><a href="../retro/ahc063.html" data-page="retro/ahc063">AHC063 Colorful Ouroboros</a></li><li><a href="../retro/ahc064.html" data-page="retro/ahc064">AHC064 Non-Crossing Railcar Rearrangement</a></li><li><a href="../retro/ahc065.html" data-page="retro/ahc065">AHC065 Conveyor Design</a></li><li><a href="../retro/ahc066.html" data-page="retro/ahc066">AHC066 Macro Controller</a></li><li><a href="../retro/ahc067.html" data-page="retro/ahc067">AHC067 Castle Renovation with Linked Doors</a></li><li><a href="../retro/ahc068.html" data-page="retro/ahc068">AHC068 Rectangle Swap</a></li><li><a href="../retro/ahc069.html" data-page="retro/ahc069">AHC069 Picnic</a></li><li><a href="../retro/ahc071.html" data-page="retro/ahc071">AHC071 Brick Cover</a></li><li><a href="../retro/ahc072.html" data-page="retro/ahc072">AHC072 Somersault Slimes</a></li><li><a href="../retro/ahc073.html" data-page="retro/ahc073">AHC073 Circles of Inversion</a></li><li><a href="../retro/ahc074.html" data-page="retro/ahc074">AHC074 Layered Barcode Display</a></li><li><a href="../retro/ahc075.html" data-page="retro/ahc075">AHC075 Testcase Generation</a></li></ul></details>
+<details class="side-sec" data-sec="ref"><summary>資料</summary><ul><li><a href="../ref/resources.html" data-page="ref/resources">学習資料リンク集</a></li><li><a href="../ref/glossary.html" data-page="ref/glossary">用語集</a></li><li><a href="../ref/about.html" data-page="ref/about">このサイトについて</a></li></ul></details></aside>
+<main id="main" tabindex="-1">
+<article class="content">
+<p class="crumbs"><a href="../index.html">トップ</a> › 教科書・基礎</p>
+<h1>貪欲法</h1>
+<p class="page-meta">入門 · 読む目安 20分</p>
+<p class="lead"><a class="term" href="../ref/glossary.html#g-greedy" data-tip="その場で一番良さそうな選択を繰り返して解を作る方法。">貪欲法</a>は、「今この瞬間に一番良さそうなもの」を選び続ける方法です。単純ですが、AHC では多くの強い解の<strong>初期解</strong>や<strong>部品</strong>として使われます。選び方の基準を工夫するだけで、得点が何倍にもなることがあります。</p>
+
+<div class="keypoints"><p class="kp-title">この章で分かること</p><ul>
+<li>貪欲法の形と、選ぶ基準（評価）の決め方</li>
+<li>順番を変える・乱択して何度も試す工夫</li>
+<li>貪欲が失敗する典型（目先しか見ない）</li>
+</ul></div>
+
+<h2 id="shape"><a class="anchor" href="#shape" aria-hidden="true">#</a>貪欲法の形</h2>
+<div class="codeblock" data-lang="text"><div class="code-bar"><span class="code-title">貪欲法の骨組み</span><span class="code-actions"><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code>状態 = 初期状態
+while まだ終わっていない:
+    候補 = 今打てる手の一覧
+    各候補について 評価(打った後の状態) を計算
+    一番評価の良い候補を打つ</code></pre></div>
+<p>ポイントは2つだけです。<strong>何を候補にするか</strong>と、<strong>何で評価するか</strong>。</p>
+
+<h2 id="example-tsp"><a class="anchor" href="#example-tsp" aria-hidden="true">#</a>例: 巡回路の最近傍法</h2>
+<p>平面上の点をすべて回って戻る巡回路（<a class="term" href="../ref/glossary.html#g-tsp" data-tip="すべての地点を1回ずつ訪れて戻る最短の巡回路を求める問題。TSP。">巡回セールスマン問題</a>）で、「今いる点から一番近い未訪問の点へ行く」を繰り返すのが最近傍法です。</p>
+<div class="codeblock" data-lang="cpp"><div class="code-bar"><span class="code-title">templates/sa_tsp.cpp — greedy</span><span class="code-actions"><a class="code-file" href="../templates/sa_tsp.cpp">ファイルを開く</a><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code><span class="tk-c">// 最近傍法: 今いる点から、まだ訪れていない一番近い点へ進むことを繰り返す</span>
+<span class="tk-t">vector</span>&lt;<span class="tk-k">int</span>&gt; nearest_neighbor() {
+    <span class="tk-t">vector</span>&lt;<span class="tk-k">int</span>&gt; t = {<span class="tk-n">0</span>};
+    <span class="tk-t">vector</span>&lt;<span class="tk-k">bool</span>&gt; used(N, <span class="tk-k">false</span>);
+    used[<span class="tk-n">0</span>] = <span class="tk-k">true</span>;
+    <span class="tk-k">for</span> (<span class="tk-k">int</span> k = <span class="tk-n">1</span>; k &lt; N; ++k) {
+        <span class="tk-k">int</span> cur = t.back(), best = -<span class="tk-n">1</span>;
+        <span class="tk-k">for</span> (<span class="tk-k">int</span> j = <span class="tk-n">0</span>; j &lt; N; ++j)
+            <span class="tk-k">if</span> (!used[j] &amp;&amp; (best &lt; <span class="tk-n">0</span> || dist(cur, j) &lt; dist(cur, best))) best = j;
+        used[best] = <span class="tk-k">true</span>;
+        t.push_back(best);
+    }
+    <span class="tk-k">return</span> t;
+}</code></pre></div>
+<p>200 点のテストでは、長さ 12,994 の巡回路ができました。でたらめな順番（平均して約 10 万）よりずっと短くなりますが、最後に遠くの点を取り残して長い辺が残る弱点があります。この弱点を後の章の <a href="../learn/hill-climbing.html">山登り法</a> で直します。</p>
+
+<h2 id="criteria"><a class="anchor" href="#criteria" aria-hidden="true">#</a>選ぶ基準を工夫する</h2>
+<p>同じ貪欲でも、評価の仕方で大きく変わります。<a class="contest" href="../problems/index.html#ahc026" data-tip="AHC026 Stack of Boxes：山積みの箱を番号順に取り出す。邪魔な箱を別の山へ移す回数・重さのコストを小さくする。">AHC026</a>（箱を移す先の山を選ぶ問題）で考えてみます。</p>
+<table>
+<thead><tr><th>基準</th><th>考え方</th></tr></thead>
+<tbody>
+<tr><td>適当な山</td><td>ベースライン。移した箱を後でまた動かすことが多い</td></tr>
+<tr><td>一番低い山</td><td>上に箱が積まれにくい。少し良い</td></tr>
+<tr><td>山の中の最小の番号が、移す箱より大きい山</td><td>移した箱が先に運び出されるので、二度動かさずに済む。かなり良い</td></tr>
+<tr><td>上の条件を満たす山のうち、最小番号が一番小さい山</td><td>大きな番号の山を「後のため」に空けておける</td></tr>
+</tbody>
+</table>
+<p>このように、<strong>「この選択の結果、後で何が起きるか」</strong>を基準に入れていくのが、貪欲を強くするコツです。</p>
+
+<h2 id="order"><a class="anchor" href="#order" aria-hidden="true">#</a>順番を工夫する</h2>
+<p>「どの対象から処理するか」の順番も大事です。<a href="../tpl/basic.html">基本骨組み</a>の例題（2グループに分ける）では、<strong>大きい数から</strong>入れることで、最後に小さい数で差を埋められます。小さい順だと、最後に大きな数が来て差が開きます。</p>
+<div class="codeblock" data-lang="cpp"><div class="code-bar"><span class="code-title">templates/basic.cpp — greedy</span><span class="code-actions"><a class="code-file" href="../templates/basic.cpp">ファイルを開く</a><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code><span class="tk-c">// 貪欲: 大きい数から順に、いま和が小さい方のグループへ入れる</span>
+<span class="tk-k">void</span> greedy() {
+    <span class="tk-t">vector</span>&lt;<span class="tk-k">int</span>&gt; order(in.n);
+    iota(order.begin(), order.end(), <span class="tk-n">0</span>);
+    sort(order.begin(), order.end(), [&amp;](<span class="tk-k">int</span> i, <span class="tk-k">int</span> j) { <span class="tk-k">return</span> in.a[i] &gt; in.a[j]; });
+    group.assign(in.n, <span class="tk-n">0</span>);
+    <span class="tk-k">for</span> (<span class="tk-k">int</span> i : order) {
+        <span class="tk-k">int</span> g = (sum[<span class="tk-n">0</span>] &lt;= sum[<span class="tk-n">1</span>]) ? <span class="tk-n">0</span> : <span class="tk-n">1</span>;
+        group[i] = g;
+        sum[g] += in.a[i];
+    }
+}</code></pre></div>
+
+<h2 id="randomized"><a class="anchor" href="#randomized" aria-hidden="true">#</a>乱択して何度も試す</h2>
+<p>同点の選び方や順番に少しだけ乱数を入れ、時間いっぱい何度も貪欲を繰り返して一番良い結果を使う方法です（<a class="term" href="../ref/glossary.html#g-multistart" data-tip="乱数を変えて初めから何度もやり直し、一番良い結果を使う方法。">多点スタート</a>の一種）。</p>
+<div class="codeblock" data-lang="cpp"><div class="code-bar"><span class="code-title">乱択貪欲を繰り返す</span><span class="code-actions"><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code>Solution best;
+<span class="tk-k">while</span> (timer.elapsed() &lt; TIME_LIMIT) {
+    Solution s = greedy_with_noise(rng);   <span class="tk-c">// 評価に小さな乱数を足す・順番を少し入れ替える</span>
+    <span class="tk-k">if</span> (s.score &gt; best.score) best = s;
+}</code></pre></div>
+<p>1回の貪欲が速い問題ほど効きます。<a class="contest" href="../problems/index.html#ahc060" data-tip="AHC060 Ice Cream Collection：グラフ上の木を巡ってアイスの色を集め、ショップで新しい並びの文字列を作った数（長さ）を大きくする。">AHC060</a> では、状態を工夫した BFS の貪欲を乱択で繰り返すだけで上位に入った解が公式解説に載っています。</p>
+
+<h2 id="limit"><a class="anchor" href="#limit" aria-hidden="true">#</a>貪欲の限界</h2>
+<p>貪欲は「今」しか見ないので、次のような所で失敗します。</p>
+<ul>
+<li><strong>目先の得がない所で止まる</strong>：<a href="../tpl/beam.html">ビームサーチのテンプレ</a>の例題（コイン集め）で、隣のマスのコインが一番多い方へ進む貪欲は、周りが全部 0 になると上下を往復し続け、120 手で 14 点しか取れませんでした。数手先まで考えるビームサーチ（幅 100）は 358 点です。</li>
+<li><strong>序盤の選択が後で響く</strong>：最初に良い所を取りすぎて、最後に悪い所だけが残る（最近傍法の長い辺）。</li>
+</ul>
+<p>これを直す方向は2つあります。</p>
+<ol>
+<li>貪欲で作った解を、少しずつ変えて改善する → <a href="../learn/hill-climbing.html">山登り法</a>・<a href="../learn/simulated-annealing.html">焼きなまし法</a></li>
+<li>途中の状態を複数残して、先まで比べる → <a href="../learn/beam-search.html">ビームサーチ</a></li>
+</ol>
+
+<details class="exercise"><summary>演習: 自分で基準を比べる</summary>
+<p><a class="contest" href="../problems/index.html#ahc026" data-tip="AHC026 Stack of Boxes：山積みの箱を番号順に取り出す。邪魔な箱を別の山へ移す回数・重さのコストを小さくする。">AHC026</a> を過去問として開き、上の表の4つの基準で貪欲を書いて、100 ケースの平均を比べてみましょう。どの基準がなぜ強いのかを、ビジュアライザで「二度動かした箱」を数えて確かめると理解が深まります。</p>
+</details>
+
+<label class="read-mark"><input type="checkbox" data-read="learn/greedy"> このページを読んだ（ブラウザに記録）</label>
+<nav class="prev-next" aria-label="前後のページ"><a class="pn prev" href="../learn/baseline.html"><small>前へ</small>まず有効な解を出す</a><a class="pn next" href="../learn/time-random.html"><small>次へ</small>時間管理と乱数</a></nav>
+</article>
+<nav class="toc" aria-label="このページの目次"><p>このページの目次</p><ul><li class="toc-2"><a href="#shape">貪欲法の形</a></li><li class="toc-2"><a href="#example-tsp">例: 巡回路の最近傍法</a></li><li class="toc-2"><a href="#criteria">選ぶ基準を工夫する</a></li><li class="toc-2"><a href="#order">順番を工夫する</a></li><li class="toc-2"><a href="#randomized">乱択して何度も試す</a></li><li class="toc-2"><a href="#limit">貪欲の限界</a></li></ul></nav>
+</main>
+</div>
+<footer class="footer"><p>AHC 道しるべ — 生成AI（Claude）が作成した学習資料です。コンテスト中に使う前に <a href="../start/ai-rules.html">AI利用ルール</a> を確認してください。</p><p>build 2026-12-01 · <a href="https://github.com/cuahohmasin-hash/Kyopro_library_by-siooisi" target="_blank" rel="noopener">GitHub</a></p></footer>
+<div id="tip" class="tip-pop" role="tooltip" hidden></div>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="AHCの最初の30分でやること。入出力を正しく書き、必ず条件を満たす弱い解を出し、自分で得点を計算できるようにする。">
+<meta name="generator" content="ahc-guide build.py">
+<title>まず有効な解を出す | AHC 道しるべ</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script>try{var t=localStorage.getItem('ahcg-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../assets/app.js" defer></script>
+</head>
+<body data-page="learn/baseline" data-root="../">
+<a class="skip" href="#main">本文へ移動</a>
+<header class="topbar">
+<button type="button" class="icon-btn menu-btn" aria-label="メニューを開閉" aria-expanded="false" aria-controls="sidebar">☰</button>
+<a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">道</span><span class="brand-text">AHC 道しるべ<small>ヒューリスティックの考え方と手順</small></span></a>
+<div class="search"><input type="search" id="q" placeholder="検索（/ で移動）例: 焼きなまし 温度" autocomplete="off" aria-label="サイト内検索" aria-controls="search-results"><div id="search-results" class="search-results" role="listbox" hidden></div></div>
+<button type="button" class="icon-btn theme-btn" aria-label="ライト/ダーク切り替え" title="ライト/ダーク切り替え">◐</button>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="サイトの目次"><a class="side-home" href="../index.html">トップ</a>
+<details class="side-sec" data-sec="start"><summary>はじめに</summary><ul><li><a href="../start/what-is-ahc.html" data-page="start/what-is-ahc">AHCとは</a></li><li><a href="../start/ai-rules.html" data-page="start/ai-rules">AI利用ルール（必読）</a></li><li><a href="../start/setup.html" data-page="start/setup">環境構築・ローカル実行</a></li><li><a href="../start/roadmap.html" data-page="start/roadmap">学習ロードマップ</a></li></ul></details>
+<details class="side-sec" data-sec="think"><summary>考え方・進め方</summary><ul><li><a href="../think/process.html" data-page="think/process">段階的な思考の道筋</a></li><li><a href="../think/read-problem.html" data-page="think/read-problem">問題の読み方・得点分析</a></li><li><a href="../think/choose-method.html" data-page="think/choose-method">手法の選び方</a></li><li><a href="../think/evaluation.html" data-page="think/evaluation">評価関数の作り方</a></li><li><a href="../think/when-stuck.html" data-page="think/when-stuck">詰まったときの問いリスト</a></li><li><a href="../think/review.html" data-page="think/review">コンテスト後の復習</a></li></ul></details>
+<details class="side-sec" data-sec="learn" open><summary>教科書・基礎</summary><ul><li><a href="../learn/baseline.html" data-page="learn/baseline" aria-current="page">有効な解を出す</a></li><li><a href="../learn/greedy.html" data-page="learn/greedy">貪欲法</a></li><li><a href="../learn/time-random.html" data-page="learn/time-random">時間管理と乱数</a></li><li><a href="../learn/hill-climbing.html" data-page="learn/hill-climbing">山登り法</a></li><li><a href="../learn/simulated-annealing.html" data-page="learn/simulated-annealing">焼きなまし法</a></li><li><a href="../learn/sa-tuning.html" data-page="learn/sa-tuning">焼きなましの調整</a></li><li><a href="../learn/beam-search.html" data-page="learn/beam-search">ビームサーチ</a></li><li><a href="../learn/beam-advanced.html" data-page="learn/beam-advanced">ビームサーチの改善</a></li><li><a href="../learn/multistart-chokudai.html" data-page="learn/multistart-chokudai">多点スタート・chokudaiサーチ</a></li><li><a href="../learn/incremental.html" data-page="learn/incremental">差分計算と巻き戻し</a></li><li><a href="../learn/speedup.html" data-page="learn/speedup">高速化の基本</a></li><li><a href="../learn/experiments.html" data-page="learn/experiments">実験の回し方</a></li></ul></details>
+<details class="side-sec" data-sec="adv"><summary>教科書・応用</summary><ul><li><a href="../adv/lns.html" data-page="adv/lns">破壊再構築（LNS）</a></li><li><a href="../adv/routing.html" data-page="adv/routing">経路・巡回の問題</a></li><li><a href="../adv/grid.html" data-page="adv/grid">グリッド問題の典型</a></li><li><a href="../adv/estimation.html" data-page="adv/estimation">推定・インタラクティブ問題</a></li><li><a href="../adv/exact-subproblem.html" data-page="adv/exact-subproblem">部分問題を厳密に解く</a></li><li><a href="../adv/turn-based.html" data-page="adv/turn-based">ターン制・オンライン問題</a></li></ul></details>
+<details class="side-sec" data-sec="contest"><summary>コンテスト中</summary><ul><li><a href="../contest/short-playbook.html" data-page="contest/short-playbook">短期の手順書（4時間）</a></li><li><a href="../contest/long-playbook.html" data-page="contest/long-playbook">長期の手順書（約10日）</a></li><li><a href="../contest/submit-check.html" data-page="contest/submit-check">提出前チェックリスト</a></li><li><a href="../contest/reverse-index.html" data-page="contest/reverse-index">困ったときの逆引き</a></li></ul></details>
+<details class="side-sec" data-sec="tpl"><summary>C++テンプレ</summary><ul><li><a href="../tpl/index.html" data-page="tpl/index">テンプレ一覧と注意</a></li><li><a href="../tpl/basic.html" data-page="tpl/basic">基本骨組み</a></li><li><a href="../tpl/sa.html" data-page="tpl/sa">焼きなましテンプレ</a></li><li><a href="../tpl/beam.html" data-page="tpl/beam">ビームサーチテンプレ</a></li></ul></details>
+<details class="side-sec" data-sec="problems"><summary>過去問</summary><ul><li><a href="../problems/index.html" data-page="problems/index">過去問カタログ</a></li><li><a href="../problems/practice.html" data-page="problems/practice">手法別の練習セット</a></li></ul></details>
+<details class="side-sec" data-sec="retro"><summary>自分のAHC振り返り</summary><ul><li><a href="../retro/index.html" data-page="retro/index">振り返りの一覧</a></li><li><a href="../retro/ahc046.html" data-page="retro/ahc046">AHC046 Skating with Blocks</a></li><li><a href="../retro/ahc063.html" data-page="retro/ahc063">AHC063 Colorful Ouroboros</a></li><li><a href="../retro/ahc064.html" data-page="retro/ahc064">AHC064 Non-Crossing Railcar Rearrangement</a></li><li><a href="../retro/ahc065.html" data-page="retro/ahc065">AHC065 Conveyor Design</a></li><li><a href="../retro/ahc066.html" data-page="retro/ahc066">AHC066 Macro Controller</a></li><li><a href="../retro/ahc067.html" data-page="retro/ahc067">AHC067 Castle Renovation with Linked Doors</a></li><li><a href="../retro/ahc068.html" data-page="retro/ahc068">AHC068 Rectangle Swap</a></li><li><a href="../retro/ahc069.html" data-page="retro/ahc069">AHC069 Picnic</a></li><li><a href="../retro/ahc071.html" data-page="retro/ahc071">AHC071 Brick Cover</a></li><li><a href="../retro/ahc072.html" data-page="retro/ahc072">AHC072 Somersault Slimes</a></li><li><a href="../retro/ahc073.html" data-page="retro/ahc073">AHC073 Circles of Inversion</a></li><li><a href="../retro/ahc074.html" data-page="retro/ahc074">AHC074 Layered Barcode Display</a></li><li><a href="../retro/ahc075.html" data-page="retro/ahc075">AHC075 Testcase Generation</a></li></ul></details>
+<details class="side-sec" data-sec="ref"><summary>資料</summary><ul><li><a href="../ref/resources.html" data-page="ref/resources">学習資料リンク集</a></li><li><a href="../ref/glossary.html" data-page="ref/glossary">用語集</a></li><li><a href="../ref/about.html" data-page="ref/about">このサイトについて</a></li></ul></details></aside>
+<main id="main" tabindex="-1">
+<article class="content">
+<p class="crumbs"><a href="../index.html">トップ</a> › 教科書・基礎</p>
+<h1>まず有効な解を出す</h1>
+<p class="page-meta">入門 · 読む目安 15分</p>
+<p class="lead">AHC で最初にやることは、強い解を考えることではなく、<strong>どんなに弱くても必ず条件を満たす解</strong>を出すことです。これを「ベースライン」と呼びます。ここから先のすべての改善は、ベースラインとの比較で測ります。</p>
+
+<div class="keypoints"><p class="kp-title">この章で分かること</p><ul>
+<li>ベースラインがなぜ最優先なのか</li>
+<li>ベースラインの作り方と、最初の30分の手順</li>
+<li>自分で得点を計算する関数（評価器）を作る理由</li>
+</ul></div>
+
+<h2 id="why"><a class="anchor" href="#why" aria-hidden="true">#</a>なぜ最優先か</h2>
+<ul>
+<li><strong>0点を避ける</strong>：AHC では、1ケースでも不正な出力をすると提出全体が 0 点になる回が多い。凝った解は不正になりやすい。</li>
+<li><strong>基準ができる</strong>：改善したかどうかは、比べる相手がいて初めて分かる。</li>
+<li><strong>問題の理解が確かになる</strong>：入出力と得点の計算を一度書くと、問題文の読み違いに早く気づける。</li>
+</ul>
+
+<h2 id="how"><a class="anchor" href="#how" aria-hidden="true">#</a>ベースラインの作り方</h2>
+<p>考え方は「<strong>一番素直で、絶対に失敗しない方法</strong>」です。</p>
+<table>
+<thead><tr><th>問題の種類</th><th>ベースラインの例</th></tr></thead>
+<tbody>
+<tr><td>配置（長方形を置くなど）</td><td>各対象を、希望の点を含む 1×1 の最小の形で置く（<a class="contest" href="../problems/index.html#ahc001" data-tip="AHC001 AtCoder Ad：各企業の希望点を含み、希望面積に近い長方形を重ならないように配置する。">AHC001</a>）</td></tr>
+<tr><td>巡回（全点を回る）</td><td>番号順、または最近傍法で回る</td></tr>
+<tr><td>操作列（物を運ぶなど）</td><td>1つずつ、最短経路で目的地へ運ぶ。他の物は気にしない</td></tr>
+<tr><td>割り当て・グループ分け</td><td>順番に、空いている所へ入れる</td></tr>
+<tr><td>インタラクティブ</td><td>サンプルのプログラム（配布されていれば）をそのまま動かす</td></tr>
+</tbody>
+</table>
+<p>このサイトの例題（2グループに分ける問題）では、「大きい数から順に、和が小さい方へ入れる」貪欲がベースラインです。</p>
+<div class="codeblock" data-lang="cpp"><div class="code-bar"><span class="code-title">templates/basic.cpp — greedy</span><span class="code-actions"><a class="code-file" href="../templates/basic.cpp">ファイルを開く</a><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code><span class="tk-c">// 貪欲: 大きい数から順に、いま和が小さい方のグループへ入れる</span>
+<span class="tk-k">void</span> greedy() {
+    <span class="tk-t">vector</span>&lt;<span class="tk-k">int</span>&gt; order(in.n);
+    iota(order.begin(), order.end(), <span class="tk-n">0</span>);
+    sort(order.begin(), order.end(), [&amp;](<span class="tk-k">int</span> i, <span class="tk-k">int</span> j) { <span class="tk-k">return</span> in.a[i] &gt; in.a[j]; });
+    group.assign(in.n, <span class="tk-n">0</span>);
+    <span class="tk-k">for</span> (<span class="tk-k">int</span> i : order) {
+        <span class="tk-k">int</span> g = (sum[<span class="tk-n">0</span>] &lt;= sum[<span class="tk-n">1</span>]) ? <span class="tk-n">0</span> : <span class="tk-n">1</span>;
+        group[i] = g;
+        sum[g] += in.a[i];
+    }
+}</code></pre></div>
+
+<h2 id="first30"><a class="anchor" href="#first30" aria-hidden="true">#</a>最初の30分の手順</h2>
+<ol class="steps">
+<li><strong>テンプレをコピー</strong>して、入力を読む部分を書く（<a href="../tpl/basic.html">基本骨組み</a>）。</li>
+<li><strong>ベースラインを書く</strong>。凝らない。</li>
+<li><strong>出力を書く</strong>。形式（空白・改行・回数の行など）を問題文と一字ずつ照らし合わせる。</li>
+<li><strong>手元で数ケース動かし、公式ツールで採点</strong>する。不正（WA）が出ないことを確かめる。</li>
+<li><strong>提出する</strong>。得点が 0 でないことを確かめる。ここまでで 30 分。</li>
+</ol>
+<div class="box tip">
+<p class="box-title">サンプル出力を使う</p>
+<p>問題によっては、問題文やツールにサンプルのプログラムや出力が付いています。最初の提出をそれで済ませ、相対評価の回なら「何もしない解で何点か」を順位表と見比べると、上位との距離感がつかめます。</p>
+</div>
+
+<h2 id="scorer"><a class="anchor" href="#scorer" aria-hidden="true">#</a>自分で得点を計算する</h2>
+<p>ベースラインと同時に、<strong>自分のプログラムの中で得点を計算する関数</strong>を作ります。</p>
+<ul>
+<li>探索（山登り・焼きなまし）は、この関数で良し悪しを判断する。</li>
+<li>標準エラーに <code>Score = …</code> を出しておくと、多数ケースの集計に使える。</li>
+<li>公式ツールの得点と<strong>一致することを必ず確かめる</strong>。一致しないなら、どちらかの読み違い。</li>
+</ul>
+<div class="codeblock" data-lang="cpp"><div class="code-bar"><span class="code-title">templates/basic.cpp — output</span><span class="code-actions"><a class="code-file" href="../templates/basic.cpp">ファイルを開く</a><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code><span class="tk-k">void</span> output() <span class="tk-k">const</span> {
+    <span class="tk-k">for</span> (<span class="tk-k">int</span> i = <span class="tk-n">0</span>; i &lt; in.n; ++i) cout &lt;&lt; group[i] &lt;&lt; (i + <span class="tk-n">1</span> == in.n ? <span class="tk-s">&#x27;\n&#x27;</span> : <span class="tk-s">&#x27; &#x27;</span>);
+    <span class="tk-c">// ローカルの集計スクリプトが拾えるように、スコアは標準エラーに決まった形で出す</span>
+    cerr &lt;&lt; <span class="tk-s">&quot;Score = &quot;</span> &lt;&lt; cost() &lt;&lt; <span class="tk-s">&#x27;\n&#x27;</span>;
+    cerr &lt;&lt; <span class="tk-s">&quot;Time = &quot;</span> &lt;&lt; timer.elapsed() &lt;&lt; <span class="tk-s">&#x27;\n&#x27;</span>;
+}</code></pre></div>
+
+<h2 id="validate"><a class="anchor" href="#validate" aria-hidden="true">#</a>出力の検証も自分で</h2>
+<p>手順を出力する問題では、<strong>自分の出力をシミュレーションし直して、正しいか・何点かを確かめる関数</strong>を作ると安心です。<a href="../tpl/beam.html">ビームサーチのテンプレ</a>の <code>simulate</code> がその例で、出力が不正なら終了コード 1 で知らせます。</p>
+<div class="codeblock" data-lang="cpp"><div class="code-bar"><span class="code-title">templates/beam_grid.cpp — state</span><span class="code-actions"><a class="code-file" href="../templates/beam_grid.cpp">ファイルを開く</a><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code><span class="tk-c">// 状態: 今の位置・合計・取ったマスの集合・ハッシュ</span>
+<span class="tk-k">struct</span> State {
+    <span class="tk-k">int</span> y, x, score;
+    <span class="tk-t">bitset</span>&lt;MAXN * MAXN&gt; taken;  <span class="tk-c">// 取得済みのマス</span>
+    <span class="tk-t">uint64_t</span> hash;              <span class="tk-c">// 取得済みマスの zobrist の xor ＋ 位置の zobrist</span>
+};
+
+State initial_state() {
+    State s{SY, SX, <span class="tk-n">0</span>, {}, <span class="tk-n">0</span>};
+    s.taken[SY * N + SX] = <span class="tk-n">1</span>;
+    s.hash = zobrist[SY * N + SX] ^ zobrist_pos[SY * N + SX];
+    <span class="tk-k">return</span> s;
+}
+
+<span class="tk-c">// 手 d が打てるか（盤面の外に出ないか）</span>
+<span class="tk-k">inline</span> <span class="tk-k">bool</span> can_move(<span class="tk-k">const</span> State&amp; s, <span class="tk-k">int</span> d) {
+    <span class="tk-k">int</span> ny = s.y + DY[d], nx = s.x + DX[d];
+    <span class="tk-k">return</span> <span class="tk-n">0</span> &lt;= ny &amp;&amp; ny &lt; N &amp;&amp; <span class="tk-n">0</span> &lt;= nx &amp;&amp; nx &lt; N;
+}
+<span class="tk-c">// 手 d を打ったときの得点の増え方（状態を変えずに計算できる）</span>
+<span class="tk-k">inline</span> <span class="tk-k">int</span> gain(<span class="tk-k">const</span> State&amp; s, <span class="tk-k">int</span> d) {
+    <span class="tk-k">int</span> ny = s.y + DY[d], nx = s.x + DX[d];
+    <span class="tk-k">return</span> s.taken[ny * N + nx] ? <span class="tk-n">0</span> : coin[ny][nx];
+}
+<span class="tk-c">// 手 d を打った後のハッシュ（状態を変えずに計算できる）</span>
+<span class="tk-k">inline</span> <span class="tk-t">uint64_t</span> next_hash(<span class="tk-k">const</span> State&amp; s, <span class="tk-k">int</span> d) {
+    <span class="tk-k">int</span> c = s.y * N + s.x, nc = (s.y + DY[d]) * N + (s.x + DX[d]);
+    <span class="tk-t">uint64_t</span> h = s.hash ^ zobrist_pos[c] ^ zobrist_pos[nc];
+    <span class="tk-k">if</span> (!s.taken[nc]) h ^= zobrist[nc];
+    <span class="tk-k">return</span> h;
+}
+<span class="tk-k">void</span> apply_move(State&amp; s, <span class="tk-k">int</span> d) {
+    <span class="tk-k">int</span> nc;
+    s.score += gain(s, d);
+    s.hash = next_hash(s, d);
+    s.y += DY[d], s.x += DX[d];
+    nc = s.y * N + s.x;
+    s.taken[nc] = <span class="tk-n">1</span>;
+}</code></pre></div>
+<p class="small">（状態を変える関数 <code>apply_move</code> を、探索と検証の両方で使い回すと、ずれが起きにくくなります。）</p>
+
+<h2 id="pitfalls"><a class="anchor" href="#pitfalls" aria-hidden="true">#</a>よくある失敗</h2>
+<ul class="checklist" data-key="baseline-pitfalls">
+<li>出力の形式を推測で書いた（回数の行が必要だった、など）</li>
+<li>デバッグ出力を標準出力（<code>cout</code>）に出してしまった</li>
+<li>小さい N・大きい N の端のケースで不正になる（ループの範囲、空の場合）</li>
+<li>インタラクティブ問題で出力のたびに flush していない</li>
+<li>自作の得点と公式の得点を比べていない</li>
+</ul>
+
+<h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>次にやること</h2>
+<p>ベースラインができたら、<a href="../learn/greedy.html">貪欲法</a>で「選び方の基準」を工夫して得点を上げていきます。</p>
+
+<label class="read-mark"><input type="checkbox" data-read="learn/baseline"> このページを読んだ（ブラウザに記録）</label>
+<nav class="prev-next" aria-label="前後のページ"><a class="pn prev" href="../think/review.html"><small>前へ</small>コンテスト後の復習</a><a class="pn next" href="../learn/greedy.html"><small>次へ</small>貪欲法</a></nav>
+</article>
+<nav class="toc" aria-label="このページの目次"><p>このページの目次</p><ul><li class="toc-2"><a href="#why">なぜ最優先か</a></li><li class="toc-2"><a href="#how">ベースラインの作り方</a></li><li class="toc-2"><a href="#first30">最初の30分の手順</a></li><li class="toc-2"><a href="#scorer">自分で得点を計算する</a></li><li class="toc-2"><a href="#validate">出力の検証も自分で</a></li><li class="toc-2"><a href="#pitfalls">よくある失敗</a></li><li class="toc-2"><a href="#next">次にやること</a></li></ul></nav>
+</main>
+</div>
+<footer class="footer"><p>AHC 道しるべ — 生成AI（Claude）が作成した学習資料です。コンテスト中に使う前に <a href="../start/ai-rules.html">AI利用ルール</a> を確認してください。</p><p>build 2026-12-01 · <a href="https://github.com/cuahohmasin-hash/Kyopro_library_by-siooisi" target="_blank" rel="noopener">GitHub</a></p></footer>
+<div id="tip" class="tip-pop" role="tooltip" hidden></div>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="盤面の表し方（1次元配列・番兵）、BFS距離の前計算、滑る・回るなど特殊な移動のBFS、盤面操作の評価、可視化で規則性を見つける方法。">
+<meta name="generator" content="ahc-guide build.py">
+<title>グリッド問題の典型 | AHC 道しるべ</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script>try{var t=localStorage.getItem('ahcg-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../assets/app.js" defer></script>
+</head>
+<body data-page="adv/grid" data-root="../">
+<a class="skip" href="#main">本文へ移動</a>
+<header class="topbar">
+<button type="button" class="icon-btn menu-btn" aria-label="メニューを開閉" aria-expanded="false" aria-controls="sidebar">☰</button>
+<a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">道</span><span class="brand-text">AHC 道しるべ<small>ヒューリスティックの考え方と手順</small></span></a>
+<div class="search"><input type="search" id="q" placeholder="検索（/ で移動）例: 焼きなまし 温度" autocomplete="off" aria-label="サイト内検索" aria-controls="search-results"><div id="search-results" class="search-results" role="listbox" hidden></div></div>
+<button type="button" class="icon-btn theme-btn" aria-label="ライト/ダーク切り替え" title="ライト/ダーク切り替え">◐</button>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="サイトの目次"><a class="side-home" href="../index.html">トップ</a>
+<details class="side-sec" data-sec="start"><summary>はじめに</summary><ul><li><a href="../start/what-is-ahc.html" data-page="start/what-is-ahc">AHCとは</a></li><li><a href="../start/ai-rules.html" data-page="start/ai-rules">AI利用ルール（必読）</a></li><li><a href="../start/setup.html" data-page="start/setup">環境構築・ローカル実行</a></li><li><a href="../start/roadmap.html" data-page="start/roadmap">学習ロードマップ</a></li></ul></details>
+<details class="side-sec" data-sec="think"><summary>考え方・進め方</summary><ul><li><a href="../think/process.html" data-page="think/process">段階的な思考の道筋</a></li><li><a href="../think/read-problem.html" data-page="think/read-problem">問題の読み方・得点分析</a></li><li><a href="../think/choose-method.html" data-page="think/choose-method">手法の選び方</a></li><li><a href="../think/evaluation.html" data-page="think/evaluation">評価関数の作り方</a></li><li><a href="../think/when-stuck.html" data-page="think/when-stuck">詰まったときの問いリスト</a></li><li><a href="../think/review.html" data-page="think/review">コンテスト後の復習</a></li></ul></details>
+<details class="side-sec" data-sec="learn"><summary>教科書・基礎</summary><ul><li><a href="../learn/baseline.html" data-page="learn/baseline">有効な解を出す</a></li><li><a href="../learn/greedy.html" data-page="learn/greedy">貪欲法</a></li><li><a href="../learn/time-random.html" data-page="learn/time-random">時間管理と乱数</a></li><li><a href="../learn/hill-climbing.html" data-page="learn/hill-climbing">山登り法</a></li><li><a href="../learn/simulated-annealing.html" data-page="learn/simulated-annealing">焼きなまし法</a></li><li><a href="../learn/sa-tuning.html" data-page="learn/sa-tuning">焼きなましの調整</a></li><li><a href="../learn/beam-search.html" data-page="learn/beam-search">ビームサーチ</a></li><li><a href="../learn/beam-advanced.html" data-page="learn/beam-advanced">ビームサーチの改善</a></li><li><a href="../learn/multistart-chokudai.html" data-page="learn/multistart-chokudai">多点スタート・chokudaiサーチ</a></li><li><a href="../learn/incremental.html" data-page="learn/incremental">差分計算と巻き戻し</a></li><li><a href="../learn/speedup.html" data-page="learn/speedup">高速化の基本</a></li><li><a href="../learn/experiments.html" data-page="learn/experiments">実験の回し方</a></li></ul></details>
+<details class="side-sec" data-sec="adv" open><summary>教科書・応用</summary><ul><li><a href="../adv/lns.html" data-page="adv/lns">破壊再構築（LNS）</a></li><li><a href="../adv/routing.html" data-page="adv/routing">経路・巡回の問題</a></li><li><a href="../adv/grid.html" data-page="adv/grid" aria-current="page">グリッド問題の典型</a></li><li><a href="../adv/estimation.html" data-page="adv/estimation">推定・インタラクティブ問題</a></li><li><a href="../adv/exact-subproblem.html" data-page="adv/exact-subproblem">部分問題を厳密に解く</a></li><li><a href="../adv/turn-based.html" data-page="adv/turn-based">ターン制・オンライン問題</a></li></ul></details>
+<details class="side-sec" data-sec="contest"><summary>コンテスト中</summary><ul><li><a href="../contest/short-playbook.html" data-page="contest/short-playbook">短期の手順書（4時間）</a></li><li><a href="../contest/long-playbook.html" data-page="contest/long-playbook">長期の手順書（約10日）</a></li><li><a href="../contest/submit-check.html" data-page="contest/submit-check">提出前チェックリスト</a></li><li><a href="../contest/reverse-index.html" data-page="contest/reverse-index">困ったときの逆引き</a></li></ul></details>
+<details class="side-sec" data-sec="tpl"><summary>C++テンプレ</summary><ul><li><a href="../tpl/index.html" data-page="tpl/index">テンプレ一覧と注意</a></li><li><a href="../tpl/basic.html" data-page="tpl/basic">基本骨組み</a></li><li><a href="../tpl/sa.html" data-page="tpl/sa">焼きなましテンプレ</a></li><li><a href="../tpl/beam.html" data-page="tpl/beam">ビームサーチテンプレ</a></li></ul></details>
+<details class="side-sec" data-sec="problems"><summary>過去問</summary><ul><li><a href="../problems/index.html" data-page="problems/index">過去問カタログ</a></li><li><a href="../problems/practice.html" data-page="problems/practice">手法別の練習セット</a></li></ul></details>
+<details class="side-sec" data-sec="retro"><summary>自分のAHC振り返り</summary><ul><li><a href="../retro/index.html" data-page="retro/index">振り返りの一覧</a></li><li><a href="../retro/ahc046.html" data-page="retro/ahc046">AHC046 Skating with Blocks</a></li><li><a href="../retro/ahc063.html" data-page="retro/ahc063">AHC063 Colorful Ouroboros</a></li><li><a href="../retro/ahc064.html" data-page="retro/ahc064">AHC064 Non-Crossing Railcar Rearrangement</a></li><li><a href="../retro/ahc065.html" data-page="retro/ahc065">AHC065 Conveyor Design</a></li><li><a href="../retro/ahc066.html" data-page="retro/ahc066">AHC066 Macro Controller</a></li><li><a href="../retro/ahc067.html" data-page="retro/ahc067">AHC067 Castle Renovation with Linked Doors</a></li><li><a href="../retro/ahc068.html" data-page="retro/ahc068">AHC068 Rectangle Swap</a></li><li><a href="../retro/ahc069.html" data-page="retro/ahc069">AHC069 Picnic</a></li><li><a href="../retro/ahc071.html" data-page="retro/ahc071">AHC071 Brick Cover</a></li><li><a href="../retro/ahc072.html" data-page="retro/ahc072">AHC072 Somersault Slimes</a></li><li><a href="../retro/ahc073.html" data-page="retro/ahc073">AHC073 Circles of Inversion</a></li><li><a href="../retro/ahc074.html" data-page="retro/ahc074">AHC074 Layered Barcode Display</a></li><li><a href="../retro/ahc075.html" data-page="retro/ahc075">AHC075 Testcase Generation</a></li></ul></details>
+<details class="side-sec" data-sec="ref"><summary>資料</summary><ul><li><a href="../ref/resources.html" data-page="ref/resources">学習資料リンク集</a></li><li><a href="../ref/glossary.html" data-page="ref/glossary">用語集</a></li><li><a href="../ref/about.html" data-page="ref/about">このサイトについて</a></li></ul></details></aside>
+<main id="main" tabindex="-1">
+<article class="content">
+<p class="crumbs"><a href="../index.html">トップ</a> › 教科書・応用</p>
+<h1>グリッド問題の典型</h1>
+<p class="page-meta">応用 · 読む目安 15分</p>
+<p class="lead">AHC の多くはマス目（グリッド）の上の問題です。盤面の持ち方と距離の計算を決めておくと、どの問題でもすぐ書き始められます。</p>
+
+<div class="keypoints"><p class="kp-title">この章で分かること</p><ul>
+<li>盤面を速く扱うための持ち方</li>
+<li>BFS 距離の前計算と、特殊な移動の BFS</li>
+<li>盤面を操作する問題の評価の作り方</li>
+</ul></div>
+
+<h2 id="repr"><a class="anchor" href="#repr" aria-hidden="true">#</a>盤面の持ち方</h2>
+<ul>
+<li><strong>1次元配列</strong>：マス (y, x) を <code>id = y * N + x</code> で表す。2次元の <code>vector</code> より速く、ハッシュや bitset と相性が良い。</li>
+<li><strong>隣の一覧を前計算</strong>：各マスの「移動できる隣のマス」の一覧を最初に作ると、壁の判定を毎回しなくて済む。</li>
+<li><strong>番兵</strong>：盤面の外側に壁のマスを1周付けると、範囲外の判定が要らなくなる。</li>
+</ul>
+<div class="codeblock" data-lang="cpp"><div class="code-bar"><span class="code-title">隣の一覧を作る</span><span class="code-actions"><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code><span class="tk-t">vector</span>&lt;<span class="tk-t">vector</span>&lt;<span class="tk-k">int</span>&gt;&gt; adj(N * N);
+<span class="tk-k">for</span> (<span class="tk-k">int</span> y = <span class="tk-n">0</span>; y &lt; N; ++y)
+    <span class="tk-k">for</span> (<span class="tk-k">int</span> x = <span class="tk-n">0</span>; x &lt; N; ++x)
+        <span class="tk-k">for</span> (<span class="tk-k">int</span> d = <span class="tk-n">0</span>; d &lt; <span class="tk-n">4</span>; ++d) {
+            <span class="tk-k">int</span> ny = y + DY[d], nx = x + DX[d];
+            <span class="tk-k">if</span> (<span class="tk-n">0</span> &lt;= ny &amp;&amp; ny &lt; N &amp;&amp; <span class="tk-n">0</span> &lt;= nx &amp;&amp; nx &lt; N &amp;&amp; !wall_between(y, x, d))
+                adj[y * N + x].push_back(ny * N + nx);
+        }</code></pre></div>
+
+<h2 id="bfs"><a class="anchor" href="#bfs" aria-hidden="true">#</a>BFS 距離を前計算する</h2>
+<p>N が 20〜50 程度なら、<strong>全マスから全マスへの BFS 距離</strong>（N^2 × N^2 の表）を最初に作れます。N=30 なら 81 万個の値で、メモリも時間も十分足ります。</p>
+<ul>
+<li>焼きなましや貪欲の中で、2点間の距離を O(1) で引ける。</li>
+<li>「目的地から s 手前のマス」「出口までの距離」なども表から分かる。</li>
+<li>N が大きいときは、必要な目的地からの BFS だけを前計算する。</li>
+</ul>
+
+<h2 id="special-moves"><a class="anchor" href="#special-moves" aria-hidden="true">#</a>特殊な移動の BFS</h2>
+<p>「壁に当たるまで滑る」「向きを持って回る」などの移動でも、<strong>状態を工夫すれば BFS で最短手数が出ます</strong>。</p>
+<table>
+<thead><tr><th>移動</th><th>BFS の状態</th><th>例</th></tr></thead>
+<tbody>
+<tr><td>1マス歩く＋壁まで滑る</td><td>マス（滑った先を辺として追加）</td><td><a class="contest" href="../problems/index.html#ahc046" data-tip="AHC046 Skating with Blocks：氷の上を滑ったり歩いたりしながら目的地を順に訪れる。ブロックを置いて止まる位置を作れる。">AHC046</a></td></tr>
+<tr><td>向きを持つロボット</td><td>（マス, 向き）</td><td><a class="contest" href="../problems/index.html#ahc066" data-tip="AHC066 Macro Controller：ロボットに基本操作とマクロ（記録した操作列の再生）を組み合わせて命令し、ボールをかごへ運ぶ操作数を小さくする。">AHC066</a></td></tr>
+<tr><td>裏返り・状態が変わる移動</td><td>（マス, 状態の偶奇など）</td><td><a class="contest" href="../problems/index.html#ahc072" data-tip="AHC072 Somersault Slimes：スライムを転がして塔を作ったり分けたりしながら、目的地へ運ぶ手数を小さくする。">AHC072</a></td></tr>
+<tr><td>持ち物の並びが関係する</td><td>（頂点, 直前の頂点, 持ち物）をハッシュで管理</td><td><a class="contest" href="../problems/index.html#ahc060" data-tip="AHC060 Ice Cream Collection：グラフ上の木を巡ってアイスの色を集め、ショップで新しい並びの文字列を作った数（長さ）を大きくする。">AHC060</a></td></tr>
+</tbody>
+</table>
+<div class="box warn">
+<p class="box-title">マンハッタン距離を信じすぎない</p>
+<p>壁や特殊な移動がある問題では、マンハッタン距離は実際の手数と大きく違います。評価関数に入れる距離は、<strong>実際の操作で見た距離</strong>（BFS 距離）にしましょう。</p>
+</div>
+
+<h2 id="board-ops"><a class="anchor" href="#board-ops" aria-hidden="true">#</a>盤面を操作する問題の評価</h2>
+<p>物を動かして目的の配置にする問題では、評価を次のように作ると探索が進みやすくなります。</p>
+<ul>
+<li>各物の、目的地までの BFS 距離の合計（小さいほど良い）。</li>
+<li>正しい位置に「そろった」物の数、正しい順で連なっている数。</li>
+<li>次に必要な物が、出口や目的地の何手前にあるか（順番に処理する問題で特に効く）。</li>
+<li>邪魔になっている物の数（上に乗っている、通路をふさいでいる）。</li>
+</ul>
+
+<h2 id="visual"><a class="anchor" href="#visual" aria-hidden="true">#</a>可視化で規則性を探す</h2>
+<p>グリッドの問題では、ビジュアライザで自分の出力を眺めると規則性が見つかることがあります。<a class="contest" href="../problems/index.html#ahc070" data-tip="AHC070 Ward the Village：怪異が出るマスを、神力の通り道の位置関係を選んで塗り、塗り漏れを少なくする。">AHC070</a> の公式解説では、途中の盤面を観察して「(x, y) と (x+N/2, y+N/2) のどちらか一方だけが塗られている」という性質を見つけ、それを使ったペアの解法を作っています。</p>
+
+<label class="read-mark"><input type="checkbox" data-read="adv/grid"> このページを読んだ（ブラウザに記録）</label>
+<nav class="prev-next" aria-label="前後のページ"><a class="pn prev" href="../adv/routing.html"><small>前へ</small>経路・巡回の問題</a><a class="pn next" href="../adv/estimation.html"><small>次へ</small>推定・インタラクティブ問題</a></nav>
+</article>
+<nav class="toc" aria-label="このページの目次"><p>このページの目次</p><ul><li class="toc-2"><a href="#repr">盤面の持ち方</a></li><li class="toc-2"><a href="#bfs">BFS 距離を前計算する</a></li><li class="toc-2"><a href="#special-moves">特殊な移動の BFS</a></li><li class="toc-2"><a href="#board-ops">盤面を操作する問題の評価</a></li><li class="toc-2"><a href="#visual">可視化で規則性を探す</a></li></ul></nav>
+</main>
+</div>
+<footer class="footer"><p>AHC 道しるべ — 生成AI（Claude）が作成した学習資料です。コンテスト中に使う前に <a href="../start/ai-rules.html">AI利用ルール</a> を確認してください。</p><p>build 2026-12-01 · <a href="https://github.com/cuahohmasin-hash/Kyopro_library_by-siooisi" target="_blank" rel="noopener">GitHub</a></p></footer>
+<div id="tip" class="tip-pop" role="tooltip" hidden></div>
+</body>
+</html>

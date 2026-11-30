@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="各深さで評価の良い上位W個の状態だけを残して先へ進む探索。貪欲との違い、候補を先に作ってから選ぶ書き方、手順の復元、重複除去を、コイン集めの例で学ぶ。">
+<meta name="generator" content="ahc-guide build.py">
+<title>ビームサーチ | AHC 道しるべ</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script>try{var t=localStorage.getItem('ahcg-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../assets/app.js" defer></script>
+</head>
+<body data-page="learn/beam-search" data-root="../">
+<a class="skip" href="#main">本文へ移動</a>
+<header class="topbar">
+<button type="button" class="icon-btn menu-btn" aria-label="メニューを開閉" aria-expanded="false" aria-controls="sidebar">☰</button>
+<a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">道</span><span class="brand-text">AHC 道しるべ<small>ヒューリスティックの考え方と手順</small></span></a>
+<div class="search"><input type="search" id="q" placeholder="検索（/ で移動）例: 焼きなまし 温度" autocomplete="off" aria-label="サイト内検索" aria-controls="search-results"><div id="search-results" class="search-results" role="listbox" hidden></div></div>
+<button type="button" class="icon-btn theme-btn" aria-label="ライト/ダーク切り替え" title="ライト/ダーク切り替え">◐</button>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="サイトの目次"><a class="side-home" href="../index.html">トップ</a>
+<details class="side-sec" data-sec="start"><summary>はじめに</summary><ul><li><a href="../start/what-is-ahc.html" data-page="start/what-is-ahc">AHCとは</a></li><li><a href="../start/ai-rules.html" data-page="start/ai-rules">AI利用ルール（必読）</a></li><li><a href="../start/setup.html" data-page="start/setup">環境構築・ローカル実行</a></li><li><a href="../start/roadmap.html" data-page="start/roadmap">学習ロードマップ</a></li></ul></details>
+<details class="side-sec" data-sec="think"><summary>考え方・進め方</summary><ul><li><a href="../think/process.html" data-page="think/process">段階的な思考の道筋</a></li><li><a href="../think/read-problem.html" data-page="think/read-problem">問題の読み方・得点分析</a></li><li><a href="../think/choose-method.html" data-page="think/choose-method">手法の選び方</a></li><li><a href="../think/evaluation.html" data-page="think/evaluation">評価関数の作り方</a></li><li><a href="../think/when-stuck.html" data-page="think/when-stuck">詰まったときの問いリスト</a></li><li><a href="../think/review.html" data-page="think/review">コンテスト後の復習</a></li></ul></details>
+<details class="side-sec" data-sec="learn" open><summary>教科書・基礎</summary><ul><li><a href="../learn/baseline.html" data-page="learn/baseline">有効な解を出す</a></li><li><a href="../learn/greedy.html" data-page="learn/greedy">貪欲法</a></li><li><a href="../learn/time-random.html" data-page="learn/time-random">時間管理と乱数</a></li><li><a href="../learn/hill-climbing.html" data-page="learn/hill-climbing">山登り法</a></li><li><a href="../learn/simulated-annealing.html" data-page="learn/simulated-annealing">焼きなまし法</a></li><li><a href="../learn/sa-tuning.html" data-page="learn/sa-tuning">焼きなましの調整</a></li><li><a href="../learn/beam-search.html" data-page="learn/beam-search" aria-current="page">ビームサーチ</a></li><li><a href="../learn/beam-advanced.html" data-page="learn/beam-advanced">ビームサーチの改善</a></li><li><a href="../learn/multistart-chokudai.html" data-page="learn/multistart-chokudai">多点スタート・chokudaiサーチ</a></li><li><a href="../learn/incremental.html" data-page="learn/incremental">差分計算と巻き戻し</a></li><li><a href="../learn/speedup.html" data-page="learn/speedup">高速化の基本</a></li><li><a href="../learn/experiments.html" data-page="learn/experiments">実験の回し方</a></li></ul></details>
+<details class="side-sec" data-sec="adv"><summary>教科書・応用</summary><ul><li><a href="../adv/lns.html" data-page="adv/lns">破壊再構築（LNS）</a></li><li><a href="../adv/routing.html" data-page="adv/routing">経路・巡回の問題</a></li><li><a href="../adv/grid.html" data-page="adv/grid">グリッド問題の典型</a></li><li><a href="../adv/estimation.html" data-page="adv/estimation">推定・インタラクティブ問題</a></li><li><a href="../adv/exact-subproblem.html" data-page="adv/exact-subproblem">部分問題を厳密に解く</a></li><li><a href="../adv/turn-based.html" data-page="adv/turn-based">ターン制・オンライン問題</a></li></ul></details>
+<details class="side-sec" data-sec="contest"><summary>コンテスト中</summary><ul><li><a href="../contest/short-playbook.html" data-page="contest/short-playbook">短期の手順書（4時間）</a></li><li><a href="../contest/long-playbook.html" data-page="contest/long-playbook">長期の手順書（約10日）</a></li><li><a href="../contest/submit-check.html" data-page="contest/submit-check">提出前チェックリスト</a></li><li><a href="../contest/reverse-index.html" data-page="contest/reverse-index">困ったときの逆引き</a></li></ul></details>
+<details class="side-sec" data-sec="tpl"><summary>C++テンプレ</summary><ul><li><a href="../tpl/index.html" data-page="tpl/index">テンプレ一覧と注意</a></li><li><a href="../tpl/basic.html" data-page="tpl/basic">基本骨組み</a></li><li><a href="../tpl/sa.html" data-page="tpl/sa">焼きなましテンプレ</a></li><li><a href="../tpl/beam.html" data-page="tpl/beam">ビームサーチテンプレ</a></li></ul></details>
+<details class="side-sec" data-sec="problems"><summary>過去問</summary><ul><li><a href="../problems/index.html" data-page="problems/index">過去問カタログ</a></li><li><a href="../problems/practice.html" data-page="problems/practice">手法別の練習セット</a></li></ul></details>
+<details class="side-sec" data-sec="retro"><summary>自分のAHC振り返り</summary><ul><li><a href="../retro/index.html" data-page="retro/index">振り返りの一覧</a></li><li><a href="../retro/ahc046.html" data-page="retro/ahc046">AHC046 Skating with Blocks</a></li><li><a href="../retro/ahc063.html" data-page="retro/ahc063">AHC063 Colorful Ouroboros</a></li><li><a href="../retro/ahc064.html" data-page="retro/ahc064">AHC064 Non-Crossing Railcar Rearrangement</a></li><li><a href="../retro/ahc065.html" data-page="retro/ahc065">AHC065 Conveyor Design</a></li><li><a href="../retro/ahc066.html" data-page="retro/ahc066">AHC066 Macro Controller</a></li><li><a href="../retro/ahc067.html" data-page="retro/ahc067">AHC067 Castle Renovation with Linked Doors</a></li><li><a href="../retro/ahc068.html" data-page="retro/ahc068">AHC068 Rectangle Swap</a></li><li><a href="../retro/ahc069.html" data-page="retro/ahc069">AHC069 Picnic</a></li><li><a href="../retro/ahc071.html" data-page="retro/ahc071">AHC071 Brick Cover</a></li><li><a href="../retro/ahc072.html" data-page="retro/ahc072">AHC072 Somersault Slimes</a></li><li><a href="../retro/ahc073.html" data-page="retro/ahc073">AHC073 Circles of Inversion</a></li><li><a href="../retro/ahc074.html" data-page="retro/ahc074">AHC074 Layered Barcode Display</a></li><li><a href="../retro/ahc075.html" data-page="retro/ahc075">AHC075 Testcase Generation</a></li></ul></details>
+<details class="side-sec" data-sec="ref"><summary>資料</summary><ul><li><a href="../ref/resources.html" data-page="ref/resources">学習資料リンク集</a></li><li><a href="../ref/glossary.html" data-page="ref/glossary">用語集</a></li><li><a href="../ref/about.html" data-page="ref/about">このサイトについて</a></li></ul></details></aside>
+<main id="main" tabindex="-1">
+<article class="content">
+<p class="crumbs"><a href="../index.html">トップ</a> › 教科書・基礎</p>
+<h1>ビームサーチ</h1>
+<p class="page-meta">基礎 · 読む目安 25分</p>
+<p class="lead"><a class="term" href="../ref/glossary.html#g-beam" data-tip="各深さで評価の良い上位 W 個の状態だけを残して先へ進む探索。W=1 なら貪欲と同じ。">ビームサーチ</a>は、「1手ずつ決める」問題で、<strong>良さそうな途中の状態を複数（W 個）残しながら</strong>先へ進む方法です。貪欲法は1つしか残さないので、目先の得に引っ張られて失敗します。ビームサーチは W 個の可能性を並べて比べるので、少し先の得まで見られます。</p>
+
+<div class="keypoints"><p class="kp-title">この章で分かること</p><ul>
+<li>ビームサーチの仕組みと、ビーム幅 W の意味</li>
+<li>効率の良い書き方（候補を先に作り、上位だけ状態にする）</li>
+<li>手順の復元と、重複除去で多様性を保つ方法</li>
+<li>例題での貪欲・ビーム・chokudai サーチの比較</li>
+</ul></div>
+
+<h2 id="example-problem"><a class="anchor" href="#example-problem" aria-hidden="true">#</a>例題: グリッドのコイン集め</h2>
+<p><a href="../tpl/beam.html">beam_grid.cpp</a> の例題です。20×20 のマスに 0〜9 のコインがあり、真ん中から出発してちょうど 120 手、上下左右に動きます。初めて入ったマスのコインを得ます。合計を最大にする手順を求めます。</p>
+<p>答えは「120 文字の手順」で、前の手が後の位置を決めます。こういう問題がビームサーチの出番です。</p>
+
+<h2 id="idea"><a class="anchor" href="#idea" aria-hidden="true">#</a>仕組み</h2>
+<figure class="fig">
+<svg viewBox="0 0 640 230" role="img" aria-label="ビームサーチの図">
+<g stroke-width="1.4">
+<circle cx="50" cy="115" r="12" class="f-accent s-accent"/>
+<line x1="62" y1="115" x2="168" y2="45" class="s-muted"/><line x1="62" y1="115" x2="168" y2="95" class="s-muted"/><line x1="62" y1="115" x2="168" y2="145" class="s-muted"/><line x1="62" y1="115" x2="168" y2="195" class="s-muted"/>
+<circle cx="180" cy="45" r="11" class="f-accent s-accent"/><circle cx="180" cy="95" r="11" class="f-accent s-accent"/><circle cx="180" cy="145" r="11" class="f-accent s-accent"/><circle cx="180" cy="195" r="11" class="f-paper s-muted"/>
+<line x1="191" y1="45" x2="330" y2="25" class="s-muted"/><line x1="191" y1="45" x2="330" y2="65" class="s-muted"/><line x1="191" y1="95" x2="330" y2="105" class="s-muted"/><line x1="191" y1="95" x2="330" y2="145" class="s-muted"/><line x1="191" y1="145" x2="330" y2="185" class="s-muted"/><line x1="191" y1="145" x2="330" y2="215" class="s-muted"/>
+<circle cx="340" cy="25" r="10" class="f-paper s-muted"/><circle cx="340" cy="65" r="10" class="f-accent s-accent"/><circle cx="340" cy="105" r="10" class="f-accent s-accent"/><circle cx="340" cy="145" r="10" class="f-paper s-muted"/><circle cx="340" cy="185" r="10" class="f-accent s-accent"/><circle cx="340" cy="215" r="10" class="f-paper s-muted"/>
+</g>
+<text x="50" y="150" text-anchor="middle" class="small">深さ0</text>
+<text x="180" y="225" text-anchor="middle" class="small">深さ1</text>
+<text x="420" y="70" class="small">● 残す（上位 W=3 個）</text>
+<text x="420" y="95" class="small">○ 捨てる</text>
+<text x="420" y="135">各深さで、展開した候補から</text>
+<text x="420" y="158">評価の良い W 個だけ残す</text>
+</svg>
+<figcaption>幅 W=3 の例。各深さで全候補を展開し、評価の良い 3 個だけを次の深さへ持ち越します。W=1 なら貪欲と同じです。</figcaption>
+</figure>
+<ol class="steps">
+<li>深さ 0 の状態（初期状態）を1つ持つ。</li>
+<li>今残っている各状態から、打てる手をすべて試し、次の深さの候補を作る。</li>
+<li>候補を評価の良い順に並べ、上位 W 個だけを残す。</li>
+<li>最後の深さまで繰り返し、一番良い状態の手順を答えにする。</li>
+</ol>
+
+<h2 id="state"><a class="anchor" href="#state" aria-hidden="true">#</a>状態と評価</h2>
+<p>状態には「次の手を決めるのに必要な情報」をすべて入れます。この例では、位置・得点・取得済みのマス・ハッシュ（後述）です。</p>
+<div class="codeblock" data-lang="cpp"><div class="code-bar"><span class="code-title">templates/beam_grid.cpp — state</span><span class="code-actions"><a class="code-file" href="../templates/beam_grid.cpp">ファイルを開く</a><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code><span class="tk-c">// 状態: 今の位置・合計・取ったマスの集合・ハッシュ</span>
+<span class="tk-k">struct</span> State {
+    <span class="tk-k">int</span> y, x, score;
+    <span class="tk-t">bitset</span>&lt;MAXN * MAXN&gt; taken;  <span class="tk-c">// 取得済みのマス</span>
+    <span class="tk-t">uint64_t</span> hash;              <span class="tk-c">// 取得済みマスの zobrist の xor ＋ 位置の zobrist</span>
+};
+
+State initial_state() {
+    State s{SY, SX, <span class="tk-n">0</span>, {}, <span class="tk-n">0</span>};
+    s.taken[SY * N + SX] = <span class="tk-n">1</span>;
+    s.hash = zobrist[SY * N + SX] ^ zobrist_pos[SY * N + SX];
+    <span class="tk-k">return</span> s;
+}
+
+<span class="tk-c">// 手 d が打てるか（盤面の外に出ないか）</span>
+<span class="tk-k">inline</span> <span class="tk-k">bool</span> can_move(<span class="tk-k">const</span> State&amp; s, <span class="tk-k">int</span> d) {
+    <span class="tk-k">int</span> ny = s.y + DY[d], nx = s.x + DX[d];
+    <span class="tk-k">return</span> <span class="tk-n">0</span> &lt;= ny &amp;&amp; ny &lt; N &amp;&amp; <span class="tk-n">0</span> &lt;= nx &amp;&amp; nx &lt; N;
+}
+<span class="tk-c">// 手 d を打ったときの得点の増え方（状態を変えずに計算できる）</span>
+<span class="tk-k">inline</span> <span class="tk-k">int</span> gain(<span class="tk-k">const</span> State&amp; s, <span class="tk-k">int</span> d) {
+    <span class="tk-k">int</span> ny = s.y + DY[d], nx = s.x + DX[d];
+    <span class="tk-k">return</span> s.taken[ny * N + nx] ? <span class="tk-n">0</span> : coin[ny][nx];
+}
+<span class="tk-c">// 手 d を打った後のハッシュ（状態を変えずに計算できる）</span>
+<span class="tk-k">inline</span> <span class="tk-t">uint64_t</span> next_hash(<span class="tk-k">const</span> State&amp; s, <span class="tk-k">int</span> d) {
+    <span class="tk-k">int</span> c = s.y * N + s.x, nc = (s.y + DY[d]) * N + (s.x + DX[d]);
+    <span class="tk-t">uint64_t</span> h = s.hash ^ zobrist_pos[c] ^ zobrist_pos[nc];
+    <span class="tk-k">if</span> (!s.taken[nc]) h ^= zobrist[nc];
+    <span class="tk-k">return</span> h;
+}
+<span class="tk-k">void</span> apply_move(State&amp; s, <span class="tk-k">int</span> d) {
+    <span class="tk-k">int</span> nc;
+    s.score += gain(s, d);
+    s.hash = next_hash(s, d);
+    s.y += DY[d], s.x += DX[d];
+    nc = s.y * N + s.x;
+    s.taken[nc] = <span class="tk-n">1</span>;
+}</code></pre></div>
+<p>評価は、このテンプレでは「今の得点」だけです（後で改良します）。</p>
+<div class="codeblock" data-lang="cpp"><div class="code-bar"><span class="code-title">templates/beam_grid.cpp — evaluate</span><span class="code-actions"><a class="code-file" href="../templates/beam_grid.cpp">ファイルを開く</a><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code><span class="tk-c">// 評価関数: いまの得点だけ。改良するなら「周りに残っているコイン」などを足す（演習）</span>
+<span class="tk-k">inline</span> <span class="tk-k">long</span> <span class="tk-k">long</span> evaluate(<span class="tk-k">int</span> score_after_move) { <span class="tk-k">return</span> score_after_move; }</code></pre></div>
+
+<h2 id="code"><a class="anchor" href="#code" aria-hidden="true">#</a>実装: 候補を先に作り、上位だけを状態にする</h2>
+<p>素直に書くと「全候補の状態をコピーしてから並べる」になりますが、状態のコピーは重い処理です。そこで、まず<strong>候補（親の番号・手・評価・ハッシュ）だけ</strong>を作って並べ、<strong>選ばれた W 個だけ</strong>を実際の状態にします。</p>
+<div class="codeblock" data-lang="cpp"><div class="code-bar"><span class="code-title">templates/beam_grid.cpp — beam</span><span class="code-actions"><a class="code-file" href="../templates/beam_grid.cpp">ファイルを開く</a><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code><span class="tk-k">struct</span> Candidate {
+    <span class="tk-k">long</span> <span class="tk-k">long</span> eval;
+    <span class="tk-k">int</span> parent;  <span class="tk-c">// 前の深さでの状態番号</span>
+    <span class="tk-k">int</span> dir;     <span class="tk-c">// 打った手</span>
+    <span class="tk-t">uint64_t</span> hash;
+};
+
+<span class="tk-t">string</span> solve_beam(<span class="tk-k">int</span> width) {
+    <span class="tk-t">vector</span>&lt;State&gt; cur = {initial_state()};
+    <span class="tk-c">// 手順の復元用: hist[t][i] = 深さ t+1 の状態 i を作った (親番号, 手)</span>
+    <span class="tk-t">vector</span>&lt;<span class="tk-t">vector</span>&lt;<span class="tk-t">pair</span>&lt;<span class="tk-k">int</span>, <span class="tk-k">int</span>&gt;&gt;&gt; hist;
+    <span class="tk-t">vector</span>&lt;Candidate&gt; cand;
+    <span class="tk-t">unordered_set</span>&lt;<span class="tk-t">uint64_t</span>&gt; seen;
+    <span class="tk-k">for</span> (<span class="tk-k">int</span> t = <span class="tk-n">0</span>; t &lt; T; ++t) {
+        <span class="tk-c">// 1) 候補を全部作る（状態はまだコピーしない）</span>
+        cand.clear();
+        <span class="tk-k">for</span> (<span class="tk-k">int</span> i = <span class="tk-n">0</span>; i &lt; (<span class="tk-k">int</span>)cur.size(); ++i)
+            <span class="tk-k">for</span> (<span class="tk-k">int</span> d = <span class="tk-n">0</span>; d &lt; <span class="tk-n">4</span>; ++d)
+                <span class="tk-k">if</span> (can_move(cur[i], d))
+                    cand.push_back({evaluate(cur[i].score + gain(cur[i], d)), i, d, next_hash(cur[i], d)});
+        <span class="tk-c">// 2) 評価の良い順に並べ、同じ状態（同じハッシュ）を除きながら上位 width 個を選ぶ</span>
+        <span class="tk-c">//    （全部並べ替えなくても nth_element で上位だけ取り出す方法もある）</span>
+        sort(cand.begin(), cand.end(), [](<span class="tk-k">const</span> Candidate&amp; a, <span class="tk-k">const</span> Candidate&amp; b) { <span class="tk-k">return</span> a.eval &gt; b.eval; });
+        seen.clear();
+        <span class="tk-t">vector</span>&lt;State&gt; next;
+        <span class="tk-t">vector</span>&lt;<span class="tk-t">pair</span>&lt;<span class="tk-k">int</span>, <span class="tk-k">int</span>&gt;&gt; h;
+        <span class="tk-k">for</span> (<span class="tk-k">const</span> <span class="tk-k">auto</span>&amp; c : cand) {
+            <span class="tk-k">if</span> ((<span class="tk-k">int</span>)next.size() &gt;= width) <span class="tk-k">break</span>;
+            <span class="tk-k">if</span> (!seen.insert(c.hash).second) <span class="tk-k">continue</span>;  <span class="tk-c">// 重複除去</span>
+            State s = cur[c.parent];  <span class="tk-c">// 3) 選ばれた候補だけを実際の状態にする</span>
+            apply_move(s, c.dir);
+            next.push_back(s);
+            h.push_back({c.parent, c.dir});
+        }
+        cur.swap(next);
+        hist.push_back(h);
+    }
+    <span class="tk-c">// 4) 一番良い最終状態から親をたどって手順を復元</span>
+    <span class="tk-k">int</span> best = <span class="tk-n">0</span>;
+    <span class="tk-k">for</span> (<span class="tk-k">int</span> i = <span class="tk-n">1</span>; i &lt; (<span class="tk-k">int</span>)cur.size(); ++i)
+        <span class="tk-k">if</span> (cur[i].score &gt; cur[best].score) best = i;
+    cerr &lt;&lt; <span class="tk-s">&quot;beam(width=&quot;</span> &lt;&lt; width &lt;&lt; <span class="tk-s">&quot;) score = &quot;</span> &lt;&lt; cur[best].score &lt;&lt; <span class="tk-s">&quot;, time = &quot;</span> &lt;&lt; timer.elapsed() &lt;&lt; <span class="tk-s">&#x27;\n&#x27;</span>;
+    <span class="tk-t">string</span> res(T, <span class="tk-s">&#x27;?&#x27;</span>);
+    <span class="tk-k">for</span> (<span class="tk-k">int</span> t = T - <span class="tk-n">1</span>, i = best; t &gt;= <span class="tk-n">0</span>; --t) {
+        res[t] = DC[hist[t][i].second];
+        i = hist[t][i].first;
+    }
+    <span class="tk-k">return</span> res;
+}</code></pre></div>
+<ul>
+<li><code>gain</code> と <code>next_hash</code> は、状態を変えずに「打ったらどうなるか」を計算する関数です。これがあるとコピーを減らせます。</li>
+<li><code>hist</code> に各深さの（親番号、手）を記録し、最後に親をたどって手順を復元します。</li>
+<li>全部並べ替えず <code>nth_element</code> で上位だけ取り出すとさらに速くなります。</li>
+</ul>
+
+<h2 id="dedup"><a class="anchor" href="#dedup" aria-hidden="true">#</a>重複除去で多様性を保つ</h2>
+<p>違う手順でも、同じ状態（同じ位置・同じ取得済みマス）に着くことがあります。同じ状態がビームの中にたくさんあると、W 個残しても実質的な種類が少なくなります。そこで、状態を表す<a class="term" href="../ref/glossary.html#g-hash" data-tip="状態を1つの数で代表させたもの。同じ状態かどうかを速く比べるのに使う。">ハッシュ</a>値を計算し、同じハッシュの候補は1つだけ残します。</p>
+<p>ハッシュには <a class="term" href="../ref/glossary.html#g-zobrist" data-tip="要素ごとに乱数を用意し、含まれる要素の乱数の xor をハッシュとする方法。1要素の変化を xor 1回で更新できる。">Zobrist ハッシュ</a>がよく使われます。マスごとに乱数を用意し、取得済みマスの乱数を xor で合わせたものです。1マス取るたびに xor を1回するだけで更新できます。</p>
+
+<h2 id="result"><a class="anchor" href="#result" aria-hidden="true">#</a>結果: 貪欲・ビーム・chokudai サーチ</h2>
+<table>
+<thead><tr><th>方法</th><th>得点（大きいほど良い）</th><th>時間</th></tr></thead>
+<tbody>
+<tr><td>貪欲（隣の一番多いマスへ）</td><td>14</td><td>一瞬</td></tr>
+<tr><td>ビーム幅 1</td><td>14</td><td>一瞬（貪欲と同じ）</td></tr>
+<tr><td>ビーム幅 10</td><td>337</td><td>0.0002 秒</td></tr>
+<tr><td>ビーム幅 100</td><td>358</td><td>0.002 秒</td></tr>
+<tr><td>ビーム幅 300</td><td>364</td><td>0.01 秒</td></tr>
+<tr><td>ビーム幅 1000</td><td>370</td><td>0.03 秒</td></tr>
+<tr><td>ビーム幅 3000</td><td>368</td><td>0.07 秒</td></tr>
+<tr><td>chokudai サーチ（1.8 秒）</td><td><strong>390</strong></td><td>1.8 秒</td></tr>
+</tbody>
+</table>
+<p>3つのことが読み取れます。</p>
+<ol>
+<li><strong>貪欲は目先で止まる</strong>：周りのコインが 0 になると上下を往復し続け、14 点で終わりました。幅 10 にするだけで 337 点です。</li>
+<li><strong>幅を増やしても頭打ちになる</strong>：幅 1000 と 3000 はほぼ同じ（むしろ下がった）。評価が「今の得点」だけなので、<em>先の見込み</em>を比べられていません。この先は幅より評価関数の改良が効きます（<a href="../learn/beam-advanced.html">ビームサーチの改善</a>）。</li>
+<li><strong>時間をもっと使える</strong>：幅 3000 でも 0.07 秒。残りの時間を使う方法として、chokudai サーチ（<a href="../learn/multistart-chokudai.html">次の次の章</a>）が 390 点を出しました。</li>
+</ol>
+
+<h2 id="when"><a class="anchor" href="#when" aria-hidden="true">#</a>ビームサーチが向いている問題</h2>
+<ul>
+<li>答えが操作列で、<strong>途中の状態の良し悪しが評価できる</strong>（得点が少しずつ積み上がる、目標に近づいている度合いが測れる）。</li>
+<li>前の手が後の状態に強く影響し、完成形を少し変える焼きなましが難しい。</li>
+<li>例: <a class="contest" href="../problems/index.html#ahc032" data-tip="AHC032 Mod Stamp：3×3のスタンプを押して各マスの値を増やし、998244353で割った余りの合計を大きくする。">AHC032</a>（スタンプを押す位置を順に決める）、<a class="contest" href="../problems/index.html#ahc042" data-tip="AHC042 Oni wa Soto, Fuku wa Uchi：行や列をずらして鬼を盤面の外へ追い出す。福は追い出さず、操作回数を少なくする。">AHC042</a>、<a class="contest" href="../problems/index.html#ahc063" data-tip="AHC063 Colorful Ouroboros：ヘビを動かして餌を食べ、好みの色の並びを作る操作回数を小さくする。">AHC063</a>、<a class="contest" href="../problems/index.html#ahc066" data-tip="AHC066 Macro Controller：ロボットに基本操作とマクロ（記録した操作列の再生）を組み合わせて命令し、ボールをかごへ運ぶ操作数を小さくする。">AHC066</a>。</li>
+</ul>
+
+<details class="exercise"><summary>演習: 評価関数に見込みを足す</summary>
+<p><a href="../templates/beam_grid.cpp">beam_grid.cpp</a> の <code>evaluate</code> を、「得点 × 100 ＋ 今の位置から距離 3 以内の未取得コインの合計」に変えてみましょう（状態を受け取るように引数を変える必要があります）。幅 300 のまま得点が上がるか確かめてください。</p>
+</details>
+
+<label class="read-mark"><input type="checkbox" data-read="learn/beam-search"> このページを読んだ（ブラウザに記録）</label>
+<nav class="prev-next" aria-label="前後のページ"><a class="pn prev" href="../learn/sa-tuning.html"><small>前へ</small>焼きなましの調整</a><a class="pn next" href="../learn/beam-advanced.html"><small>次へ</small>ビームサーチの改善</a></nav>
+</article>
+<nav class="toc" aria-label="このページの目次"><p>このページの目次</p><ul><li class="toc-2"><a href="#example-problem">例題: グリッドのコイン集め</a></li><li class="toc-2"><a href="#idea">仕組み</a></li><li class="toc-2"><a href="#state">状態と評価</a></li><li class="toc-2"><a href="#code">実装: 候補を先に作り、上位だけを状態にする</a></li><li class="toc-2"><a href="#dedup">重複除去で多様性を保つ</a></li><li class="toc-2"><a href="#result">結果: 貪欲・ビーム・chokudai サーチ</a></li><li class="toc-2"><a href="#when">ビームサーチが向いている問題</a></li></ul></nav>
+</main>
+</div>
+<footer class="footer"><p>AHC 道しるべ — 生成AI（Claude）が作成した学習資料です。コンテスト中に使う前に <a href="../start/ai-rules.html">AI利用ルール</a> を確認してください。</p><p>build 2026-12-01 · <a href="https://github.com/cuahohmasin-hash/Kyopro_library_by-siooisi" target="_blank" rel="noopener">GitHub</a></p></footer>
+<div id="tip" class="tip-pop" role="tooltip" hidden></div>
+</body>
+</html>

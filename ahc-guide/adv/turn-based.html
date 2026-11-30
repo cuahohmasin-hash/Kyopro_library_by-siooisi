@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="入力が1つずつ届く・毎ターン決める問題の考え方。将来をサンプルするシミュレーション（モンテカルロ）、1ターンの操作の組の最適化、将来の価値（機会費用）の見積もり、時間配分。">
+<meta name="generator" content="ahc-guide build.py">
+<title>ターン制・オンライン問題 | AHC 道しるべ</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script>try{var t=localStorage.getItem('ahcg-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../assets/app.js" defer></script>
+</head>
+<body data-page="adv/turn-based" data-root="../">
+<a class="skip" href="#main">本文へ移動</a>
+<header class="topbar">
+<button type="button" class="icon-btn menu-btn" aria-label="メニューを開閉" aria-expanded="false" aria-controls="sidebar">☰</button>
+<a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">道</span><span class="brand-text">AHC 道しるべ<small>ヒューリスティックの考え方と手順</small></span></a>
+<div class="search"><input type="search" id="q" placeholder="検索（/ で移動）例: 焼きなまし 温度" autocomplete="off" aria-label="サイト内検索" aria-controls="search-results"><div id="search-results" class="search-results" role="listbox" hidden></div></div>
+<button type="button" class="icon-btn theme-btn" aria-label="ライト/ダーク切り替え" title="ライト/ダーク切り替え">◐</button>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="サイトの目次"><a class="side-home" href="../index.html">トップ</a>
+<details class="side-sec" data-sec="start"><summary>はじめに</summary><ul><li><a href="../start/what-is-ahc.html" data-page="start/what-is-ahc">AHCとは</a></li><li><a href="../start/ai-rules.html" data-page="start/ai-rules">AI利用ルール（必読）</a></li><li><a href="../start/setup.html" data-page="start/setup">環境構築・ローカル実行</a></li><li><a href="../start/roadmap.html" data-page="start/roadmap">学習ロードマップ</a></li></ul></details>
+<details class="side-sec" data-sec="think"><summary>考え方・進め方</summary><ul><li><a href="../think/process.html" data-page="think/process">段階的な思考の道筋</a></li><li><a href="../think/read-problem.html" data-page="think/read-problem">問題の読み方・得点分析</a></li><li><a href="../think/choose-method.html" data-page="think/choose-method">手法の選び方</a></li><li><a href="../think/evaluation.html" data-page="think/evaluation">評価関数の作り方</a></li><li><a href="../think/when-stuck.html" data-page="think/when-stuck">詰まったときの問いリスト</a></li><li><a href="../think/review.html" data-page="think/review">コンテスト後の復習</a></li></ul></details>
+<details class="side-sec" data-sec="learn"><summary>教科書・基礎</summary><ul><li><a href="../learn/baseline.html" data-page="learn/baseline">有効な解を出す</a></li><li><a href="../learn/greedy.html" data-page="learn/greedy">貪欲法</a></li><li><a href="../learn/time-random.html" data-page="learn/time-random">時間管理と乱数</a></li><li><a href="../learn/hill-climbing.html" data-page="learn/hill-climbing">山登り法</a></li><li><a href="../learn/simulated-annealing.html" data-page="learn/simulated-annealing">焼きなまし法</a></li><li><a href="../learn/sa-tuning.html" data-page="learn/sa-tuning">焼きなましの調整</a></li><li><a href="../learn/beam-search.html" data-page="learn/beam-search">ビームサーチ</a></li><li><a href="../learn/beam-advanced.html" data-page="learn/beam-advanced">ビームサーチの改善</a></li><li><a href="../learn/multistart-chokudai.html" data-page="learn/multistart-chokudai">多点スタート・chokudaiサーチ</a></li><li><a href="../learn/incremental.html" data-page="learn/incremental">差分計算と巻き戻し</a></li><li><a href="../learn/speedup.html" data-page="learn/speedup">高速化の基本</a></li><li><a href="../learn/experiments.html" data-page="learn/experiments">実験の回し方</a></li></ul></details>
+<details class="side-sec" data-sec="adv" open><summary>教科書・応用</summary><ul><li><a href="../adv/lns.html" data-page="adv/lns">破壊再構築（LNS）</a></li><li><a href="../adv/routing.html" data-page="adv/routing">経路・巡回の問題</a></li><li><a href="../adv/grid.html" data-page="adv/grid">グリッド問題の典型</a></li><li><a href="../adv/estimation.html" data-page="adv/estimation">推定・インタラクティブ問題</a></li><li><a href="../adv/exact-subproblem.html" data-page="adv/exact-subproblem">部分問題を厳密に解く</a></li><li><a href="../adv/turn-based.html" data-page="adv/turn-based" aria-current="page">ターン制・オンライン問題</a></li></ul></details>
+<details class="side-sec" data-sec="contest"><summary>コンテスト中</summary><ul><li><a href="../contest/short-playbook.html" data-page="contest/short-playbook">短期の手順書（4時間）</a></li><li><a href="../contest/long-playbook.html" data-page="contest/long-playbook">長期の手順書（約10日）</a></li><li><a href="../contest/submit-check.html" data-page="contest/submit-check">提出前チェックリスト</a></li><li><a href="../contest/reverse-index.html" data-page="contest/reverse-index">困ったときの逆引き</a></li></ul></details>
+<details class="side-sec" data-sec="tpl"><summary>C++テンプレ</summary><ul><li><a href="../tpl/index.html" data-page="tpl/index">テンプレ一覧と注意</a></li><li><a href="../tpl/basic.html" data-page="tpl/basic">基本骨組み</a></li><li><a href="../tpl/sa.html" data-page="tpl/sa">焼きなましテンプレ</a></li><li><a href="../tpl/beam.html" data-page="tpl/beam">ビームサーチテンプレ</a></li></ul></details>
+<details class="side-sec" data-sec="problems"><summary>過去問</summary><ul><li><a href="../problems/index.html" data-page="problems/index">過去問カタログ</a></li><li><a href="../problems/practice.html" data-page="problems/practice">手法別の練習セット</a></li></ul></details>
+<details class="side-sec" data-sec="retro"><summary>自分のAHC振り返り</summary><ul><li><a href="../retro/index.html" data-page="retro/index">振り返りの一覧</a></li><li><a href="../retro/ahc046.html" data-page="retro/ahc046">AHC046 Skating with Blocks</a></li><li><a href="../retro/ahc063.html" data-page="retro/ahc063">AHC063 Colorful Ouroboros</a></li><li><a href="../retro/ahc064.html" data-page="retro/ahc064">AHC064 Non-Crossing Railcar Rearrangement</a></li><li><a href="../retro/ahc065.html" data-page="retro/ahc065">AHC065 Conveyor Design</a></li><li><a href="../retro/ahc066.html" data-page="retro/ahc066">AHC066 Macro Controller</a></li><li><a href="../retro/ahc067.html" data-page="retro/ahc067">AHC067 Castle Renovation with Linked Doors</a></li><li><a href="../retro/ahc068.html" data-page="retro/ahc068">AHC068 Rectangle Swap</a></li><li><a href="../retro/ahc069.html" data-page="retro/ahc069">AHC069 Picnic</a></li><li><a href="../retro/ahc071.html" data-page="retro/ahc071">AHC071 Brick Cover</a></li><li><a href="../retro/ahc072.html" data-page="retro/ahc072">AHC072 Somersault Slimes</a></li><li><a href="../retro/ahc073.html" data-page="retro/ahc073">AHC073 Circles of Inversion</a></li><li><a href="../retro/ahc074.html" data-page="retro/ahc074">AHC074 Layered Barcode Display</a></li><li><a href="../retro/ahc075.html" data-page="retro/ahc075">AHC075 Testcase Generation</a></li></ul></details>
+<details class="side-sec" data-sec="ref"><summary>資料</summary><ul><li><a href="../ref/resources.html" data-page="ref/resources">学習資料リンク集</a></li><li><a href="../ref/glossary.html" data-page="ref/glossary">用語集</a></li><li><a href="../ref/about.html" data-page="ref/about">このサイトについて</a></li></ul></details></aside>
+<main id="main" tabindex="-1">
+<article class="content">
+<p class="crumbs"><a href="../index.html">トップ</a> › 教科書・応用</p>
+<h1>ターン制・オンライン問題</h1>
+<p class="page-meta">応用 · 読む目安 20分</p>
+<p class="lead">毎ターン状況が変わり、その場で行動を決める問題では、「今の行動が将来にどう響くか」を見積もるのが鍵です。全部を正確に計算するのは無理なので、<strong>将来をランダムに仮定して試す</strong>のが基本の考え方です。</p>
+
+<div class="keypoints"><p class="kp-title">この章で分かること</p><ul>
+<li>将来をサンプルしたシミュレーション（モンテカルロ）で行動を選ぶ方法</li>
+<li>1ターンに複数の操作を打てる問題での考え方</li>
+<li>将来の価値（機会費用）の見積もりと、時間の配り方</li>
+</ul></div>
+
+<h2 id="monte-carlo"><a class="anchor" href="#monte-carlo" aria-hidden="true">#</a>将来をサンプルして選ぶ</h2>
+<p>まだ来ていない入力の分布は、入力生成方法から分かります。そこで、</p>
+<ol class="steps">
+<li>今打てる行動の候補を挙げる。</li>
+<li>将来の入力を乱数で何通りか作る（サンプル）。</li>
+<li>各候補について、各サンプルで数手先まで（または最後まで）簡単な方針でシミュレーションし、結果の平均を求める。</li>
+<li>平均が一番良い行動を打つ。</li>
+</ol>
+<p>これを<a class="term" href="../ref/glossary.html#g-montecarlo" data-tip="乱数で多数の場合を試し、その平均などで判断する方法。">モンテカルロ法</a>と呼びます。数手先までの簡単なシミュレーション（貪欲で進める）を<a class="term" href="../ref/glossary.html#g-rollout" data-tip="ある行動のあと、簡単な方針（貪欲など）で先までシミュレーションして結果を見ること。">ロールアウト</a>と呼びます。</p>
+<ul>
+<li><a class="contest" href="../problems/index.html#ahc015" data-tip="AHC015 Halloween Candy：ランダムな位置に置かれるキャンディーを毎回箱を傾けて寄せ、同じ味をかたまりにする。">AHC015</a>：次のキャンディーの位置を乱数で仮定し、傾ける方向ごとに数手先を試す。入門に最適。</li>
+<li><a class="contest" href="../problems/index.html#ahc007" data-tip="AHC007 Online MST：辺の本当の長さが1本ずつ明かされる中で、採用するかを即決し、全域木を安く作る。">AHC007</a>：未知の辺の長さをサンプルして最小全域木を作り、今の辺が使われる確率で採用を決める。</li>
+<li><a class="contest" href="../problems/index.html#ahc061" data-tip="AHC061 Multi-Player Territory Game：AIプレイヤーと陣取りゲームをする。相手の行動パラメータは隠されている。">AHC061</a>：相手の行動パラメータを推定し、複数の仮説で未来をシミュレーションして手を評価する。</li>
+</ul>
+
+<h2 id="multi-ops"><a class="anchor" href="#multi-ops" aria-hidden="true">#</a>1ターンに複数の操作を打てる問題</h2>
+<p>1ターンに複数の対象を同時に動かせる問題では、1つずつ別々に決めると、同時に動かせる利点を失います。</p>
+<ul>
+<li><strong>そのターンの操作の組を、まとめて最適化</strong>する：組み合わせを DP・マッチング・貪欲＋改善で決める。</li>
+<li><strong>同時に実行できる条件</strong>（交差しない・ぶつからない）を守る組だけを候補にする。</li>
+<li><a class="contest" href="../problems/index.html#ahc064" data-tip="AHC064 Non-Crossing Railcar Rearrangement：出発線と待避線の間で車両を移し、各出発線に指定の順番で並べる。1ターンに交差しない複数の移動ができる。">AHC064</a>：交差しない複数の移動をまとめて1ターンとし、ターン単位のビームサーチでターン数を削った解が上位にいる（<a href="../retro/ahc064.html">自分の振り返り</a>では、ここが約 36 ターンの差になった）。</li>
+<li><a class="contest" href="../problems/index.html#ahc038" data-tip="AHC038 Tree Robot Arm：木の形のロボットアームを設計して動かし、たこ焼きを目的地へ運ぶターン数を小さくする。">AHC038</a>：ロボットアームの全関節の動きを、各ターンで同時に決める。</li>
+</ul>
+
+<h2 id="opportunity"><a class="anchor" href="#opportunity" aria-hidden="true">#</a>将来の価値（機会費用）を見積もる</h2>
+<p>資源（空きマス・お金・時間）を今使うと、将来それを使えなくなります。この「将来使えたはずの価値」を<a class="term" href="../ref/glossary.html#g-opportunity" data-tip="資源を今使うことで、将来使えなくなる価値。オンライン問題の判断に使う。">機会費用</a>と呼びます。</p>
+<div class="box example">
+<p class="box-title">例: AHC069（公園の区画の割り当て）</p>
+<p>次々とやってくるグループを受け入れるかどうかを決める問題。上位解は、生成分布から将来の需要を見積もり、空きマスの「値段」を決めて、グループの料金がその値段を上回るときだけ受け入れていました。単に「空いていれば入れる」より大きく伸びます（<a href="../retro/ahc069.html">AHC069 の振り返り</a>）。</p>
+</div>
+<p>機会費用の見積もりは不確かなので、最初は<strong>同点のときの判断だけ</strong>に使い、効果を確かめてから主な判断に入れるのが安全です。</p>
+
+<h2 id="time"><a class="anchor" href="#time" aria-hidden="true">#</a>時間の配り方</h2>
+<ul>
+<li>全ターンの合計で制限時間なので、<strong>1ターンに使う時間を決める</strong>（残り時間 ÷ 残りターン数 など）。</li>
+<li>大事なターン（序盤・分岐の大きい局面）に多めに配り、簡単なターンは貪欲で済ませる。</li>
+<li>遅れたときは、サンプル数・先読みの深さを段階的に減らし、最後は必ず有効な行動を返す。</li>
+</ul>
+
+<label class="read-mark"><input type="checkbox" data-read="adv/turn-based"> このページを読んだ（ブラウザに記録）</label>
+<nav class="prev-next" aria-label="前後のページ"><a class="pn prev" href="../adv/exact-subproblem.html"><small>前へ</small>部分問題を厳密に解く</a><a class="pn next" href="../contest/short-playbook.html"><small>次へ</small>短期AHCの手順書（4時間）</a></nav>
+</article>
+<nav class="toc" aria-label="このページの目次"><p>このページの目次</p><ul><li class="toc-2"><a href="#monte-carlo">将来をサンプルして選ぶ</a></li><li class="toc-2"><a href="#multi-ops">1ターンに複数の操作を打てる問題</a></li><li class="toc-2"><a href="#opportunity">将来の価値（機会費用）を見積もる</a></li><li class="toc-2"><a href="#time">時間の配り方</a></li></ul></nav>
+</main>
+</div>
+<footer class="footer"><p>AHC 道しるべ — 生成AI（Claude）が作成した学習資料です。コンテスト中に使う前に <a href="../start/ai-rules.html">AI利用ルール</a> を確認してください。</p><p>build 2026-12-01 · <a href="https://github.com/cuahohmasin-hash/Kyopro_library_by-siooisi" target="_blank" rel="noopener">GitHub</a></p></footer>
+<div id="tip" class="tip-pop" role="tooltip" hidden></div>
+</body>
+</html>

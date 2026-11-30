@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="隠れた値を観測から推定する問題の考え方。生成方法に沿ったモデル、最小二乗・ベイズ推定・サンプリング、調べるコストと精度の釣り合い、インタラクティブ問題の実装上の注意。">
+<meta name="generator" content="ahc-guide build.py">
+<title>推定・インタラクティブ問題 | AHC 道しるべ</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script>try{var t=localStorage.getItem('ahcg-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../assets/app.js" defer></script>
+</head>
+<body data-page="adv/estimation" data-root="../">
+<a class="skip" href="#main">本文へ移動</a>
+<header class="topbar">
+<button type="button" class="icon-btn menu-btn" aria-label="メニューを開閉" aria-expanded="false" aria-controls="sidebar">☰</button>
+<a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">道</span><span class="brand-text">AHC 道しるべ<small>ヒューリスティックの考え方と手順</small></span></a>
+<div class="search"><input type="search" id="q" placeholder="検索（/ で移動）例: 焼きなまし 温度" autocomplete="off" aria-label="サイト内検索" aria-controls="search-results"><div id="search-results" class="search-results" role="listbox" hidden></div></div>
+<button type="button" class="icon-btn theme-btn" aria-label="ライト/ダーク切り替え" title="ライト/ダーク切り替え">◐</button>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="サイトの目次"><a class="side-home" href="../index.html">トップ</a>
+<details class="side-sec" data-sec="start"><summary>はじめに</summary><ul><li><a href="../start/what-is-ahc.html" data-page="start/what-is-ahc">AHCとは</a></li><li><a href="../start/ai-rules.html" data-page="start/ai-rules">AI利用ルール（必読）</a></li><li><a href="../start/setup.html" data-page="start/setup">環境構築・ローカル実行</a></li><li><a href="../start/roadmap.html" data-page="start/roadmap">学習ロードマップ</a></li></ul></details>
+<details class="side-sec" data-sec="think"><summary>考え方・進め方</summary><ul><li><a href="../think/process.html" data-page="think/process">段階的な思考の道筋</a></li><li><a href="../think/read-problem.html" data-page="think/read-problem">問題の読み方・得点分析</a></li><li><a href="../think/choose-method.html" data-page="think/choose-method">手法の選び方</a></li><li><a href="../think/evaluation.html" data-page="think/evaluation">評価関数の作り方</a></li><li><a href="../think/when-stuck.html" data-page="think/when-stuck">詰まったときの問いリスト</a></li><li><a href="../think/review.html" data-page="think/review">コンテスト後の復習</a></li></ul></details>
+<details class="side-sec" data-sec="learn"><summary>教科書・基礎</summary><ul><li><a href="../learn/baseline.html" data-page="learn/baseline">有効な解を出す</a></li><li><a href="../learn/greedy.html" data-page="learn/greedy">貪欲法</a></li><li><a href="../learn/time-random.html" data-page="learn/time-random">時間管理と乱数</a></li><li><a href="../learn/hill-climbing.html" data-page="learn/hill-climbing">山登り法</a></li><li><a href="../learn/simulated-annealing.html" data-page="learn/simulated-annealing">焼きなまし法</a></li><li><a href="../learn/sa-tuning.html" data-page="learn/sa-tuning">焼きなましの調整</a></li><li><a href="../learn/beam-search.html" data-page="learn/beam-search">ビームサーチ</a></li><li><a href="../learn/beam-advanced.html" data-page="learn/beam-advanced">ビームサーチの改善</a></li><li><a href="../learn/multistart-chokudai.html" data-page="learn/multistart-chokudai">多点スタート・chokudaiサーチ</a></li><li><a href="../learn/incremental.html" data-page="learn/incremental">差分計算と巻き戻し</a></li><li><a href="../learn/speedup.html" data-page="learn/speedup">高速化の基本</a></li><li><a href="../learn/experiments.html" data-page="learn/experiments">実験の回し方</a></li></ul></details>
+<details class="side-sec" data-sec="adv" open><summary>教科書・応用</summary><ul><li><a href="../adv/lns.html" data-page="adv/lns">破壊再構築（LNS）</a></li><li><a href="../adv/routing.html" data-page="adv/routing">経路・巡回の問題</a></li><li><a href="../adv/grid.html" data-page="adv/grid">グリッド問題の典型</a></li><li><a href="../adv/estimation.html" data-page="adv/estimation" aria-current="page">推定・インタラクティブ問題</a></li><li><a href="../adv/exact-subproblem.html" data-page="adv/exact-subproblem">部分問題を厳密に解く</a></li><li><a href="../adv/turn-based.html" data-page="adv/turn-based">ターン制・オンライン問題</a></li></ul></details>
+<details class="side-sec" data-sec="contest"><summary>コンテスト中</summary><ul><li><a href="../contest/short-playbook.html" data-page="contest/short-playbook">短期の手順書（4時間）</a></li><li><a href="../contest/long-playbook.html" data-page="contest/long-playbook">長期の手順書（約10日）</a></li><li><a href="../contest/submit-check.html" data-page="contest/submit-check">提出前チェックリスト</a></li><li><a href="../contest/reverse-index.html" data-page="contest/reverse-index">困ったときの逆引き</a></li></ul></details>
+<details class="side-sec" data-sec="tpl"><summary>C++テンプレ</summary><ul><li><a href="../tpl/index.html" data-page="tpl/index">テンプレ一覧と注意</a></li><li><a href="../tpl/basic.html" data-page="tpl/basic">基本骨組み</a></li><li><a href="../tpl/sa.html" data-page="tpl/sa">焼きなましテンプレ</a></li><li><a href="../tpl/beam.html" data-page="tpl/beam">ビームサーチテンプレ</a></li></ul></details>
+<details class="side-sec" data-sec="problems"><summary>過去問</summary><ul><li><a href="../problems/index.html" data-page="problems/index">過去問カタログ</a></li><li><a href="../problems/practice.html" data-page="problems/practice">手法別の練習セット</a></li></ul></details>
+<details class="side-sec" data-sec="retro"><summary>自分のAHC振り返り</summary><ul><li><a href="../retro/index.html" data-page="retro/index">振り返りの一覧</a></li><li><a href="../retro/ahc046.html" data-page="retro/ahc046">AHC046 Skating with Blocks</a></li><li><a href="../retro/ahc063.html" data-page="retro/ahc063">AHC063 Colorful Ouroboros</a></li><li><a href="../retro/ahc064.html" data-page="retro/ahc064">AHC064 Non-Crossing Railcar Rearrangement</a></li><li><a href="../retro/ahc065.html" data-page="retro/ahc065">AHC065 Conveyor Design</a></li><li><a href="../retro/ahc066.html" data-page="retro/ahc066">AHC066 Macro Controller</a></li><li><a href="../retro/ahc067.html" data-page="retro/ahc067">AHC067 Castle Renovation with Linked Doors</a></li><li><a href="../retro/ahc068.html" data-page="retro/ahc068">AHC068 Rectangle Swap</a></li><li><a href="../retro/ahc069.html" data-page="retro/ahc069">AHC069 Picnic</a></li><li><a href="../retro/ahc071.html" data-page="retro/ahc071">AHC071 Brick Cover</a></li><li><a href="../retro/ahc072.html" data-page="retro/ahc072">AHC072 Somersault Slimes</a></li><li><a href="../retro/ahc073.html" data-page="retro/ahc073">AHC073 Circles of Inversion</a></li><li><a href="../retro/ahc074.html" data-page="retro/ahc074">AHC074 Layered Barcode Display</a></li><li><a href="../retro/ahc075.html" data-page="retro/ahc075">AHC075 Testcase Generation</a></li></ul></details>
+<details class="side-sec" data-sec="ref"><summary>資料</summary><ul><li><a href="../ref/resources.html" data-page="ref/resources">学習資料リンク集</a></li><li><a href="../ref/glossary.html" data-page="ref/glossary">用語集</a></li><li><a href="../ref/about.html" data-page="ref/about">このサイトについて</a></li></ul></details></aside>
+<main id="main" tabindex="-1">
+<article class="content">
+<p class="crumbs"><a href="../index.html">トップ</a> › 教科書・応用</p>
+<h1>推定・インタラクティブ問題</h1>
+<p class="page-meta">応用 · 読む目安 20分</p>
+<p class="lead">インタラクティブ（対話型）の AHC では、大事な値が隠れていて、質問や観測を通して少しずつ分かります。ここでは「分からない値をどう見積もり、見積もりをどう使うか」の基本をまとめます。</p>
+
+<div class="keypoints"><p class="kp-title">この章で分かること</p><ul>
+<li>推定の基本：生成方法に沿ったモデルを作る</li>
+<li>推定の手法（平均・最小二乗・ベイズ・サンプリング）の使い分け</li>
+<li>調べるコストと推定の精度の釣り合い、実装上の注意</li>
+</ul></div>
+
+<h2 id="model"><a class="anchor" href="#model" aria-hidden="true">#</a>まず「生成方法」をモデルにする</h2>
+<p>推定の問題では、問題文の「入力生成方法」に<strong>隠れた値がどう作られたか</strong>が書いてあります。これをそのまま推定のモデルにします。</p>
+<div class="box example">
+<p class="box-title">例: AHC003（辺の長さの推定）</p>
+<p>辺の長さは、行ごと・列ごとに少数の基準値から作られていました。だから「全部の辺の長さ（約 1700 個）」を推定するのではなく、「各行・各列の基準値（数十個）」を推定すればよく、少ない観測で精度よく見積もれます。</p>
+</div>
+<p>推定する値の数を、生成方法に合わせて<strong>減らす</strong>のが一番大事なコツです。</p>
+
+<h2 id="methods"><a class="anchor" href="#methods" aria-hidden="true">#</a>推定の手法</h2>
+<table>
+<thead><tr><th>手法</th><th>考え方</th><th>使いどころ</th></tr></thead>
+<tbody>
+<tr><td>平均・単純な更新</td><td>観測した値を平均する。新しい観測ほど重く</td><td>最初に試す。意外と強い</td></tr>
+<tr><td>最小二乗</td><td>「予測と観測のずれの二乗和」が最小になる値を求める</td><td>観測が「値の和」で得られる（経路の長さなど）</td></tr>
+<tr><td>ベイズ推定</td><td>値の候補ごとに「その値なら観測がどれくらい起こりやすいか」（尤度）を掛けて、確率を更新する</td><td>候補が少数・ノイズの分布が分かっている</td></tr>
+<tr><td>サンプリング（MCMC など）</td><td>観測と矛盾しない「ありうる世界」を多数作り、その中で数える</td><td>候補が多すぎて全部は持てない（<a class="contest" href="../problems/index.html#ahc030" data-tip="AHC030 Polyomino Mining：形の分かっている油田が未知の位置にあり、掘削と占い（ノイズあり）で全油田を特定する。">AHC030</a>）</td></tr>
+</tbody>
+</table>
+
+<h2 id="tradeoff"><a class="anchor" href="#tradeoff" aria-hidden="true">#</a>調べるコストと精度</h2>
+<p>多くの問題では、観測（質問・試し掘り・測定）にもコストがかかります。</p>
+<ul>
+<li><strong>調べすぎ</strong>：精度は上がるが、コストが増えて得点が下がる。</li>
+<li><strong>調べなさすぎ</strong>：推定がずれて、本番の行動で損をする。</li>
+</ul>
+<p><a class="contest" href="../problems/index.html#ahc018" data-tip="AHC018 Excavation：硬さの分からない岩盤を掘って、水源から家へ水路をつなぐ。掘る力と回数のコストを小さくする。">AHC018</a> では、まばらに試し掘りして岩盤の硬さを推定し、推定したコストでの最短路を掘る解が強力でした。どこまで調べるかは、「次の1回の観測で、期待としてどれだけ得をするか」で決めるのが理想です。まずは「何回調べたら打ち切るか」を固定して比べ、良い回数を探します。</p>
+
+<h2 id="use"><a class="anchor" href="#use" aria-hidden="true">#</a>推定を使って決める</h2>
+<ul>
+<li><strong>推定値で最適化</strong>：一番ありそうな値を使って、普通の探索（最短路・焼きなまし）をする。簡単で強い。</li>
+<li><strong>サンプルで評価</strong>：ありうる世界を何通りか作り、各候補の行動を全部の世界で評価して平均で比べる。不確かさが大きいときに強い（<a class="contest" href="../problems/index.html#ahc040" data-tip="AHC040 Packing Uncertain Rectangles：大きさにノイズがある長方形を並べ、測定を使いながら全体の幅＋高さを小さくする。">AHC040</a>）。</li>
+<li><strong>区別しやすく設計する</strong>：自分で何かを設計してから測る問題（<a class="contest" href="../problems/index.html#ahc016" data-tip="AHC016 Graphorean：ノイズで辺が反転するグラフを使って、M種類の記号を区別できるように符号化する。">AHC016</a>・<a class="contest" href="../problems/index.html#ahc022" data-tip="AHC022 Exploring Another Space：各マスの温度を設定し、ノイズのある測定でワームホールの出口を特定する。設定と測定のコストを小さくする。">AHC022</a>）では、「測ったときに区別しやすい」設計にする。</li>
+</ul>
+
+<h2 id="interactive-impl"><a class="anchor" href="#interactive-impl" aria-hidden="true">#</a>インタラクティブ問題の実装上の注意</h2>
+<ul class="checklist" data-key="interactive-impl">
+<li>出力のたびに flush する（<code>cout &lt;&lt; ... &lt;&lt; endl;</code>）。忘れると TLE になる</li>
+<li>入力を読む順番と回数を、問題文の通りにする（読みすぎると止まる）</li>
+<li>手元では公式の tester を通して動かす（<a href="../start/setup.html#interactive">環境構築</a>）</li>
+<li>デバッグ出力は標準エラーへ。標準出力に混ぜると不正な応答になる</li>
+<li>手元用に、隠れた値を知っている状態で推定のずれを測るログを入れる（tester の入力ファイルには真の値が入っていることが多い）</li>
+</ul>
+<div class="box tip">
+<p class="box-title">推定が正しいかを確かめる</p>
+<p>手元の入力ファイルには、多くの場合、隠れた真の値が書かれています。推定値と真の値を比べて、どれくらいずれているかをログに出すと、「推定が悪いのか、使い方が悪いのか」を切り分けられます。</p>
+</div>
+
+<label class="read-mark"><input type="checkbox" data-read="adv/estimation"> このページを読んだ（ブラウザに記録）</label>
+<nav class="prev-next" aria-label="前後のページ"><a class="pn prev" href="../adv/grid.html"><small>前へ</small>グリッド問題の典型</a><a class="pn next" href="../adv/exact-subproblem.html"><small>次へ</small>部分問題を厳密に解く</a></nav>
+</article>
+<nav class="toc" aria-label="このページの目次"><p>このページの目次</p><ul><li class="toc-2"><a href="#model">まず「生成方法」をモデルにする</a></li><li class="toc-2"><a href="#methods">推定の手法</a></li><li class="toc-2"><a href="#tradeoff">調べるコストと精度</a></li><li class="toc-2"><a href="#use">推定を使って決める</a></li><li class="toc-2"><a href="#interactive-impl">インタラクティブ問題の実装上の注意</a></li></ul></nav>
+</main>
+</div>
+<footer class="footer"><p>AHC 道しるべ — 生成AI（Claude）が作成した学習資料です。コンテスト中に使う前に <a href="../start/ai-rules.html">AI利用ルール</a> を確認してください。</p><p>build 2026-12-01 · <a href="https://github.com/cuahohmasin-hash/Kyopro_library_by-siooisi" target="_blank" rel="noopener">GitHub</a></p></footer>
+<div id="tip" class="tip-pop" role="tooltip" hidden></div>
+</body>
+</html>

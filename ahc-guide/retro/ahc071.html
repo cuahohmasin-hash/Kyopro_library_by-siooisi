@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="床の穴をすべて覆うように、壁の手前にレンガを積み上げます。レンガには幅ごとの費用があり、上の段のレンガは下で支えられている必要があります。費用が少ないほど得点が高い問題です。">
+<meta name="generator" content="ahc-guide build.py">
+<title>AHC071 振り返り | AHC 道しるべ</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script>try{var t=localStorage.getItem('ahcg-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../assets/app.js" defer></script>
+</head>
+<body data-page="retro/ahc071" data-root="../">
+<a class="skip" href="#main">本文へ移動</a>
+<header class="topbar">
+<button type="button" class="icon-btn menu-btn" aria-label="メニューを開閉" aria-expanded="false" aria-controls="sidebar">☰</button>
+<a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">道</span><span class="brand-text">AHC 道しるべ<small>ヒューリスティックの考え方と手順</small></span></a>
+<div class="search"><input type="search" id="q" placeholder="検索（/ で移動）例: 焼きなまし 温度" autocomplete="off" aria-label="サイト内検索" aria-controls="search-results"><div id="search-results" class="search-results" role="listbox" hidden></div></div>
+<button type="button" class="icon-btn theme-btn" aria-label="ライト/ダーク切り替え" title="ライト/ダーク切り替え">◐</button>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="サイトの目次"><a class="side-home" href="../index.html">トップ</a>
+<details class="side-sec" data-sec="start"><summary>はじめに</summary><ul><li><a href="../start/what-is-ahc.html" data-page="start/what-is-ahc">AHCとは</a></li><li><a href="../start/ai-rules.html" data-page="start/ai-rules">AI利用ルール（必読）</a></li><li><a href="../start/setup.html" data-page="start/setup">環境構築・ローカル実行</a></li><li><a href="../start/roadmap.html" data-page="start/roadmap">学習ロードマップ</a></li></ul></details>
+<details class="side-sec" data-sec="think"><summary>考え方・進め方</summary><ul><li><a href="../think/process.html" data-page="think/process">段階的な思考の道筋</a></li><li><a href="../think/read-problem.html" data-page="think/read-problem">問題の読み方・得点分析</a></li><li><a href="../think/choose-method.html" data-page="think/choose-method">手法の選び方</a></li><li><a href="../think/evaluation.html" data-page="think/evaluation">評価関数の作り方</a></li><li><a href="../think/when-stuck.html" data-page="think/when-stuck">詰まったときの問いリスト</a></li><li><a href="../think/review.html" data-page="think/review">コンテスト後の復習</a></li></ul></details>
+<details class="side-sec" data-sec="learn"><summary>教科書・基礎</summary><ul><li><a href="../learn/baseline.html" data-page="learn/baseline">有効な解を出す</a></li><li><a href="../learn/greedy.html" data-page="learn/greedy">貪欲法</a></li><li><a href="../learn/time-random.html" data-page="learn/time-random">時間管理と乱数</a></li><li><a href="../learn/hill-climbing.html" data-page="learn/hill-climbing">山登り法</a></li><li><a href="../learn/simulated-annealing.html" data-page="learn/simulated-annealing">焼きなまし法</a></li><li><a href="../learn/sa-tuning.html" data-page="learn/sa-tuning">焼きなましの調整</a></li><li><a href="../learn/beam-search.html" data-page="learn/beam-search">ビームサーチ</a></li><li><a href="../learn/beam-advanced.html" data-page="learn/beam-advanced">ビームサーチの改善</a></li><li><a href="../learn/multistart-chokudai.html" data-page="learn/multistart-chokudai">多点スタート・chokudaiサーチ</a></li><li><a href="../learn/incremental.html" data-page="learn/incremental">差分計算と巻き戻し</a></li><li><a href="../learn/speedup.html" data-page="learn/speedup">高速化の基本</a></li><li><a href="../learn/experiments.html" data-page="learn/experiments">実験の回し方</a></li></ul></details>
+<details class="side-sec" data-sec="adv"><summary>教科書・応用</summary><ul><li><a href="../adv/lns.html" data-page="adv/lns">破壊再構築（LNS）</a></li><li><a href="../adv/routing.html" data-page="adv/routing">経路・巡回の問題</a></li><li><a href="../adv/grid.html" data-page="adv/grid">グリッド問題の典型</a></li><li><a href="../adv/estimation.html" data-page="adv/estimation">推定・インタラクティブ問題</a></li><li><a href="../adv/exact-subproblem.html" data-page="adv/exact-subproblem">部分問題を厳密に解く</a></li><li><a href="../adv/turn-based.html" data-page="adv/turn-based">ターン制・オンライン問題</a></li></ul></details>
+<details class="side-sec" data-sec="contest"><summary>コンテスト中</summary><ul><li><a href="../contest/short-playbook.html" data-page="contest/short-playbook">短期の手順書（4時間）</a></li><li><a href="../contest/long-playbook.html" data-page="contest/long-playbook">長期の手順書（約10日）</a></li><li><a href="../contest/submit-check.html" data-page="contest/submit-check">提出前チェックリスト</a></li><li><a href="../contest/reverse-index.html" data-page="contest/reverse-index">困ったときの逆引き</a></li></ul></details>
+<details class="side-sec" data-sec="tpl"><summary>C++テンプレ</summary><ul><li><a href="../tpl/index.html" data-page="tpl/index">テンプレ一覧と注意</a></li><li><a href="../tpl/basic.html" data-page="tpl/basic">基本骨組み</a></li><li><a href="../tpl/sa.html" data-page="tpl/sa">焼きなましテンプレ</a></li><li><a href="../tpl/beam.html" data-page="tpl/beam">ビームサーチテンプレ</a></li></ul></details>
+<details class="side-sec" data-sec="problems"><summary>過去問</summary><ul><li><a href="../problems/index.html" data-page="problems/index">過去問カタログ</a></li><li><a href="../problems/practice.html" data-page="problems/practice">手法別の練習セット</a></li></ul></details>
+<details class="side-sec" data-sec="retro" open><summary>自分のAHC振り返り</summary><ul><li><a href="../retro/index.html" data-page="retro/index">振り返りの一覧</a></li><li><a href="../retro/ahc046.html" data-page="retro/ahc046">AHC046 Skating with Blocks</a></li><li><a href="../retro/ahc063.html" data-page="retro/ahc063">AHC063 Colorful Ouroboros</a></li><li><a href="../retro/ahc064.html" data-page="retro/ahc064">AHC064 Non-Crossing Railcar Rearrangement</a></li><li><a href="../retro/ahc065.html" data-page="retro/ahc065">AHC065 Conveyor Design</a></li><li><a href="../retro/ahc066.html" data-page="retro/ahc066">AHC066 Macro Controller</a></li><li><a href="../retro/ahc067.html" data-page="retro/ahc067">AHC067 Castle Renovation with Linked Doors</a></li><li><a href="../retro/ahc068.html" data-page="retro/ahc068">AHC068 Rectangle Swap</a></li><li><a href="../retro/ahc069.html" data-page="retro/ahc069">AHC069 Picnic</a></li><li><a href="../retro/ahc071.html" data-page="retro/ahc071" aria-current="page">AHC071 Brick Cover</a></li><li><a href="../retro/ahc072.html" data-page="retro/ahc072">AHC072 Somersault Slimes</a></li><li><a href="../retro/ahc073.html" data-page="retro/ahc073">AHC073 Circles of Inversion</a></li><li><a href="../retro/ahc074.html" data-page="retro/ahc074">AHC074 Layered Barcode Display</a></li><li><a href="../retro/ahc075.html" data-page="retro/ahc075">AHC075 Testcase Generation</a></li></ul></details>
+<details class="side-sec" data-sec="ref"><summary>資料</summary><ul><li><a href="../ref/resources.html" data-page="ref/resources">学習資料リンク集</a></li><li><a href="../ref/glossary.html" data-page="ref/glossary">用語集</a></li><li><a href="../ref/about.html" data-page="ref/about">このサイトについて</a></li></ul></details></aside>
+<main id="main" tabindex="-1">
+<article class="content">
+<p class="crumbs"><a href="../index.html">トップ</a> › 自分のAHC振り返り</p>
+<h1>AHC071 振り返り</h1>
+
+<p class="lead">AtCoder Heuristic Contest 071</p>
+<p class="retro-meta">2026-09-13 · 短期 · 最大化 · 絶対評価 <a href="../problems/index.html#ahc071">過去問カタログで見る</a></p>
+
+<h2 id="gist"><a class="anchor" href="#gist" aria-hidden="true">#</a>どんな問題？</h2><p>床の穴をすべて覆うように、壁の手前にレンガを積み上げます。レンガには幅ごとの費用があり、上の段のレンガは下で支えられている必要があります。費用が少ないほど得点が高い問題です。</p>
+<h2 id="mine"><a class="anchor" href="#mine" aria-hidden="true">#</a>自分の解法</h2><p>本番では、横方向を幅 1・3・5・7・9 の区画に分け、区画内でレンガを貪欲に積む方針でした。延長戦で、区画ごとの最小費用を上から下への「支持マスク DP」で厳密に求め、区画の分け方も左から右への DP で選ぶ形に改良しました（main.cpp は 150 行）。</p><p class="tagline"><small>使った手法</small><span class="tag ">DP</span><span class="tag ">貪欲</span></p>
+<h3 id="experiments"><a class="anchor" href="#experiments" aria-hidden="true">#</a>試行錯誤の記録</h3><p>延長戦のメモに、区画の分け方（本番固定／分割 DP）と区画内（本番貪欲／支持 DP）の組み合わせを seed 0〜99 で比べた表があります。平均 9,842.95 → 10,029.80 で、改善の大部分は区画の分け方を DP にしたことによるものでした。小盤面 400 件で全列挙と DP の結果が一致することも確かめています。</p>
+<h3 id="scores"><a class="anchor" href="#scores" aria-hidden="true">#</a>ローカルでのスコア</h3><p>本番版 100 ケース平均 9,842.95 → 延長戦の最終版 10,029.80（100 勝 0 敗、平均レンガ費用 8.66% 減）。</p>
+<h2 id="top"><a class="anchor" href="#top" aria-hidden="true">#</a>上位の解法</h2><p>11位の参加記では、各行に仕切りを入れてレンガの置き方を決め、「いったん全部置いたと思って必要なものだけ残す」考え方で乱択貪欲の初期解を作ります。そのうえで、行の仕切りの一部を入れ直す焼きなましを行い、変えた行より下だけを再計算し、途中で大きく悪くなったら打ち切る工夫で高速化しています。</p><p class="tagline"><small>上位の手法</small><span class="tag tag-top">貪欲</span><span class="tag tag-top">焼きなまし</span></p>
+<h2 id="gap"><a class="anchor" href="#gap" aria-hidden="true">#</a>差はどこにあったか</h2><p>自分の延長戦は「構造を固定して、その中を厳密に解く」方向で、11位は「行ごとの仕切りを焼きなます」方向です。どちらも区画（仕切り）が鍵だと見抜いています。本番では区画の固定が弱点で、延長戦の DP でそこを直せました。</p>
+<h2 id="lessons"><a class="anchor" href="#lessons" aria-hidden="true">#</a>次に活かすこと</h2><ul class="checklist" data-key="retro-ahc071"><li>「この方針は煮詰まった」と思ったら、固定している前提（ここでは区画の分け方）を外せないか考える</li><li>構造を固定した部分問題は、DP で厳密に解けることがある</li><li>全列挙との一致を小さいケースで確かめる検証のやり方は良い</li></ul>
+<h2 id="redo"><a class="anchor" href="#redo" aria-hidden="true">#</a>練習としてやり直すなら</h2><ol class="steps"><li>幅1のレンガで全部覆う確実な解を作る</li><li>区画を固定して区画内を貪欲に積む</li><li>区画内を支持マスク DP で厳密に解く</li><li>区画の分け方を DP（または焼きなまし）で選ぶ</li></ol>
+<h2 id="links"><a class="anchor" href="#links" aria-hidden="true">#</a>リンク</h2><ul><li><a href="https://atcoder.jp/contests/ahc071/tasks/ahc071_a" target="_blank" rel="noopener">問題</a></li><li><a href="https://atcoder.jp/contests/ahc071/editorial" target="_blank" rel="noopener">解説一覧</a></li><li><a href="https://topcoder-tomerun.hatenablog.jp/entry/2026/09/20/160029" target="_blank" rel="noopener">ユーザー解説（topcoder-tomerun.hatenablog.jp）</a></li><li><a href="https://www.nicovideo.jp/watch/sm46808568" target="_blank" rel="noopener">ユーザー解説（nicovideo.jp）</a></li></ul>
+<details class="small"><summary>この振り返りで参照したローカルファイル</summary><ul><li><code>main.cpp</code></li><li><code>延長戦_区画DP.md</code></li><li><code>main_contest_baseline.cpp</code></li><li><code>pahcer/summary.md</code></li></ul></details>
+<label class="read-mark"><input type="checkbox" data-read="retro/ahc071"> このページを読んだ（ブラウザに記録）</label>
+<nav class="prev-next" aria-label="前後のページ"><a class="pn prev" href="../retro/ahc069.html"><small>前へ</small>AHC069 振り返り</a><a class="pn next" href="../retro/ahc072.html"><small>次へ</small>AHC072 振り返り</a></nav>
+</article>
+<nav class="toc" aria-label="このページの目次"><p>このページの目次</p><ul><li class="toc-2"><a href="#gist">どんな問題？</a></li><li class="toc-2"><a href="#mine">自分の解法</a></li><li class="toc-3"><a href="#experiments">試行錯誤の記録</a></li><li class="toc-3"><a href="#scores">ローカルでのスコア</a></li><li class="toc-2"><a href="#top">上位の解法</a></li><li class="toc-2"><a href="#gap">差はどこにあったか</a></li><li class="toc-2"><a href="#lessons">次に活かすこと</a></li><li class="toc-2"><a href="#redo">練習としてやり直すなら</a></li><li class="toc-2"><a href="#links">リンク</a></li></ul></nav>
+</main>
+</div>
+<footer class="footer"><p>AHC 道しるべ — 生成AI（Claude）が作成した学習資料です。コンテスト中に使う前に <a href="../start/ai-rules.html">AI利用ルール</a> を確認してください。</p><p>build 2026-12-01 · <a href="https://github.com/cuahohmasin-hash/Kyopro_library_by-siooisi" target="_blank" rel="noopener">GitHub</a></p></footer>
+<div id="tip" class="tip-pop" role="tooltip" hidden></div>
+</body>
+</html>

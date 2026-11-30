@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="問題文から「得点を左右する量」「入力の生成方法」「不正条件」「上界」を取り出す方法。得点の式の形（引き算・割り算・log）ごとの考え方。">
+<meta name="generator" content="ahc-guide build.py">
+<title>問題の読み方と得点の分析 | AHC 道しるべ</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script>try{var t=localStorage.getItem('ahcg-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../assets/app.js" defer></script>
+</head>
+<body data-page="think/read-problem" data-root="../">
+<a class="skip" href="#main">本文へ移動</a>
+<header class="topbar">
+<button type="button" class="icon-btn menu-btn" aria-label="メニューを開閉" aria-expanded="false" aria-controls="sidebar">☰</button>
+<a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">道</span><span class="brand-text">AHC 道しるべ<small>ヒューリスティックの考え方と手順</small></span></a>
+<div class="search"><input type="search" id="q" placeholder="検索（/ で移動）例: 焼きなまし 温度" autocomplete="off" aria-label="サイト内検索" aria-controls="search-results"><div id="search-results" class="search-results" role="listbox" hidden></div></div>
+<button type="button" class="icon-btn theme-btn" aria-label="ライト/ダーク切り替え" title="ライト/ダーク切り替え">◐</button>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="サイトの目次"><a class="side-home" href="../index.html">トップ</a>
+<details class="side-sec" data-sec="start"><summary>はじめに</summary><ul><li><a href="../start/what-is-ahc.html" data-page="start/what-is-ahc">AHCとは</a></li><li><a href="../start/ai-rules.html" data-page="start/ai-rules">AI利用ルール（必読）</a></li><li><a href="../start/setup.html" data-page="start/setup">環境構築・ローカル実行</a></li><li><a href="../start/roadmap.html" data-page="start/roadmap">学習ロードマップ</a></li></ul></details>
+<details class="side-sec" data-sec="think" open><summary>考え方・進め方</summary><ul><li><a href="../think/process.html" data-page="think/process">段階的な思考の道筋</a></li><li><a href="../think/read-problem.html" data-page="think/read-problem" aria-current="page">問題の読み方・得点分析</a></li><li><a href="../think/choose-method.html" data-page="think/choose-method">手法の選び方</a></li><li><a href="../think/evaluation.html" data-page="think/evaluation">評価関数の作り方</a></li><li><a href="../think/when-stuck.html" data-page="think/when-stuck">詰まったときの問いリスト</a></li><li><a href="../think/review.html" data-page="think/review">コンテスト後の復習</a></li></ul></details>
+<details class="side-sec" data-sec="learn"><summary>教科書・基礎</summary><ul><li><a href="../learn/baseline.html" data-page="learn/baseline">有効な解を出す</a></li><li><a href="../learn/greedy.html" data-page="learn/greedy">貪欲法</a></li><li><a href="../learn/time-random.html" data-page="learn/time-random">時間管理と乱数</a></li><li><a href="../learn/hill-climbing.html" data-page="learn/hill-climbing">山登り法</a></li><li><a href="../learn/simulated-annealing.html" data-page="learn/simulated-annealing">焼きなまし法</a></li><li><a href="../learn/sa-tuning.html" data-page="learn/sa-tuning">焼きなましの調整</a></li><li><a href="../learn/beam-search.html" data-page="learn/beam-search">ビームサーチ</a></li><li><a href="../learn/beam-advanced.html" data-page="learn/beam-advanced">ビームサーチの改善</a></li><li><a href="../learn/multistart-chokudai.html" data-page="learn/multistart-chokudai">多点スタート・chokudaiサーチ</a></li><li><a href="../learn/incremental.html" data-page="learn/incremental">差分計算と巻き戻し</a></li><li><a href="../learn/speedup.html" data-page="learn/speedup">高速化の基本</a></li><li><a href="../learn/experiments.html" data-page="learn/experiments">実験の回し方</a></li></ul></details>
+<details class="side-sec" data-sec="adv"><summary>教科書・応用</summary><ul><li><a href="../adv/lns.html" data-page="adv/lns">破壊再構築（LNS）</a></li><li><a href="../adv/routing.html" data-page="adv/routing">経路・巡回の問題</a></li><li><a href="../adv/grid.html" data-page="adv/grid">グリッド問題の典型</a></li><li><a href="../adv/estimation.html" data-page="adv/estimation">推定・インタラクティブ問題</a></li><li><a href="../adv/exact-subproblem.html" data-page="adv/exact-subproblem">部分問題を厳密に解く</a></li><li><a href="../adv/turn-based.html" data-page="adv/turn-based">ターン制・オンライン問題</a></li></ul></details>
+<details class="side-sec" data-sec="contest"><summary>コンテスト中</summary><ul><li><a href="../contest/short-playbook.html" data-page="contest/short-playbook">短期の手順書（4時間）</a></li><li><a href="../contest/long-playbook.html" data-page="contest/long-playbook">長期の手順書（約10日）</a></li><li><a href="../contest/submit-check.html" data-page="contest/submit-check">提出前チェックリスト</a></li><li><a href="../contest/reverse-index.html" data-page="contest/reverse-index">困ったときの逆引き</a></li></ul></details>
+<details class="side-sec" data-sec="tpl"><summary>C++テンプレ</summary><ul><li><a href="../tpl/index.html" data-page="tpl/index">テンプレ一覧と注意</a></li><li><a href="../tpl/basic.html" data-page="tpl/basic">基本骨組み</a></li><li><a href="../tpl/sa.html" data-page="tpl/sa">焼きなましテンプレ</a></li><li><a href="../tpl/beam.html" data-page="tpl/beam">ビームサーチテンプレ</a></li></ul></details>
+<details class="side-sec" data-sec="problems"><summary>過去問</summary><ul><li><a href="../problems/index.html" data-page="problems/index">過去問カタログ</a></li><li><a href="../problems/practice.html" data-page="problems/practice">手法別の練習セット</a></li></ul></details>
+<details class="side-sec" data-sec="retro"><summary>自分のAHC振り返り</summary><ul><li><a href="../retro/index.html" data-page="retro/index">振り返りの一覧</a></li><li><a href="../retro/ahc046.html" data-page="retro/ahc046">AHC046 Skating with Blocks</a></li><li><a href="../retro/ahc063.html" data-page="retro/ahc063">AHC063 Colorful Ouroboros</a></li><li><a href="../retro/ahc064.html" data-page="retro/ahc064">AHC064 Non-Crossing Railcar Rearrangement</a></li><li><a href="../retro/ahc065.html" data-page="retro/ahc065">AHC065 Conveyor Design</a></li><li><a href="../retro/ahc066.html" data-page="retro/ahc066">AHC066 Macro Controller</a></li><li><a href="../retro/ahc067.html" data-page="retro/ahc067">AHC067 Castle Renovation with Linked Doors</a></li><li><a href="../retro/ahc068.html" data-page="retro/ahc068">AHC068 Rectangle Swap</a></li><li><a href="../retro/ahc069.html" data-page="retro/ahc069">AHC069 Picnic</a></li><li><a href="../retro/ahc071.html" data-page="retro/ahc071">AHC071 Brick Cover</a></li><li><a href="../retro/ahc072.html" data-page="retro/ahc072">AHC072 Somersault Slimes</a></li><li><a href="../retro/ahc073.html" data-page="retro/ahc073">AHC073 Circles of Inversion</a></li><li><a href="../retro/ahc074.html" data-page="retro/ahc074">AHC074 Layered Barcode Display</a></li><li><a href="../retro/ahc075.html" data-page="retro/ahc075">AHC075 Testcase Generation</a></li></ul></details>
+<details class="side-sec" data-sec="ref"><summary>資料</summary><ul><li><a href="../ref/resources.html" data-page="ref/resources">学習資料リンク集</a></li><li><a href="../ref/glossary.html" data-page="ref/glossary">用語集</a></li><li><a href="../ref/about.html" data-page="ref/about">このサイトについて</a></li></ul></details></aside>
+<main id="main" tabindex="-1">
+<article class="content">
+<p class="crumbs"><a href="../index.html">トップ</a> › 考え方・進め方</p>
+<h1>問題の読み方と得点の分析</h1>
+<p class="page-meta">基礎 · 読む目安 20分</p>
+<p class="lead">AHC の問題文には、解き方のヒントがたくさん埋まっています。特に「得点」「入力生成方法」「制約」の3つの節は、方針を決める材料そのものです。</p>
+
+<div class="keypoints"><p class="kp-title">この章で分かること</p><ul>
+<li>問題文のどこを、どの順番で読むか</li>
+<li>得点の式の形から、何を優先すべきかを読み取る方法</li>
+<li>上界（理論上の限界）の見積もり方と、その使い道</li>
+</ul></div>
+
+<h2 id="order"><a class="anchor" href="#order" aria-hidden="true">#</a>読む順番</h2>
+<ol class="steps">
+<li><strong>問題文・出力</strong>：答えとして何を出すか（配置か、操作列か）。</li>
+<li><strong>得点</strong>：式を書き写す。完了しないと点が大きく下がる条件がないか。</li>
+<li><strong>制約と入力生成方法</strong>：N の範囲、ランダムに決まる部分、パラメータの分布。</li>
+<li><strong>入出力の例とビジュアライザ</strong>：サンプル出力を可視化して、問題の「絵」をつかむ。</li>
+<li><strong>ストーリー</strong>：最後でよい。条件の意味を確かめるときに読む。</li>
+</ol>
+
+<h2 id="score-shape"><a class="anchor" href="#score-shape" aria-hidden="true">#</a>得点の式の形を読む</h2>
+<p>得点の式の形によって、「1単位良くすると何点増えるか」が変わります。</p>
+<table>
+<thead><tr><th>式の形</th><th>例</th><th>読み取れること</th></tr></thead>
+<tbody>
+<tr><td>定数 − 量</td><td><a class="contest" href="../problems/index.html#ahc026" data-tip="AHC026 Stack of Boxes：山積みの箱を番号順に取り出す。邪魔な箱を別の山へ移す回数・重さのコストを小さくする。">AHC026</a> の <code>max(1, 10000 − V)</code>、<a class="contest" href="../problems/index.html#ahc064" data-tip="AHC064 Non-Crossing Railcar Rearrangement：出発線と待避線の間で車両を移し、各出発線に指定の順番で並べる。1ターンに交差しない複数の移動ができる。">AHC064</a> の <code>100R + 4000 − T</code></td><td>どのケースでも「1減らせば1点」。どのケースも同じ重さ</td></tr>
+<tr><td>定数 ÷ 量</td><td><a class="contest" href="../problems/index.html#ahc006" data-tip="AHC006 Food Delivery：1000件の注文から50件を選び、受け取り→配達の順序を守りながら総移動距離を短くする。">AHC006</a> の <code>round(10^8/(1000+T))</code></td><td>量が小さいケースほど、1単位の改善の価値が大きい</td></tr>
+<tr><td>log</td><td><a class="contest" href="../problems/index.html#ahc067" data-tip="AHC067 Castle Renovation with Linked Doors：スイッチと扉のある魔王城を設計し、勇者の最短経路をできるだけ長くする。">AHC067</a> の <code>round(10^6 log2(T/N))</code></td><td>「何倍にできるか」が勝負。2倍にして初めて 10^6 点。小さな改善より構造の発見</td></tr>
+<tr><td>未完了で急落</td><td><a class="contest" href="../problems/index.html#ahc046" data-tip="AHC046 Skating with Blocks：氷の上を滑ったり歩いたりしながら目的地を順に訪れる。ブロックを置いて止まる位置を作れる。">AHC046</a>・<a class="contest" href="../problems/index.html#ahc049" data-tip="AHC049 Durability-Constrained Transport：耐久力の制約を守りながら段ボール箱を積み重ねて運び出し、運搬コストを小さくする。">AHC049</a> など（全部終わらないと点が小さい）</td><td>まず「必ず完了する」ことが最優先。完了の保証をしてから短くする</td></tr>
+<tr><td>相対評価</td><td><code>round(10^9 × 最良 / 自分)</code></td><td>全員が苦手なケースで差がつきやすい。手元では絶対スコアで比べる</td></tr>
+</tbody>
+</table>
+<div class="box tip">
+<p class="box-title">得点を「手数」に逆算する</p>
+<p>得点から自分と上位の差を<strong>手数や距離に直す</strong>と、次に何をすべきか見えてきます。たとえば AHC064 で、自分の平均が 4,916 点、上位の平均が 4,952 点なら、差は「1ケースあたり約 36 ターン」。数%の差に見えても、手数で見ると大きな構造の違いだと分かります（<a href="../retro/ahc064.html">AHC064 の振り返り</a>）。</p>
+</div>
+
+<h2 id="generator"><a class="anchor" href="#generator" aria-hidden="true">#</a>入力生成方法を読む</h2>
+<p>問題文の「入力生成方法」は、テストケースがどう作られたかの説明です。これを読むと次のことが分かります。</p>
+<ul>
+<li><strong>平均的な姿</strong>：<a class="contest" href="../problems/index.html#ahc026" data-tip="AHC026 Stack of Boxes：山積みの箱を番号順に取り出す。邪魔な箱を別の山へ移す回数・重さのコストを小さくする。">AHC026</a> は「1〜200 をランダムに並べて 20 個ずつに区切る」なので、山の中の番号はばらばら。</li>
+<li><strong>パラメータの幅</strong>：N や密度がケースごとに大きく変わるなら、ケースによって方針を切り替える価値がある。</li>
+<li><strong>推定に使える構造</strong>：<a class="contest" href="../problems/index.html#ahc003" data-tip="AHC003 Shortest Path Queries：辺の長さが未知のグリッドで最短路の質問に答え続け、返ってくる経路長から辺の長さを推定する。">AHC003</a> では辺の長さの作り方（行・列ごとに少数の値で決まる）が分かるので、それに合わせた推定ができる。</li>
+<li><strong>将来の分布</strong>：オンラインの問題（<a class="contest" href="../problems/index.html#ahc069" data-tip="AHC069 Picnic：公園に次々とやってくるグループの区画を、コンパクトな形で配置するか断るかを決める（オンライン）。">AHC069</a> など）では、まだ来ていない入力の分布が分かる。将来の需要を見積もる材料になる。</li>
+</ul>
+
+<h2 id="constraints"><a class="anchor" href="#constraints" aria-hidden="true">#</a>制約の数字を読む</h2>
+<ul>
+<li><strong>N の大きさ</strong>：評価を1回するのにかけられる時間が決まる。N=200 で O(N) の差分計算なら、2秒で数千万回試せる。O(N^2) なら数十万回。</li>
+<li><strong>上限の数字</strong>：「操作は 5000 回まで」「コンベアは N^2 個まで」のような上限が、普通の方針で使い切れないほど大きいなら、出題者は別の使い方を想定しているかもしれない（<a href="../retro/ahc065.html">AHC065 の振り返り</a>）。</li>
+<li><strong>時間制限</strong>：2秒が多い。3秒以上なら、重い探索を想定していることが多い。</li>
+</ul>
+
+<h2 id="upper-bound"><a class="anchor" href="#upper-bound" aria-hidden="true">#</a>上界（限界）を見積もる</h2>
+<p><strong>上界</strong>とは「どんなに頑張ってもこれ以上は無理」という値です（最小化なら下界）。正確でなくてよく、大ざっぱで役に立ちます。</p>
+<div class="box example">
+<p class="box-title">例: AHC026</p>
+<p>運び出す操作は体力0。体力を使うのは「次の箱の上にある箱を動かす」ときだけ。もし毎回、移した箱が二度と動かずに済むなら、体力は「最初に箱の上にあった箱の数」程度で済みます。ランダムな初期配置で、それがおよそ何個かを手元で数えれば、目標の体力が見積もれます。今の解がそれより何倍多いかで、改善の余地が分かります。</p>
+</div>
+<p>上界は「今の解が上界の 95% なら、残りは細かい調整」「50% なら方針から見直す」という判断に使います。上界が分からないときは、手元で小さいケースを全探索して最適値を求め、自分の解と比べる方法もあります。</p>
+
+<h2 id="visualize"><a class="anchor" href="#visualize" aria-hidden="true">#</a>ビジュアライザで見る</h2>
+<p>数字だけでは分からないことが、図にするとすぐ分かります。</p>
+<ul>
+<li>サンプル出力（弱い解）と自分の解を並べて見る。</li>
+<li><strong>一番悪いケース</strong>を見る。平均より、悪いケースに方針の弱点が出る。</li>
+<li>上位の人の出力が見られる回（延長戦・過去問）は、上位の出力を見ると「目指す形」が分かる。</li>
+</ul>
+
+<h2 id="checklist"><a class="anchor" href="#checklist" aria-hidden="true">#</a>読み終わったときのチェック</h2>
+<ul class="checklist" data-key="read-problem">
+<li>得点の式を自分の言葉で1文にした（「〜を減らすと点が上がる」）</li>
+<li>不正になる条件を書き出した</li>
+<li>入力生成方法を読み、パラメータの範囲をメモした</li>
+<li>得点を手数・距離などに逆算する式を書いた</li>
+<li>大ざっぱな上界（または下界）を見積もった</li>
+<li>ビジュアライザでサンプル出力を見た</li>
+</ul>
+
+<label class="read-mark"><input type="checkbox" data-read="think/read-problem"> このページを読んだ（ブラウザに記録）</label>
+<nav class="prev-next" aria-label="前後のページ"><a class="pn prev" href="../think/process.html"><small>前へ</small>段階的な思考の道筋</a><a class="pn next" href="../think/choose-method.html"><small>次へ</small>手法の選び方</a></nav>
+</article>
+<nav class="toc" aria-label="このページの目次"><p>このページの目次</p><ul><li class="toc-2"><a href="#order">読む順番</a></li><li class="toc-2"><a href="#score-shape">得点の式の形を読む</a></li><li class="toc-2"><a href="#generator">入力生成方法を読む</a></li><li class="toc-2"><a href="#constraints">制約の数字を読む</a></li><li class="toc-2"><a href="#upper-bound">上界（限界）を見積もる</a></li><li class="toc-2"><a href="#visualize">ビジュアライザで見る</a></li><li class="toc-2"><a href="#checklist">読み終わったときのチェック</a></li></ul></nav>
+</main>
+</div>
+<footer class="footer"><p>AHC 道しるべ — 生成AI（Claude）が作成した学習資料です。コンテスト中に使う前に <a href="../start/ai-rules.html">AI利用ルール</a> を確認してください。</p><p>build 2026-12-01 · <a href="https://github.com/cuahohmasin-hash/Kyopro_library_by-siooisi" target="_blank" rel="noopener">GitHub</a></p></footer>
+<div id="tip" class="tip-pop" role="tooltip" hidden></div>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="改善を正しく判断するための比較方法。ケース数、平均だけでなく勝ち負け・最悪ケース・最大時間を見る、seed と試行回数の固定、相対評価での注意、記録の残し方。">
+<meta name="generator" content="ahc-guide build.py">
+<title>実験の回し方 | AHC 道しるべ</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script>try{var t=localStorage.getItem('ahcg-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../assets/app.js" defer></script>
+</head>
+<body data-page="learn/experiments" data-root="../">
+<a class="skip" href="#main">本文へ移動</a>
+<header class="topbar">
+<button type="button" class="icon-btn menu-btn" aria-label="メニューを開閉" aria-expanded="false" aria-controls="sidebar">☰</button>
+<a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">道</span><span class="brand-text">AHC 道しるべ<small>ヒューリスティックの考え方と手順</small></span></a>
+<div class="search"><input type="search" id="q" placeholder="検索（/ で移動）例: 焼きなまし 温度" autocomplete="off" aria-label="サイト内検索" aria-controls="search-results"><div id="search-results" class="search-results" role="listbox" hidden></div></div>
+<button type="button" class="icon-btn theme-btn" aria-label="ライト/ダーク切り替え" title="ライト/ダーク切り替え">◐</button>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="サイトの目次"><a class="side-home" href="../index.html">トップ</a>
+<details class="side-sec" data-sec="start"><summary>はじめに</summary><ul><li><a href="../start/what-is-ahc.html" data-page="start/what-is-ahc">AHCとは</a></li><li><a href="../start/ai-rules.html" data-page="start/ai-rules">AI利用ルール（必読）</a></li><li><a href="../start/setup.html" data-page="start/setup">環境構築・ローカル実行</a></li><li><a href="../start/roadmap.html" data-page="start/roadmap">学習ロードマップ</a></li></ul></details>
+<details class="side-sec" data-sec="think"><summary>考え方・進め方</summary><ul><li><a href="../think/process.html" data-page="think/process">段階的な思考の道筋</a></li><li><a href="../think/read-problem.html" data-page="think/read-problem">問題の読み方・得点分析</a></li><li><a href="../think/choose-method.html" data-page="think/choose-method">手法の選び方</a></li><li><a href="../think/evaluation.html" data-page="think/evaluation">評価関数の作り方</a></li><li><a href="../think/when-stuck.html" data-page="think/when-stuck">詰まったときの問いリスト</a></li><li><a href="../think/review.html" data-page="think/review">コンテスト後の復習</a></li></ul></details>
+<details class="side-sec" data-sec="learn" open><summary>教科書・基礎</summary><ul><li><a href="../learn/baseline.html" data-page="learn/baseline">有効な解を出す</a></li><li><a href="../learn/greedy.html" data-page="learn/greedy">貪欲法</a></li><li><a href="../learn/time-random.html" data-page="learn/time-random">時間管理と乱数</a></li><li><a href="../learn/hill-climbing.html" data-page="learn/hill-climbing">山登り法</a></li><li><a href="../learn/simulated-annealing.html" data-page="learn/simulated-annealing">焼きなまし法</a></li><li><a href="../learn/sa-tuning.html" data-page="learn/sa-tuning">焼きなましの調整</a></li><li><a href="../learn/beam-search.html" data-page="learn/beam-search">ビームサーチ</a></li><li><a href="../learn/beam-advanced.html" data-page="learn/beam-advanced">ビームサーチの改善</a></li><li><a href="../learn/multistart-chokudai.html" data-page="learn/multistart-chokudai">多点スタート・chokudaiサーチ</a></li><li><a href="../learn/incremental.html" data-page="learn/incremental">差分計算と巻き戻し</a></li><li><a href="../learn/speedup.html" data-page="learn/speedup">高速化の基本</a></li><li><a href="../learn/experiments.html" data-page="learn/experiments" aria-current="page">実験の回し方</a></li></ul></details>
+<details class="side-sec" data-sec="adv"><summary>教科書・応用</summary><ul><li><a href="../adv/lns.html" data-page="adv/lns">破壊再構築（LNS）</a></li><li><a href="../adv/routing.html" data-page="adv/routing">経路・巡回の問題</a></li><li><a href="../adv/grid.html" data-page="adv/grid">グリッド問題の典型</a></li><li><a href="../adv/estimation.html" data-page="adv/estimation">推定・インタラクティブ問題</a></li><li><a href="../adv/exact-subproblem.html" data-page="adv/exact-subproblem">部分問題を厳密に解く</a></li><li><a href="../adv/turn-based.html" data-page="adv/turn-based">ターン制・オンライン問題</a></li></ul></details>
+<details class="side-sec" data-sec="contest"><summary>コンテスト中</summary><ul><li><a href="../contest/short-playbook.html" data-page="contest/short-playbook">短期の手順書（4時間）</a></li><li><a href="../contest/long-playbook.html" data-page="contest/long-playbook">長期の手順書（約10日）</a></li><li><a href="../contest/submit-check.html" data-page="contest/submit-check">提出前チェックリスト</a></li><li><a href="../contest/reverse-index.html" data-page="contest/reverse-index">困ったときの逆引き</a></li></ul></details>
+<details class="side-sec" data-sec="tpl"><summary>C++テンプレ</summary><ul><li><a href="../tpl/index.html" data-page="tpl/index">テンプレ一覧と注意</a></li><li><a href="../tpl/basic.html" data-page="tpl/basic">基本骨組み</a></li><li><a href="../tpl/sa.html" data-page="tpl/sa">焼きなましテンプレ</a></li><li><a href="../tpl/beam.html" data-page="tpl/beam">ビームサーチテンプレ</a></li></ul></details>
+<details class="side-sec" data-sec="problems"><summary>過去問</summary><ul><li><a href="../problems/index.html" data-page="problems/index">過去問カタログ</a></li><li><a href="../problems/practice.html" data-page="problems/practice">手法別の練習セット</a></li></ul></details>
+<details class="side-sec" data-sec="retro"><summary>自分のAHC振り返り</summary><ul><li><a href="../retro/index.html" data-page="retro/index">振り返りの一覧</a></li><li><a href="../retro/ahc046.html" data-page="retro/ahc046">AHC046 Skating with Blocks</a></li><li><a href="../retro/ahc063.html" data-page="retro/ahc063">AHC063 Colorful Ouroboros</a></li><li><a href="../retro/ahc064.html" data-page="retro/ahc064">AHC064 Non-Crossing Railcar Rearrangement</a></li><li><a href="../retro/ahc065.html" data-page="retro/ahc065">AHC065 Conveyor Design</a></li><li><a href="../retro/ahc066.html" data-page="retro/ahc066">AHC066 Macro Controller</a></li><li><a href="../retro/ahc067.html" data-page="retro/ahc067">AHC067 Castle Renovation with Linked Doors</a></li><li><a href="../retro/ahc068.html" data-page="retro/ahc068">AHC068 Rectangle Swap</a></li><li><a href="../retro/ahc069.html" data-page="retro/ahc069">AHC069 Picnic</a></li><li><a href="../retro/ahc071.html" data-page="retro/ahc071">AHC071 Brick Cover</a></li><li><a href="../retro/ahc072.html" data-page="retro/ahc072">AHC072 Somersault Slimes</a></li><li><a href="../retro/ahc073.html" data-page="retro/ahc073">AHC073 Circles of Inversion</a></li><li><a href="../retro/ahc074.html" data-page="retro/ahc074">AHC074 Layered Barcode Display</a></li><li><a href="../retro/ahc075.html" data-page="retro/ahc075">AHC075 Testcase Generation</a></li></ul></details>
+<details class="side-sec" data-sec="ref"><summary>資料</summary><ul><li><a href="../ref/resources.html" data-page="ref/resources">学習資料リンク集</a></li><li><a href="../ref/glossary.html" data-page="ref/glossary">用語集</a></li><li><a href="../ref/about.html" data-page="ref/about">このサイトについて</a></li></ul></details></aside>
+<main id="main" tabindex="-1">
+<article class="content">
+<p class="crumbs"><a href="../index.html">トップ</a> › 教科書・基礎</p>
+<h1>実験の回し方</h1>
+<p class="page-meta">基礎 · 読む目安 20分</p>
+<p class="lead">AHC の上達は「変更した → 比べた → 良し悪しを正しく判断した」の繰り返しです。比べ方が雑だと、本当は悪い変更を採用したり、良い変更を捨てたりします。このページでは、判断を誤らないための比べ方をまとめます。</p>
+
+<div class="keypoints"><p class="kp-title">この章で分かること</p><ul>
+<li>何ケースで、何を見て比べるか</li>
+<li>結果のぶれを減らす方法（seed・試行回数の固定）</li>
+<li>相対評価の回の比べ方と、記録の残し方</li>
+</ul></div>
+
+<h2 id="cases"><a class="anchor" href="#cases" aria-hidden="true">#</a>何ケースで比べるか</h2>
+<table>
+<thead><tr><th>目的</th><th>ケース数の目安</th></tr></thead>
+<tbody>
+<tr><td>動くか・不正にならないかの確認</td><td>seed 0〜4</td></tr>
+<tr><td>新しい方針の見込みがあるか（荒い比較）</td><td>seed 0〜20</td></tr>
+<tr><td>採用するかの判断</td><td>100 ケース以上</td></tr>
+<tr><td>0.5% 以下の小さな差を確かめる</td><td>数百〜1000 ケース、試行回数を固定</td></tr>
+</tbody>
+</table>
+<p>このリポジトリの AHC074 の記録でも、「小さな差は 1000 ケース・回数固定で測る」と決めています。時間で止める探索は実行ごとにぶれるので、少ないケースの平均では差が見えないからです。</p>
+
+<h2 id="look"><a class="anchor" href="#look" aria-hidden="true">#</a>平均以外に見るもの</h2>
+<ul class="checklist" data-key="experiments-look">
+<li><strong>平均</strong>（絶対スコア）：基本の指標</li>
+<li><strong>勝ち／負け／引き分けのケース数</strong>：平均が同じでも、多くのケースで少しずつ勝つ方が安定</li>
+<li><strong>最悪ケースと最大の悪化量</strong>：一部のケースで大きく悪化していないか</li>
+<li><strong>最大実行時間</strong>：TLE の危険がないか（並列実行だと遅めに出る）</li>
+<li><strong>不正出力の有無</strong>：1つでもあれば、まずそれを直す</li>
+<li><strong>ケースの性質ごとの差</strong>：N が小さいケースだけ悪い、などの偏り</li>
+</ul>
+<div class="box tip">
+<p class="box-title">ケースごとの差を並べる</p>
+<p>2つの版の結果を、同じケースで並べて「差」を出し、差の大きい順に見ます。大きく負けたケースをビジュアライザで見ると、新しい変更の弱点がすぐ分かります。</p>
+</div>
+
+<h2 id="variance"><a class="anchor" href="#variance" aria-hidden="true">#</a>ぶれを減らす</h2>
+<ul>
+<li><strong>seed を固定</strong>：乱数の種を決めると、同じ入力で同じ動きになる。</li>
+<li><strong>試行回数を固定</strong>：時間ではなく「1000 万回試したら止める」で比べると、PC の混み具合に左右されない。採用が決まったら時間で止める版に戻す。</li>
+<li><strong>並列数を一定に</strong>：並列で動かす数を変えると1ケースの速さが変わる。比べるときは同じ並列数で。</li>
+<li><strong>何度か回す</strong>：時間で止める版は、同じ設定を2〜3回回して、ぶれの大きさを知っておく。</li>
+</ul>
+
+<h2 id="relative"><a class="anchor" href="#relative" aria-hidden="true">#</a>相対評価の回の注意</h2>
+<p>相対評価の回では、提出の得点は「全参加者の最良との比」なので、手元では再現できません。</p>
+<ul>
+<li>手元では<strong>絶対スコア</strong>で比べる（pahcer の objective を正しく設定）。</li>
+<li>相対評価に近い指標として、「各ケースで自分の版の中の最良に対する比」の平均を見ると、ケースごとの重みが本番に近くなる。</li>
+<li>全員が苦手なケース（最良値が悪いケース）で少し良くなると、本番の得点が大きく動く。最悪ケースの改善に価値がある。</li>
+</ul>
+
+<h2 id="ablation"><a class="anchor" href="#ablation" aria-hidden="true">#</a>1つずつ切って確かめる（アブレーション）</h2>
+<p>工夫をたくさん入れたら、<strong>1つずつ外して</strong>何点下がるかを測ります。ほとんど下がらない工夫は、時間を食っているだけかもしれません。</p>
+<p>このリポジトリの <a href="../retro/ahc072.html">AHC072</a> の分析では、4つの工夫をそれぞれ有効・無効で比べ、「支持ジャンプ」が手数 4.6% 減、「依存 DAG 修復」が 0.02% 減とはっきり分かりました。</p>
+
+<h2 id="record"><a class="anchor" href="#record" aria-hidden="true">#</a>記録を残す</h2>
+<ul>
+<li>版ごとにファイル名を変えて残す（<code>main_v3_temp.cpp</code> など）。強い版には印を付ける。</li>
+<li>pahcer なら <code>pahcer run -c "コメント"</code> で、何を変えたかが履歴に残る。</li>
+<li>「何を変えて、平均が何点変わり、なぜだと思うか」を1行で書く。後で振り返るときの宝になる。</li>
+<li>新しいコンテストでは、履歴を空の状態から始める（テンプレから古い履歴を持ち込まない）。</li>
+</ul>
+
+<h2 id="decide"><a class="anchor" href="#decide" aria-hidden="true">#</a>採用の判断</h2>
+<table>
+<thead><tr><th>結果</th><th>判断</th></tr></thead>
+<tbody>
+<tr><td>平均が上がり、勝ちが多く、大きな悪化がない</td><td>採用</td></tr>
+<tr><td>平均は上がったが、一部のケースで大きく悪化</td><td>悪化ケースを見て原因を直してから採用。または条件で切り替える</td></tr>
+<tr><td>平均の差がぶれの範囲</td><td>ケース数を増やすか、回数固定で測り直す</td></tr>
+<tr><td>新方針が今の版に負けた</td><td>すぐ捨てない。どこで負けたか（候補・評価・時間）を測る（<a href="../think/when-stuck.html">問いリスト</a>）</td></tr>
+</tbody>
+</table>
+
+<label class="read-mark"><input type="checkbox" data-read="learn/experiments"> このページを読んだ（ブラウザに記録）</label>
+<nav class="prev-next" aria-label="前後のページ"><a class="pn prev" href="../learn/speedup.html"><small>前へ</small>高速化の基本</a><a class="pn next" href="../adv/lns.html"><small>次へ</small>破壊再構築（LNS）</a></nav>
+</article>
+<nav class="toc" aria-label="このページの目次"><p>このページの目次</p><ul><li class="toc-2"><a href="#cases">何ケースで比べるか</a></li><li class="toc-2"><a href="#look">平均以外に見るもの</a></li><li class="toc-2"><a href="#variance">ぶれを減らす</a></li><li class="toc-2"><a href="#relative">相対評価の回の注意</a></li><li class="toc-2"><a href="#ablation">1つずつ切って確かめる（アブレーション）</a></li><li class="toc-2"><a href="#record">記録を残す</a></li><li class="toc-2"><a href="#decide">採用の判断</a></li></ul></nav>
+</main>
+</div>
+<footer class="footer"><p>AHC 道しるべ — 生成AI（Claude）が作成した学習資料です。コンテスト中に使う前に <a href="../start/ai-rules.html">AI利用ルール</a> を確認してください。</p><p>build 2026-12-01 · <a href="https://github.com/cuahohmasin-hash/Kyopro_library_by-siooisi" target="_blank" rel="noopener">GitHub</a></p></footer>
+<div id="tip" class="tip-pop" role="tooltip" hidden></div>
+</body>
+</html>

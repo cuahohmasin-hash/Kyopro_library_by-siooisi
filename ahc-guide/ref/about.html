@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="サイトの作り（生成AIによる作成）、ローカルでの見方、内容の更新方法、GitHubでの公開手順、テンプレの公開URLの扱い。">
+<meta name="generator" content="ahc-guide build.py">
+<title>このサイトについて | AHC 道しるべ</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script>try{var t=localStorage.getItem('ahcg-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../assets/app.js" defer></script>
+</head>
+<body data-page="ref/about" data-root="../">
+<a class="skip" href="#main">本文へ移動</a>
+<header class="topbar">
+<button type="button" class="icon-btn menu-btn" aria-label="メニューを開閉" aria-expanded="false" aria-controls="sidebar">☰</button>
+<a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">道</span><span class="brand-text">AHC 道しるべ<small>ヒューリスティックの考え方と手順</small></span></a>
+<div class="search"><input type="search" id="q" placeholder="検索（/ で移動）例: 焼きなまし 温度" autocomplete="off" aria-label="サイト内検索" aria-controls="search-results"><div id="search-results" class="search-results" role="listbox" hidden></div></div>
+<button type="button" class="icon-btn theme-btn" aria-label="ライト/ダーク切り替え" title="ライト/ダーク切り替え">◐</button>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="サイトの目次"><a class="side-home" href="../index.html">トップ</a>
+<details class="side-sec" data-sec="start"><summary>はじめに</summary><ul><li><a href="../start/what-is-ahc.html" data-page="start/what-is-ahc">AHCとは</a></li><li><a href="../start/ai-rules.html" data-page="start/ai-rules">AI利用ルール（必読）</a></li><li><a href="../start/setup.html" data-page="start/setup">環境構築・ローカル実行</a></li><li><a href="../start/roadmap.html" data-page="start/roadmap">学習ロードマップ</a></li></ul></details>
+<details class="side-sec" data-sec="think"><summary>考え方・進め方</summary><ul><li><a href="../think/process.html" data-page="think/process">段階的な思考の道筋</a></li><li><a href="../think/read-problem.html" data-page="think/read-problem">問題の読み方・得点分析</a></li><li><a href="../think/choose-method.html" data-page="think/choose-method">手法の選び方</a></li><li><a href="../think/evaluation.html" data-page="think/evaluation">評価関数の作り方</a></li><li><a href="../think/when-stuck.html" data-page="think/when-stuck">詰まったときの問いリスト</a></li><li><a href="../think/review.html" data-page="think/review">コンテスト後の復習</a></li></ul></details>
+<details class="side-sec" data-sec="learn"><summary>教科書・基礎</summary><ul><li><a href="../learn/baseline.html" data-page="learn/baseline">有効な解を出す</a></li><li><a href="../learn/greedy.html" data-page="learn/greedy">貪欲法</a></li><li><a href="../learn/time-random.html" data-page="learn/time-random">時間管理と乱数</a></li><li><a href="../learn/hill-climbing.html" data-page="learn/hill-climbing">山登り法</a></li><li><a href="../learn/simulated-annealing.html" data-page="learn/simulated-annealing">焼きなまし法</a></li><li><a href="../learn/sa-tuning.html" data-page="learn/sa-tuning">焼きなましの調整</a></li><li><a href="../learn/beam-search.html" data-page="learn/beam-search">ビームサーチ</a></li><li><a href="../learn/beam-advanced.html" data-page="learn/beam-advanced">ビームサーチの改善</a></li><li><a href="../learn/multistart-chokudai.html" data-page="learn/multistart-chokudai">多点スタート・chokudaiサーチ</a></li><li><a href="../learn/incremental.html" data-page="learn/incremental">差分計算と巻き戻し</a></li><li><a href="../learn/speedup.html" data-page="learn/speedup">高速化の基本</a></li><li><a href="../learn/experiments.html" data-page="learn/experiments">実験の回し方</a></li></ul></details>
+<details class="side-sec" data-sec="adv"><summary>教科書・応用</summary><ul><li><a href="../adv/lns.html" data-page="adv/lns">破壊再構築（LNS）</a></li><li><a href="../adv/routing.html" data-page="adv/routing">経路・巡回の問題</a></li><li><a href="../adv/grid.html" data-page="adv/grid">グリッド問題の典型</a></li><li><a href="../adv/estimation.html" data-page="adv/estimation">推定・インタラクティブ問題</a></li><li><a href="../adv/exact-subproblem.html" data-page="adv/exact-subproblem">部分問題を厳密に解く</a></li><li><a href="../adv/turn-based.html" data-page="adv/turn-based">ターン制・オンライン問題</a></li></ul></details>
+<details class="side-sec" data-sec="contest"><summary>コンテスト中</summary><ul><li><a href="../contest/short-playbook.html" data-page="contest/short-playbook">短期の手順書（4時間）</a></li><li><a href="../contest/long-playbook.html" data-page="contest/long-playbook">長期の手順書（約10日）</a></li><li><a href="../contest/submit-check.html" data-page="contest/submit-check">提出前チェックリスト</a></li><li><a href="../contest/reverse-index.html" data-page="contest/reverse-index">困ったときの逆引き</a></li></ul></details>
+<details class="side-sec" data-sec="tpl"><summary>C++テンプレ</summary><ul><li><a href="../tpl/index.html" data-page="tpl/index">テンプレ一覧と注意</a></li><li><a href="../tpl/basic.html" data-page="tpl/basic">基本骨組み</a></li><li><a href="../tpl/sa.html" data-page="tpl/sa">焼きなましテンプレ</a></li><li><a href="../tpl/beam.html" data-page="tpl/beam">ビームサーチテンプレ</a></li></ul></details>
+<details class="side-sec" data-sec="problems"><summary>過去問</summary><ul><li><a href="../problems/index.html" data-page="problems/index">過去問カタログ</a></li><li><a href="../problems/practice.html" data-page="problems/practice">手法別の練習セット</a></li></ul></details>
+<details class="side-sec" data-sec="retro"><summary>自分のAHC振り返り</summary><ul><li><a href="../retro/index.html" data-page="retro/index">振り返りの一覧</a></li><li><a href="../retro/ahc046.html" data-page="retro/ahc046">AHC046 Skating with Blocks</a></li><li><a href="../retro/ahc063.html" data-page="retro/ahc063">AHC063 Colorful Ouroboros</a></li><li><a href="../retro/ahc064.html" data-page="retro/ahc064">AHC064 Non-Crossing Railcar Rearrangement</a></li><li><a href="../retro/ahc065.html" data-page="retro/ahc065">AHC065 Conveyor Design</a></li><li><a href="../retro/ahc066.html" data-page="retro/ahc066">AHC066 Macro Controller</a></li><li><a href="../retro/ahc067.html" data-page="retro/ahc067">AHC067 Castle Renovation with Linked Doors</a></li><li><a href="../retro/ahc068.html" data-page="retro/ahc068">AHC068 Rectangle Swap</a></li><li><a href="../retro/ahc069.html" data-page="retro/ahc069">AHC069 Picnic</a></li><li><a href="../retro/ahc071.html" data-page="retro/ahc071">AHC071 Brick Cover</a></li><li><a href="../retro/ahc072.html" data-page="retro/ahc072">AHC072 Somersault Slimes</a></li><li><a href="../retro/ahc073.html" data-page="retro/ahc073">AHC073 Circles of Inversion</a></li><li><a href="../retro/ahc074.html" data-page="retro/ahc074">AHC074 Layered Barcode Display</a></li><li><a href="../retro/ahc075.html" data-page="retro/ahc075">AHC075 Testcase Generation</a></li></ul></details>
+<details class="side-sec" data-sec="ref" open><summary>資料</summary><ul><li><a href="../ref/resources.html" data-page="ref/resources">学習資料リンク集</a></li><li><a href="../ref/glossary.html" data-page="ref/glossary">用語集</a></li><li><a href="../ref/about.html" data-page="ref/about" aria-current="page">このサイトについて</a></li></ul></details></aside>
+<main id="main" tabindex="-1">
+<article class="content">
+<p class="crumbs"><a href="../index.html">トップ</a> › 資料</p>
+<h1>このサイトについて</h1>
+<p class="page-meta">全員 · 読む目安 5分</p>
+<p class="lead">「AHC 道しるべ」は、AHC の考え方・手法・手順を順番に学び、コンテスト中にも横に開いて使えるように作った日本語の学習サイトです。</p>
+
+<h2 id="made"><a class="anchor" href="#made" aria-hidden="true">#</a>作り方と注意</h2>
+<ul>
+<li>文章・図・C++ テンプレは、生成AI（Claude）が作成しました（2026-11〜12）。</li>
+<li>AI 利用ルール・コンテストの形式・過去問の名前と日程・リンクは、AtCoder の公式ページで確かめました。手法の分類や上位解の要約には誤りが含まれる可能性があり、確度の低いものにはその旨を書いています。</li>
+<li>テンプレの実行結果の数字は、このリポジトリの PC（g++ 13、1.8 秒）で測ったものです。時間で止める探索なので、実行ごとに少し変わります。</li>
+<li>外部のリンクは 2026-12-01 に開けることを確認しました。</li>
+</ul>
+
+<h2 id="local"><a class="anchor" href="#local" aria-hidden="true">#</a>ローカルで見る</h2>
+<p>サイトの元は <code>tools/ahc-guide/</code> にあります。</p>
+<div class="codeblock" data-lang="bash"><div class="code-bar"><span class="code-title">表示する</span><span class="code-actions"><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code>python3 tools/ahc-guide/serve.py --open        <span class="tk-c"># リポジトリのルートで。ビルドしてブラウザで開く</span>
+<span class="tk-c"># または tools/ahc-guide/site/index.html をブラウザで直接開いても動く</span></code></pre></div>
+<p>どこからでも <code>ahcguide</code> で開けるようにするには、<code>~/.bash_aliases</code> に次を追加します（<code>library</code> コマンドと同じ形）。</p>
+<div class="codeblock" data-lang="bash"><div class="code-bar"><span class="code-title">~/.bash_aliases に追加</span><span class="code-actions"><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code>ahcguide() {
+    python3 /home/sio/projects/kyopro/tools/ahc-guide/serve.py --open <span class="tk-s">&quot;$@&quot;</span>
+}</code></pre></div>
+<ul>
+<li>サーバーは 127.0.0.1（このPC）だけで待ち受けます。ポートは 27130（変更は <code>--port</code>）。</li>
+<li>チェックリスト・読んだ印・タイマー・テーマは、このブラウザの localStorage にだけ保存されます。サーバーには送りません。</li>
+<li>検索は <kbd>/</kbd> か <kbd>Ctrl</kbd>+<kbd>K</kbd>。</li>
+</ul>
+
+<h2 id="update"><a class="anchor" href="#update" aria-hidden="true">#</a>内容を直す・増やす</h2>
+<table>
+<thead><tr><th>直したいもの</th><th>編集する場所</th></tr></thead>
+<tbody>
+<tr><td>ページの文章</td><td><code>src/pages/&lt;id&gt;.html</code>（書き方は <code>AUTHORING.md</code>）</td></tr>
+<tr><td>目次・ページの順番</td><td><code>src/nav.json</code></td></tr>
+<tr><td>C++ テンプレ</td><td><code>templates/*.cpp</code>（例題入力は <code>templates/tests/</code>）</td></tr>
+<tr><td>過去問カタログ</td><td><code>data/contests.json</code></td></tr>
+<tr><td>自分の振り返り</td><td><code>data/retros/ahcXXX.json</code>（1回1ファイル。ページは自動生成）</td></tr>
+<tr><td>学習資料・用語集</td><td><code>data/resources.json</code>・<code>data/glossary.json</code></td></tr>
+<tr><td>見た目・動き</td><td><code>src/assets/style.css</code>・<code>src/assets/app.js</code></td></tr>
+</tbody>
+</table>
+<div class="codeblock" data-lang="bash"><div class="code-bar"><span class="code-title">直した後の確認</span><span class="code-actions"><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code>cd tools/ahc-guide
+python3 build.py            <span class="tk-c"># site/ を作り直す（壊れたリンク・存在しないテンプレがあると失敗）</span>
+python3 check.py            <span class="tk-c"># テンプレのコンパイル・実行と、site/ のリンク検査</span>
+python3 check.py --links    <span class="tk-c"># 外部リンクの生存確認（ネットワークを使う）</span></code></pre></div>
+<p><code>site/</code> は生成物なので直接編集しません。新しいコンテストに出たら、<code>data/retros/</code> に振り返りを1ファイル足し、<code>data/contests.json</code> にその回を追加すると、一覧とカタログに反映されます。</p>
+
+<h2 id="publish"><a class="anchor" href="#publish" aria-hidden="true">#</a>GitHub で公開する</h2>
+<p>サイトは既存のライブラリ用リポジトリ（<a href="https://github.com/cuahohmasin-hash/Kyopro_library_by-siooisi" target="_blank" rel="noopener">Kyopro_library_by-siooisi</a>）の <code>ahc-guide/</code> フォルダとして公開します。push はご自身で行ってください。</p>
+<ol class="steps">
+<li><strong>ビルドと確認</strong>：<code>python3 tools/ahc-guide/build.py</code> と <code>python3 tools/ahc-guide/check.py</code> が成功することを確かめる。</li>
+<li><strong>同期と push</strong>：リポジトリのルートで <code>tools/scripts/push_library.sh</code> を実行する。従来の3ファイル（スニペット・2つのテンプレ）に加えて、<code>tools/ahc-guide/site/</code> の中身が <code>ahc-guide/</code> に同期され、push されます。サイトを同期しないときは <code>KYOPRO_SYNC_AHC_GUIDE=0 tools/scripts/push_library.sh</code>。</li>
+<li><strong>GitHub Pages を有効にする（最初の1回だけ）</strong>：GitHub のリポジトリ画面 → Settings → Pages → Build and deployment の Source を「Deploy from a branch」、Branch を <code>main</code> と <code>/ (root)</code> にして Save。数分後に <code>https://cuahohmasin-hash.github.io/Kyopro_library_by-siooisi/ahc-guide/</code> で開けます。</li>
+</ol>
+<div class="box rule">
+<p class="box-title">テンプレをコンテストで使う人へ</p>
+<p>テンプレは <code>ahc-guide/templates/</code> に公開されます。コンテストで使うときは、<strong>開始前に push 済みであること</strong>を確認し、ファイルの<strong>コミット固定リンク</strong>（GitHub のファイル画面で <kbd>y</kbd> キー）を提出コードの該当部分に書いてください（<a href="../start/ai-rules.html#prebuilt">AI利用ルール</a>）。</p>
+</div>
+
+<h2 id="tech"><a class="anchor" href="#tech" aria-hidden="true">#</a>技術的なこと</h2>
+<ul>
+<li>ビルドは Python 3 の標準ライブラリだけで動きます。外部のライブラリ・CDN・解析ツールは使っていません。</li>
+<li>出力はすべて相対リンクの静的 HTML で、<code>file://</code> でも GitHub Pages のサブフォルダでも動きます。</li>
+<li>ダークモードは OS の設定に従い、右上の ◐ で切り替えられます。</li>
+</ul>
+
+<label class="read-mark"><input type="checkbox" data-read="ref/about"> このページを読んだ（ブラウザに記録）</label>
+<nav class="prev-next" aria-label="前後のページ"><a class="pn prev" href="../ref/glossary.html"><small>前へ</small>用語集</a><span></span></nav>
+</article>
+<nav class="toc" aria-label="このページの目次"><p>このページの目次</p><ul><li class="toc-2"><a href="#made">作り方と注意</a></li><li class="toc-2"><a href="#local">ローカルで見る</a></li><li class="toc-2"><a href="#update">内容を直す・増やす</a></li><li class="toc-2"><a href="#publish">GitHub で公開する</a></li><li class="toc-2"><a href="#tech">技術的なこと</a></li></ul></nav>
+</main>
+</div>
+<footer class="footer"><p>AHC 道しるべ — 生成AI（Claude）が作成した学習資料です。コンテスト中に使う前に <a href="../start/ai-rules.html">AI利用ルール</a> を確認してください。</p><p>build 2026-12-01 · <a href="https://github.com/cuahohmasin-hash/Kyopro_library_by-siooisi" target="_blank" rel="noopener">GitHub</a></p></footer>
+<div id="tip" class="tip-pop" role="tooltip" hidden></div>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="解を少しだけ変えて、良くなったら採用することを繰り返す山登り法。近傍の作り方、差分計算、同点の扱い、局所最適で止まる理由を例題で学ぶ。">
+<meta name="generator" content="ahc-guide build.py">
+<title>山登り法 | AHC 道しるべ</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script>try{var t=localStorage.getItem('ahcg-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../assets/app.js" defer></script>
+</head>
+<body data-page="learn/hill-climbing" data-root="../">
+<a class="skip" href="#main">本文へ移動</a>
+<header class="topbar">
+<button type="button" class="icon-btn menu-btn" aria-label="メニューを開閉" aria-expanded="false" aria-controls="sidebar">☰</button>
+<a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">道</span><span class="brand-text">AHC 道しるべ<small>ヒューリスティックの考え方と手順</small></span></a>
+<div class="search"><input type="search" id="q" placeholder="検索（/ で移動）例: 焼きなまし 温度" autocomplete="off" aria-label="サイト内検索" aria-controls="search-results"><div id="search-results" class="search-results" role="listbox" hidden></div></div>
+<button type="button" class="icon-btn theme-btn" aria-label="ライト/ダーク切り替え" title="ライト/ダーク切り替え">◐</button>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="サイトの目次"><a class="side-home" href="../index.html">トップ</a>
+<details class="side-sec" data-sec="start"><summary>はじめに</summary><ul><li><a href="../start/what-is-ahc.html" data-page="start/what-is-ahc">AHCとは</a></li><li><a href="../start/ai-rules.html" data-page="start/ai-rules">AI利用ルール（必読）</a></li><li><a href="../start/setup.html" data-page="start/setup">環境構築・ローカル実行</a></li><li><a href="../start/roadmap.html" data-page="start/roadmap">学習ロードマップ</a></li></ul></details>
+<details class="side-sec" data-sec="think"><summary>考え方・進め方</summary><ul><li><a href="../think/process.html" data-page="think/process">段階的な思考の道筋</a></li><li><a href="../think/read-problem.html" data-page="think/read-problem">問題の読み方・得点分析</a></li><li><a href="../think/choose-method.html" data-page="think/choose-method">手法の選び方</a></li><li><a href="../think/evaluation.html" data-page="think/evaluation">評価関数の作り方</a></li><li><a href="../think/when-stuck.html" data-page="think/when-stuck">詰まったときの問いリスト</a></li><li><a href="../think/review.html" data-page="think/review">コンテスト後の復習</a></li></ul></details>
+<details class="side-sec" data-sec="learn" open><summary>教科書・基礎</summary><ul><li><a href="../learn/baseline.html" data-page="learn/baseline">有効な解を出す</a></li><li><a href="../learn/greedy.html" data-page="learn/greedy">貪欲法</a></li><li><a href="../learn/time-random.html" data-page="learn/time-random">時間管理と乱数</a></li><li><a href="../learn/hill-climbing.html" data-page="learn/hill-climbing" aria-current="page">山登り法</a></li><li><a href="../learn/simulated-annealing.html" data-page="learn/simulated-annealing">焼きなまし法</a></li><li><a href="../learn/sa-tuning.html" data-page="learn/sa-tuning">焼きなましの調整</a></li><li><a href="../learn/beam-search.html" data-page="learn/beam-search">ビームサーチ</a></li><li><a href="../learn/beam-advanced.html" data-page="learn/beam-advanced">ビームサーチの改善</a></li><li><a href="../learn/multistart-chokudai.html" data-page="learn/multistart-chokudai">多点スタート・chokudaiサーチ</a></li><li><a href="../learn/incremental.html" data-page="learn/incremental">差分計算と巻き戻し</a></li><li><a href="../learn/speedup.html" data-page="learn/speedup">高速化の基本</a></li><li><a href="../learn/experiments.html" data-page="learn/experiments">実験の回し方</a></li></ul></details>
+<details class="side-sec" data-sec="adv"><summary>教科書・応用</summary><ul><li><a href="../adv/lns.html" data-page="adv/lns">破壊再構築（LNS）</a></li><li><a href="../adv/routing.html" data-page="adv/routing">経路・巡回の問題</a></li><li><a href="../adv/grid.html" data-page="adv/grid">グリッド問題の典型</a></li><li><a href="../adv/estimation.html" data-page="adv/estimation">推定・インタラクティブ問題</a></li><li><a href="../adv/exact-subproblem.html" data-page="adv/exact-subproblem">部分問題を厳密に解く</a></li><li><a href="../adv/turn-based.html" data-page="adv/turn-based">ターン制・オンライン問題</a></li></ul></details>
+<details class="side-sec" data-sec="contest"><summary>コンテスト中</summary><ul><li><a href="../contest/short-playbook.html" data-page="contest/short-playbook">短期の手順書（4時間）</a></li><li><a href="../contest/long-playbook.html" data-page="contest/long-playbook">長期の手順書（約10日）</a></li><li><a href="../contest/submit-check.html" data-page="contest/submit-check">提出前チェックリスト</a></li><li><a href="../contest/reverse-index.html" data-page="contest/reverse-index">困ったときの逆引き</a></li></ul></details>
+<details class="side-sec" data-sec="tpl"><summary>C++テンプレ</summary><ul><li><a href="../tpl/index.html" data-page="tpl/index">テンプレ一覧と注意</a></li><li><a href="../tpl/basic.html" data-page="tpl/basic">基本骨組み</a></li><li><a href="../tpl/sa.html" data-page="tpl/sa">焼きなましテンプレ</a></li><li><a href="../tpl/beam.html" data-page="tpl/beam">ビームサーチテンプレ</a></li></ul></details>
+<details class="side-sec" data-sec="problems"><summary>過去問</summary><ul><li><a href="../problems/index.html" data-page="problems/index">過去問カタログ</a></li><li><a href="../problems/practice.html" data-page="problems/practice">手法別の練習セット</a></li></ul></details>
+<details class="side-sec" data-sec="retro"><summary>自分のAHC振り返り</summary><ul><li><a href="../retro/index.html" data-page="retro/index">振り返りの一覧</a></li><li><a href="../retro/ahc046.html" data-page="retro/ahc046">AHC046 Skating with Blocks</a></li><li><a href="../retro/ahc063.html" data-page="retro/ahc063">AHC063 Colorful Ouroboros</a></li><li><a href="../retro/ahc064.html" data-page="retro/ahc064">AHC064 Non-Crossing Railcar Rearrangement</a></li><li><a href="../retro/ahc065.html" data-page="retro/ahc065">AHC065 Conveyor Design</a></li><li><a href="../retro/ahc066.html" data-page="retro/ahc066">AHC066 Macro Controller</a></li><li><a href="../retro/ahc067.html" data-page="retro/ahc067">AHC067 Castle Renovation with Linked Doors</a></li><li><a href="../retro/ahc068.html" data-page="retro/ahc068">AHC068 Rectangle Swap</a></li><li><a href="../retro/ahc069.html" data-page="retro/ahc069">AHC069 Picnic</a></li><li><a href="../retro/ahc071.html" data-page="retro/ahc071">AHC071 Brick Cover</a></li><li><a href="../retro/ahc072.html" data-page="retro/ahc072">AHC072 Somersault Slimes</a></li><li><a href="../retro/ahc073.html" data-page="retro/ahc073">AHC073 Circles of Inversion</a></li><li><a href="../retro/ahc074.html" data-page="retro/ahc074">AHC074 Layered Barcode Display</a></li><li><a href="../retro/ahc075.html" data-page="retro/ahc075">AHC075 Testcase Generation</a></li></ul></details>
+<details class="side-sec" data-sec="ref"><summary>資料</summary><ul><li><a href="../ref/resources.html" data-page="ref/resources">学習資料リンク集</a></li><li><a href="../ref/glossary.html" data-page="ref/glossary">用語集</a></li><li><a href="../ref/about.html" data-page="ref/about">このサイトについて</a></li></ul></details></aside>
+<main id="main" tabindex="-1">
+<article class="content">
+<p class="crumbs"><a href="../index.html">トップ</a> › 教科書・基礎</p>
+<h1>山登り法</h1>
+<p class="page-meta">基礎 · 読む目安 20分</p>
+<p class="lead"><a class="term" href="../ref/glossary.html#g-hill-climbing" data-tip="解を少し変えて、良くなる（か同じ）なら採用することを繰り返す方法。">山登り法</a>は「今の解を少しだけ変えてみて、良くなったら採用、悪くなったら元に戻す」をひたすら繰り返す方法です。AHC で最もよく使う<a class="term" href="../ref/glossary.html#g-local-search" data-tip="解を少しずつ変えて良くしていく方法の総称。山登り法・焼きなまし法など。">局所探索</a>の基本で、次章の<a href="../learn/simulated-annealing.html">焼きなまし法</a>はこれを少し変えたものです。</p>
+
+<div class="keypoints"><p class="kp-title">この章で分かること</p><ul>
+<li>山登り法の形と、「近傍」という考え方</li>
+<li>差分計算で1回の試行を速くする方法</li>
+<li>同点の変更を受け入れる理由と、局所最適で止まる理由</li>
+</ul></div>
+
+<h2 id="shape"><a class="anchor" href="#shape" aria-hidden="true">#</a>山登り法の形</h2>
+<div class="codeblock" data-lang="text"><div class="code-bar"><span class="code-title">山登り法の骨組み</span><span class="code-actions"><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code>解 = 初期解（貪欲など）
+while 時間が残っている:
+    変更 = ランダムな小さな変更を1つ作る
+    差 = 変更したら評価がどれだけ変わるか
+    if 差が良い（または同じ）:
+        変更を実際に適用する</code></pre></div>
+<p>今の解から「1回の小さな変更」で行ける解の集まりを、<a class="term" href="../ref/glossary.html#g-neighborhood" data-tip="今の解から「1回の小さな変更」で行ける解の集まり。">近傍</a>と呼びます。山登り法は、近傍の中から良い解を見つけて移動することを繰り返し、だんだん良い解へ登っていきます。</p>
+
+<h2 id="neighbors"><a class="anchor" href="#neighbors" aria-hidden="true">#</a>近傍の例</h2>
+<table>
+<thead><tr><th>解の形</th><th>よく使う近傍</th></tr></thead>
+<tbody>
+<tr><td>グループ分け・割り当て</td><td>1つを別のグループへ移す（移動）／違うグループの2つを入れ替える（交換）</td></tr>
+<tr><td>順番（順列）</td><td>2つを入れ替える／1つを抜いて別の位置へ入れる（挿入）／区間を反転する（2-opt）</td></tr>
+<tr><td>図形の配置</td><td>辺を1つ伸ばす・縮める／位置を少しずらす</td></tr>
+<tr><td>数値のパラメータ</td><td>1つの値を少し増減する</td></tr>
+</tbody>
+</table>
+
+<h2 id="example"><a class="anchor" href="#example" aria-hidden="true">#</a>例: 2グループに分ける</h2>
+<p><a href="../tpl/basic.html">basic.cpp</a> の例題は「N 個の数を2グループに分けて、和の差を小さくする」問題です。近傍は「1つを反対のグループへ移す」と「違うグループの2つを入れ替える」の2種類です。</p>
+<div class="codeblock" data-lang="cpp"><div class="code-bar"><span class="code-title">templates/basic.cpp — climb</span><span class="code-actions"><a class="code-file" href="../templates/basic.cpp">ファイルを開く</a><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code><span class="tk-c">// 山登り: 「1個を反対へ移す」か「2個を入れ替える」をランダムに試し、悪くならなければ採用</span>
+<span class="tk-k">void</span> hill_climb() {
+    <span class="tk-t">ll</span> iter = <span class="tk-n">0</span>, accepted = <span class="tk-n">0</span>;
+    <span class="tk-k">while</span> (<span class="tk-k">true</span>) {
+        <span class="tk-c">// 時計を見るのも時間がかかるので 128 回に 1 回だけ見る</span>
+        <span class="tk-k">if</span> ((iter &amp; <span class="tk-n">127</span>) == <span class="tk-n">0</span> &amp;&amp; timer.elapsed() &gt; param::TIME_LIMIT) <span class="tk-k">break</span>;
+        ++iter;
+        <span class="tk-k">if</span> (rng.next_int(<span class="tk-n">2</span>) == <span class="tk-n">0</span>) {
+            <span class="tk-c">// 近傍1: i を反対のグループへ移す</span>
+            <span class="tk-k">int</span> i = rng.next_int(in.n);
+            <span class="tk-k">int</span> g = group[i];
+            <span class="tk-t">ll</span> a = in.a[i];
+            <span class="tk-t">ll</span> new_cost = llabs((sum[g] - a) - (sum[<span class="tk-n">1</span> - g] + a));  <span class="tk-c">// 差分だけで新しいコストが分かる</span>
+            <span class="tk-k">if</span> (new_cost &lt;= cost()) {  <span class="tk-c">// 同点も受け入れると、平らな所を動き回れる</span>
+                sum[g] -= a;
+                sum[<span class="tk-n">1</span> - g] += a;
+                group[i] = <span class="tk-n">1</span> - g;
+                ++accepted;
+            }
+        } <span class="tk-k">else</span> {
+            <span class="tk-c">// 近傍2: 違うグループにいる i と j を入れ替える</span>
+            <span class="tk-k">int</span> i = rng.next_int(in.n), j = rng.next_int(in.n);
+            <span class="tk-k">int</span> gi = group[i], gj = group[j];
+            <span class="tk-k">if</span> (gi == gj) <span class="tk-k">continue</span>;
+            <span class="tk-t">ll</span> d = in.a[j] - in.a[i];  <span class="tk-c">// グループ gi の和は d だけ増え、gj は d だけ減る</span>
+            <span class="tk-t">ll</span> new_cost = llabs((sum[gi] + d) - (sum[gj] - d));
+            <span class="tk-k">if</span> (new_cost &lt;= cost()) {
+                sum[gi] += d;
+                sum[gj] -= d;
+                swap(group[i], group[j]);
+                ++accepted;
+            }
+        }
+    }
+    cerr &lt;&lt; <span class="tk-s">&quot;iterations = &quot;</span> &lt;&lt; iter &lt;&lt; <span class="tk-s">&quot;, accepted = &quot;</span> &lt;&lt; accepted &lt;&lt; <span class="tk-s">&#x27;\n&#x27;</span>;
+}</code></pre></div>
+
+<h3 id="delta"><a class="anchor" href="#delta" aria-hidden="true">#</a>差分計算がすべての鍵</h3>
+<p>上のコードは、変更したら和の差がいくつになるかを、<strong>全部数え直さずに</strong>計算しています。グループの和 <code>sum[0]</code>・<code>sum[1]</code> を持っておけば、移す数 a を引いて足すだけで新しい差が出ます。これを<a class="term" href="../ref/glossary.html#g-delta" data-tip="変更で影響を受ける部分だけを計算し直して、評価の変化を求めること。">差分計算</a>と呼びます。</p>
+<ul>
+<li>全部数え直すと 1 回 O(N)。差分なら O(1)。N=100 なら 100 倍速い。</li>
+<li>1.8 秒で約 1.7 億回試せたのは、差分計算のおかげです。</li>
+</ul>
+<p>差分計算の書き方は <a href="../learn/incremental.html">差分計算と巻き戻し</a> で詳しく扱います。</p>
+
+<h3 id="ties"><a class="anchor" href="#ties" aria-hidden="true">#</a>同点を受け入れる</h3>
+<p>条件を <code>new_cost &lt; cost()</code>（良くなったときだけ）ではなく <code>new_cost &lt;= cost()</code>（同じでも採用）にしています。評価が同じ解の間を自由に動けると、そこから別の良い解へ進める可能性が増えるからです。</p>
+
+<h2 id="stuck"><a class="anchor" href="#stuck" aria-hidden="true">#</a>山登り法は「局所最適」で止まる</h2>
+<p>実際に動かすと、こうなりました（N=100、値は最大 10^9）。</p>
+<div class="codeblock" data-lang="text"><div class="code-bar"><span class="code-title">basic.cpp の実行結果</span><span class="code-actions"><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code>greedy cost = 6875838
+iterations = 171639552, accepted = 5
+final cost  = 1209276</code></pre></div>
+<p>1.7 億回も試したのに、採用されたのはたった <strong>5 回</strong>です。最初の数回で「どの1回の変更でも悪くなる」解に着いてしまい、そこから動けなくなりました。このような解を<a class="term" href="../ref/glossary.html#g-local-optimum" data-tip="どの1回の変更でも良くならない解。全体で一番良いとは限らない。">局所最適解</a>と呼びます。</p>
+<figure class="fig">
+<svg viewBox="0 0 640 200" role="img" aria-label="局所最適の図">
+<path d="M 20 160 C 80 160, 100 70, 160 70 C 220 70, 230 130, 280 130 C 340 130, 380 20, 450 20 C 520 20, 560 150, 620 150" class="s-line" stroke-width="2"/>
+<circle cx="160" cy="70" r="7" class="f-accent2"/>
+<circle cx="450" cy="20" r="7" class="f-accent"/>
+<text x="160" y="96" text-anchor="middle">局所最適（山登りが止まる所）</text>
+<text x="450" y="46" text-anchor="middle">もっと良い解</text>
+<text x="280" y="160" text-anchor="middle" class="small">谷（一時的に悪くなる所）を越えないと届かない</text>
+</svg>
+<figcaption>横が「解」、縦が「良さ」。山登り法は今いる山の頂上で止まり、谷の向こうのもっと高い山には行けません。</figcaption>
+</figure>
+<p>抜け出す方法は主に3つあります。</p>
+<ol>
+<li><strong>悪くなる変更も時々受け入れる</strong> → <a href="../learn/simulated-annealing.html">焼きなまし法</a>（次の章）</li>
+<li><strong>近傍を増やす・大きくする</strong>（3つ同時に動かす、いくつか壊して作り直す） → <a href="../adv/lns.html">破壊再構築</a></li>
+<li><strong>別の初期解から何度もやり直す</strong> → <a href="../learn/multistart-chokudai.html">多点スタート</a></li>
+</ol>
+
+<h2 id="tsp"><a class="anchor" href="#tsp" aria-hidden="true">#</a>もう1つの例: 巡回路の 2-opt</h2>
+<p>巡回路の問題では、「2本の辺を切って、間の区間を反転してつなぎ直す」<a class="term" href="../ref/glossary.html#g-two-opt" data-tip="巡回路の2本の辺を切って、間の区間を反転してつなぎ直す近傍。変わる辺は2本だけ。">2-opt</a> が定番の近傍です。変わる辺は2本だけなので、長さの変化は O(1) で計算できます。</p>
+<div class="codeblock" data-lang="cpp"><div class="code-bar"><span class="code-title">templates/sa_tsp.cpp — delta</span><span class="code-actions"><a class="code-file" href="../templates/sa_tsp.cpp">ファイルを開く</a><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code><span class="tk-c">// 2-opt: 位置 i と i+1 の間、j と j+1 の間の 2 本の辺を切り、</span>
+<span class="tk-c">//        区間 [i+1, j] を反転してつなぎ直す。変わるのは辺 2 本だけなので O(1) で差分が出る。</span>
+<span class="tk-c">//   変更前: a-b ... c-d    変更後: a-c ... b-d</span>
+<span class="tk-k">double</span> two_opt_delta(<span class="tk-k">const</span> <span class="tk-t">vector</span>&lt;<span class="tk-k">int</span>&gt;&amp; t, <span class="tk-k">int</span> i, <span class="tk-k">int</span> j) {
+    <span class="tk-k">int</span> a = t[i], b = t[i + <span class="tk-n">1</span>], c = t[j], d = t[(j + <span class="tk-n">1</span>) % N];
+    <span class="tk-k">return</span> dist(a, c) + dist(b, d) - dist(a, b) - dist(c, d);
+}</code></pre></div>
+<p>最近傍法の巡回路（長さ 12,994）に、この近傍で山登りをすると 10,914 まで短くなりました（採用 52 回）。それでも局所最適で止まっています。次の章の焼きなましでは 10,509 まで縮みます。</p>
+
+<details class="exercise"><summary>演習: 近傍を1つ減らすと？</summary>
+<p><a href="../templates/basic.cpp">basic.cpp</a> の山登りで、交換の近傍を消して「移動」だけにすると、結果はどう変わるでしょう。逆に移動を消すと？ 両方を残す意味を、採用回数のログから考えてみてください。</p>
+</details>
+
+<label class="read-mark"><input type="checkbox" data-read="learn/hill-climbing"> このページを読んだ（ブラウザに記録）</label>
+<nav class="prev-next" aria-label="前後のページ"><a class="pn prev" href="../learn/time-random.html"><small>前へ</small>時間管理と乱数</a><a class="pn next" href="../learn/simulated-annealing.html"><small>次へ</small>焼きなまし法</a></nav>
+</article>
+<nav class="toc" aria-label="このページの目次"><p>このページの目次</p><ul><li class="toc-2"><a href="#shape">山登り法の形</a></li><li class="toc-2"><a href="#neighbors">近傍の例</a></li><li class="toc-2"><a href="#example">例: 2グループに分ける</a></li><li class="toc-3"><a href="#delta">差分計算がすべての鍵</a></li><li class="toc-3"><a href="#ties">同点を受け入れる</a></li><li class="toc-2"><a href="#stuck">山登り法は「局所最適」で止まる</a></li><li class="toc-2"><a href="#tsp">もう1つの例: 巡回路の 2-opt</a></li></ul></nav>
+</main>
+</div>
+<footer class="footer"><p>AHC 道しるべ — 生成AI（Claude）が作成した学習資料です。コンテスト中に使う前に <a href="../start/ai-rules.html">AI利用ルール</a> を確認してください。</p><p>build 2026-12-01 · <a href="https://github.com/cuahohmasin-hash/Kyopro_library_by-siooisi" target="_blank" rel="noopener">GitHub</a></p></footer>
+<div id="tip" class="tip-pop" role="tooltip" hidden></div>
+</body>
+</html>

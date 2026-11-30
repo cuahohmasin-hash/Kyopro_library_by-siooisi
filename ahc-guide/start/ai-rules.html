@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="開催中のAHCで生成AIを使ってよい場面・いけない場面と、AIで作ったテンプレを使う条件を、公式ルールの原文に沿ってまとめる。">
+<meta name="generator" content="ahc-guide build.py">
+<title>AI利用ルール（必読） | AHC 道しるべ</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script>try{var t=localStorage.getItem('ahcg-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../assets/app.js" defer></script>
+</head>
+<body data-page="start/ai-rules" data-root="../">
+<a class="skip" href="#main">本文へ移動</a>
+<header class="topbar">
+<button type="button" class="icon-btn menu-btn" aria-label="メニューを開閉" aria-expanded="false" aria-controls="sidebar">☰</button>
+<a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">道</span><span class="brand-text">AHC 道しるべ<small>ヒューリスティックの考え方と手順</small></span></a>
+<div class="search"><input type="search" id="q" placeholder="検索（/ で移動）例: 焼きなまし 温度" autocomplete="off" aria-label="サイト内検索" aria-controls="search-results"><div id="search-results" class="search-results" role="listbox" hidden></div></div>
+<button type="button" class="icon-btn theme-btn" aria-label="ライト/ダーク切り替え" title="ライト/ダーク切り替え">◐</button>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="サイトの目次"><a class="side-home" href="../index.html">トップ</a>
+<details class="side-sec" data-sec="start" open><summary>はじめに</summary><ul><li><a href="../start/what-is-ahc.html" data-page="start/what-is-ahc">AHCとは</a></li><li><a href="../start/ai-rules.html" data-page="start/ai-rules" aria-current="page">AI利用ルール（必読）</a></li><li><a href="../start/setup.html" data-page="start/setup">環境構築・ローカル実行</a></li><li><a href="../start/roadmap.html" data-page="start/roadmap">学習ロードマップ</a></li></ul></details>
+<details class="side-sec" data-sec="think"><summary>考え方・進め方</summary><ul><li><a href="../think/process.html" data-page="think/process">段階的な思考の道筋</a></li><li><a href="../think/read-problem.html" data-page="think/read-problem">問題の読み方・得点分析</a></li><li><a href="../think/choose-method.html" data-page="think/choose-method">手法の選び方</a></li><li><a href="../think/evaluation.html" data-page="think/evaluation">評価関数の作り方</a></li><li><a href="../think/when-stuck.html" data-page="think/when-stuck">詰まったときの問いリスト</a></li><li><a href="../think/review.html" data-page="think/review">コンテスト後の復習</a></li></ul></details>
+<details class="side-sec" data-sec="learn"><summary>教科書・基礎</summary><ul><li><a href="../learn/baseline.html" data-page="learn/baseline">有効な解を出す</a></li><li><a href="../learn/greedy.html" data-page="learn/greedy">貪欲法</a></li><li><a href="../learn/time-random.html" data-page="learn/time-random">時間管理と乱数</a></li><li><a href="../learn/hill-climbing.html" data-page="learn/hill-climbing">山登り法</a></li><li><a href="../learn/simulated-annealing.html" data-page="learn/simulated-annealing">焼きなまし法</a></li><li><a href="../learn/sa-tuning.html" data-page="learn/sa-tuning">焼きなましの調整</a></li><li><a href="../learn/beam-search.html" data-page="learn/beam-search">ビームサーチ</a></li><li><a href="../learn/beam-advanced.html" data-page="learn/beam-advanced">ビームサーチの改善</a></li><li><a href="../learn/multistart-chokudai.html" data-page="learn/multistart-chokudai">多点スタート・chokudaiサーチ</a></li><li><a href="../learn/incremental.html" data-page="learn/incremental">差分計算と巻き戻し</a></li><li><a href="../learn/speedup.html" data-page="learn/speedup">高速化の基本</a></li><li><a href="../learn/experiments.html" data-page="learn/experiments">実験の回し方</a></li></ul></details>
+<details class="side-sec" data-sec="adv"><summary>教科書・応用</summary><ul><li><a href="../adv/lns.html" data-page="adv/lns">破壊再構築（LNS）</a></li><li><a href="../adv/routing.html" data-page="adv/routing">経路・巡回の問題</a></li><li><a href="../adv/grid.html" data-page="adv/grid">グリッド問題の典型</a></li><li><a href="../adv/estimation.html" data-page="adv/estimation">推定・インタラクティブ問題</a></li><li><a href="../adv/exact-subproblem.html" data-page="adv/exact-subproblem">部分問題を厳密に解く</a></li><li><a href="../adv/turn-based.html" data-page="adv/turn-based">ターン制・オンライン問題</a></li></ul></details>
+<details class="side-sec" data-sec="contest"><summary>コンテスト中</summary><ul><li><a href="../contest/short-playbook.html" data-page="contest/short-playbook">短期の手順書（4時間）</a></li><li><a href="../contest/long-playbook.html" data-page="contest/long-playbook">長期の手順書（約10日）</a></li><li><a href="../contest/submit-check.html" data-page="contest/submit-check">提出前チェックリスト</a></li><li><a href="../contest/reverse-index.html" data-page="contest/reverse-index">困ったときの逆引き</a></li></ul></details>
+<details class="side-sec" data-sec="tpl"><summary>C++テンプレ</summary><ul><li><a href="../tpl/index.html" data-page="tpl/index">テンプレ一覧と注意</a></li><li><a href="../tpl/basic.html" data-page="tpl/basic">基本骨組み</a></li><li><a href="../tpl/sa.html" data-page="tpl/sa">焼きなましテンプレ</a></li><li><a href="../tpl/beam.html" data-page="tpl/beam">ビームサーチテンプレ</a></li></ul></details>
+<details class="side-sec" data-sec="problems"><summary>過去問</summary><ul><li><a href="../problems/index.html" data-page="problems/index">過去問カタログ</a></li><li><a href="../problems/practice.html" data-page="problems/practice">手法別の練習セット</a></li></ul></details>
+<details class="side-sec" data-sec="retro"><summary>自分のAHC振り返り</summary><ul><li><a href="../retro/index.html" data-page="retro/index">振り返りの一覧</a></li><li><a href="../retro/ahc046.html" data-page="retro/ahc046">AHC046 Skating with Blocks</a></li><li><a href="../retro/ahc063.html" data-page="retro/ahc063">AHC063 Colorful Ouroboros</a></li><li><a href="../retro/ahc064.html" data-page="retro/ahc064">AHC064 Non-Crossing Railcar Rearrangement</a></li><li><a href="../retro/ahc065.html" data-page="retro/ahc065">AHC065 Conveyor Design</a></li><li><a href="../retro/ahc066.html" data-page="retro/ahc066">AHC066 Macro Controller</a></li><li><a href="../retro/ahc067.html" data-page="retro/ahc067">AHC067 Castle Renovation with Linked Doors</a></li><li><a href="../retro/ahc068.html" data-page="retro/ahc068">AHC068 Rectangle Swap</a></li><li><a href="../retro/ahc069.html" data-page="retro/ahc069">AHC069 Picnic</a></li><li><a href="../retro/ahc071.html" data-page="retro/ahc071">AHC071 Brick Cover</a></li><li><a href="../retro/ahc072.html" data-page="retro/ahc072">AHC072 Somersault Slimes</a></li><li><a href="../retro/ahc073.html" data-page="retro/ahc073">AHC073 Circles of Inversion</a></li><li><a href="../retro/ahc074.html" data-page="retro/ahc074">AHC074 Layered Barcode Display</a></li><li><a href="../retro/ahc075.html" data-page="retro/ahc075">AHC075 Testcase Generation</a></li></ul></details>
+<details class="side-sec" data-sec="ref"><summary>資料</summary><ul><li><a href="../ref/resources.html" data-page="ref/resources">学習資料リンク集</a></li><li><a href="../ref/glossary.html" data-page="ref/glossary">用語集</a></li><li><a href="../ref/about.html" data-page="ref/about">このサイトについて</a></li></ul></details></aside>
+<main id="main" tabindex="-1">
+<article class="content">
+<p class="crumbs"><a href="../index.html">トップ</a> › はじめに</p>
+<h1>AI利用ルール（必読）</h1>
+<p class="page-meta">全員 · 読む目安 10分</p>
+<p class="lead">AHC には、短期と長期で少し違う生成AIのルールがあります。違反すると失格などになり得るので、コンテストに出る前に一度、このページと公式の原文を読んでください。</p>
+
+<div class="keypoints"><p class="kp-title">このページで分かること</p><ul>
+<li>短期 AHC・長期 AHC（2部門）・過去問の練習で、それぞれ何が許されるか</li>
+<li>例外として使ってよいもの（翻訳・ツールの言語変換・指定のコード補完）</li>
+<li>このサイトのテンプレ（生成AIが作成）をコンテストで使うための条件</li>
+</ul></div>
+
+<div class="box rule">
+<p class="box-title">先に結論</p>
+<ul>
+<li><strong>短期 AHC</strong> と <strong>長期 AHC の Human Only 部門</strong>では、開催中の生成AIの使用は<strong>原則禁止</strong>です。</li>
+<li>生成AIで<strong>事前に</strong>作ったコードは使えます。ただし<strong>コンテスト開始前に公開</strong>し、<strong>提出コードの該当部分にその URL を書く</strong>必要があります。</li>
+<li><strong>長期 AHC の With AI 部門</strong>では、生成AIを自由に使えます（他人が開発に関わった非公開のモデル・ハーネスは除く）。</li>
+<li><strong>過去問の練習</strong>や、コンテストと関係のない仕事・学業での利用は、ルールの対象外です。</li>
+</ul>
+<p class="small">確認日: 2026-12-01。ルールは今後も変わる予定だと公式に書かれています。参加のたびにコンテストページと下記の原文を確認してください。</p>
+</div>
+
+<h2 id="table"><a class="anchor" href="#table" aria-hidden="true">#</a>場面ごとの早見表</h2>
+<table>
+<thead><tr><th>場面</th><th>開催中の生成AI</th><th>AIで事前に作ったコード</th><th>適用されるルール</th></tr></thead>
+<tbody>
+<tr><td>短期 AHC（4時間など）</td><td>原則禁止（例外3つ）</td><td>開始前に公開＋提出コードに URL</td><td>短期AHC生成AI利用ルール 20260818版（AHC070 から）</td></tr>
+<tr><td>長期 AHC・Human Only 部門</td><td>原則禁止（例外3つ、短期とほぼ同文）</td><td>開始前に公開＋提出コードに URL</td><td>長期AHC生成AI利用ルール 20261026版（AHC074 から）</td></tr>
+<tr><td>長期 AHC・With AI 部門</td><td>自由に使える</td><td>特別な条件の記載なし</td><td>同上</td></tr>
+<tr><td>過去問の練習・コンテストと無関係な利用</td><td colspan="2">ルールの対象外</td><td>各ルールの冒頭に明記</td></tr>
+</tbody>
+</table>
+<p>長期 AHC は、参加登録しただけでは部門が「未選択」で、<strong>部門を選ぶまで提出できません</strong>。With AI 部門を選ぶなら、コンテストのために生成AIを使う<em>前に</em>選ぶ必要があります。With AI → Human Only への変更はコンテスト開始前だけ、Human Only → With AI はコンテストごとの期限まで可能です。部門を選ばなかった人は Human Only 部門の順位表に表示されます。</p>
+
+<h2 id="exceptions"><a class="anchor" href="#exceptions" aria-hidden="true">#</a>短期・Human Only で使ってよい例外</h2>
+<ol class="steps">
+<li><strong>問題文の翻訳</strong>：公式が指定する翻訳用プロンプトを先頭に書き、そのあとに問題文のテキストかスクリーンショットだけを与えます。翻訳機能だけのAI（翻訳ソフトなど）なら、問題文をそのまま入れて構いません。要約させてはいけません。</li>
+<li><strong>配布ツール・サンプルプログラムの言語変換</strong>：指定のプロンプトで、配布されたツール（Rust など）やサンプルを別の言語に変換するのは許可されています。自分のコードを変換するのは禁止です。</li>
+<li><strong>指定されたコード補完機能</strong>：GitHub Copilot の Code Completion と Next Edit Suggestions、Cursor の Tab、JetBrains AI Assistant の Code Completion と Next Edit Suggestions、Google Antigravity IDE の Tab、Google Colab の AI-enabled autocompletions。</li>
+</ol>
+<div class="box warn">
+<p class="box-title">同じ製品でもチャットやエージェントは禁止</p>
+<p>Copilot Chat、Copilot の Agent、Cursor の Chat・Agent、JetBrains AI Assistant のチャット、Antigravity の Command・Agent のように、<strong>自分でプロンプトを入力して質問・指示する機能はすべて禁止</strong>です。Claude Code や ChatGPT に解法を相談する、コードを書かせる、エラーを直させる、スコアを分析させる、も禁止です。</p>
+</div>
+
+<h2 id="prohibited"><a class="anchor" href="#prohibited" aria-hidden="true">#</a>禁止される使い方の例（原文より）</h2>
+<p>問題理解・ロジックの作成・コードの作成や修正・デバッグ・テスト・実行結果やスコアの分析・意思決定で、<strong>自分の推論や作業を代わりにやらせる使い方</strong>は禁止です。具体的には次のようなものです。</p>
+<ul class="checklist" data-key="ai-rules-prohibited">
+<li>問題文を生成AIに要約させる</li>
+<li>問題文・要約・部分問題を入力して、コードや解法の説明を出させる</li>
+<li>解法・アルゴリズム・改善方針を質問する</li>
+<li>コンパイルエラーやバグの原因を診断させる</li>
+<li>実行結果やスコアを入力して、分析や改善案を求める</li>
+<li>生成AIにコードを実行・評価させ、その結果で修正させる</li>
+<li>自分のコードを生成AIで別の言語に変換する</li>
+<li>検索結果に出る「AIによる概要」を読む、Google検索の「AIモード」を使う</li>
+</ul>
+<p class="small">（このリストはチェックリストとして使えます。コンテスト前に読み返して、守れているか確認してください。）</p>
+
+<h2 id="allowed"><a class="anchor" href="#allowed" aria-hidden="true">#</a>生成AIでなければ使ってよいもの</h2>
+<ul>
+<li>ルールベースで問題文を解析してサンプルをファイルに書き出すツール、入出力コードを作るツール</li>
+<li>Optuna など、生成AIを使わないパラメータ最適化ツール</li>
+<li>WolframAlpha・Mathematica、OEIS（明示的に許可）</li>
+<li>本やインターネットの情報を読むこと（AtCoder の一般ルールで、特別な指定がない限り許可）</li>
+<li>事前に自分で用意したコード（ライブラリ）のコピー・貼り付け、ライセンス上利用できるコード</li>
+</ul>
+<p>なお、コンテスト中に他の人と問題について話す・コードを共有する・配信する・解法を公開するのは、AI に関係なくすべてのコンテストで禁止です。</p>
+
+<h2 id="prebuilt"><a class="anchor" href="#prebuilt" aria-hidden="true">#</a>AIで事前に作ったコードを使う条件</h2>
+<p>短期 AHC と Human Only 部門のルールには、次のように書かれています。</p>
+<blockquote>コンテスト開始前に、あらかじめ生成AIを用いて作成しておいたコードを使用することは許容されます。ただし、その場合はコンテスト開始前に作成されたものであることが分かるよう、あらかじめコードを公開した上で、提出コードの該当部分にそのURLを明記してください。<br>公開の方法としては、例えば、AtCoder の過去のコンテストの問題にそのコードを提出し、その提出の URL を明記する方法があります（提出は誰でも閲覧でき、提出日時も残ります）。</blockquote>
+<p>つまり、必要なのは次の2つです。</p>
+<ol class="steps">
+<li><strong>開始前に公開</strong>：誰でも見られて、作成した日時が分かる場所に置く。</li>
+<li><strong>提出コードに URL</strong>：テンプレを貼った場所の近くに、公開先の URL をコメントで書く。</li>
+</ol>
+
+<h3 id="this-site"><a class="anchor" href="#this-site" aria-hidden="true">#</a>このサイトのテンプレの場合</h3>
+<p>このサイトの文章と <a href="../tpl/index.html">C++テンプレ</a> は生成AI（Claude）が作りました。テンプレをコンテストで使うときは、次の手順を守ってください。</p>
+<ul class="checklist" data-key="ai-rules-template">
+<li>コンテスト開始<strong>前</strong>に、テンプレが GitHub の公開リポジトリに push 済みか確認する（push はご自身で行います。<a href="../ref/about.html#publish">公開手順</a>）</li>
+<li>公開されたファイルの<strong>固定リンク（コミットのハッシュ入りの URL）</strong>を控えておく。GitHub のファイル画面でキーボードの <kbd>y</kbd> を押すと、URL がコミット固定の形に変わる</li>
+<li>より確実にしたいなら、公式の例どおり AtCoder の過去問にそのテンプレを提出し、提出 URL も控えておく</li>
+<li>提出コードで、テンプレを貼った部分の先頭に <code>// 生成AIで事前作成。公開URL: …</code> のようにURLを書く（各テンプレの先頭コメントに雛形があります）</li>
+<li>コンテスト中にテンプレを<strong>AIで</strong>書き換えない（自分の手で書き換えるのは問題ありません）</li>
+</ul>
+<div class="box note">
+<p class="box-title">このサイトを読むこと自体は？</p>
+<p>コンテスト前に公開されたこのサイトを読むことは、「本やインターネットの情報の閲覧」にあたり、一般ルールで認められています。開催中に生成AIへ質問するわけではないからです。ただし、ルールは変わることがあるので、気になる場合はコンテストページの注意書きを確認してください。</p>
+</div>
+
+<h3 id="this-repo"><a class="anchor" href="#this-repo" aria-hidden="true">#</a>このリポジトリの AI 作業手順について</h3>
+<p>このリポジトリの <code>AGENTS.md</code> には、AI に AHC の <code>main.cpp</code> を改善させる手順が書かれています。これは<strong>過去問の練習（延長戦）や、With AI 部門</strong>でだけ使えるものです。短期 AHC や Human Only 部門の開催中は使わないでください。</p>
+
+<h2 id="history"><a class="anchor" href="#history" aria-hidden="true">#</a>ルールの経緯（参考）</h2>
+<table>
+<thead><tr><th>時期</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>2025-06</td><td>「AHC 生成AI利用ルール 20250616版」。生成AIの使用は認めつつ、自動化した大量生成などを禁止（AHC049 から）</td></tr>
+<tr><td>2026-08</td><td>短期 AHC 用の新ルール（20260818版）。開催中の生成AIを原則禁止。AHC070 から適用</td></tr>
+<tr><td>2026-10</td><td>長期 AHC を With AI／Human Only の2部門制にするルール（20261026版）。AHC074 から</td></tr>
+</tbody>
+</table>
+<p class="small">このサイトの過去問の振り返りには、旧ルールのもとで生成AIを使った取り組みも含まれます（当時は認められていた範囲です）。</p>
+
+<h2 id="sources"><a class="anchor" href="#sources" aria-hidden="true">#</a>公式の原文</h2>
+<ul>
+<li><a href="https://info.atcoder.jp/entry/short-ahc-llm-rules-ja" target="_blank" rel="noopener">短期 AtCoder Heuristic Contest 生成AI利用ルール - 20260818版</a></li>
+<li><a href="https://info.atcoder.jp/entry/long-ahc-llm-rules-ja" target="_blank" rel="noopener">長期 AtCoder Heuristic Contest 生成AI利用ルール - 20261026版</a></li>
+<li><a href="https://atcoder.jp/posts/long-ahc-divisions-2026" target="_blank" rel="noopener">今後の長期 AHC の開催形式について（部門の説明）</a></li>
+<li><a href="https://atcoder.jp/posts/short-ahc-llm-rules-ja" target="_blank" rel="noopener">短期AHCにおける生成AI利用ルール変更のお知らせ</a></li>
+<li><a href="https://info.atcoder.jp/overview/contest/rules" target="_blank" rel="noopener">コンテスト中のルールについて（全コンテスト共通）</a></li>
+</ul>
+
+<label class="read-mark"><input type="checkbox" data-read="start/ai-rules"> このページを読んだ（ブラウザに記録）</label>
+<nav class="prev-next" aria-label="前後のページ"><a class="pn prev" href="../start/what-is-ahc.html"><small>前へ</small>AHCとは</a><a class="pn next" href="../start/setup.html"><small>次へ</small>環境構築とローカル実行</a></nav>
+</article>
+<nav class="toc" aria-label="このページの目次"><p>このページの目次</p><ul><li class="toc-2"><a href="#table">場面ごとの早見表</a></li><li class="toc-2"><a href="#exceptions">短期・Human Only で使ってよい例外</a></li><li class="toc-2"><a href="#prohibited">禁止される使い方の例（原文より）</a></li><li class="toc-2"><a href="#allowed">生成AIでなければ使ってよいもの</a></li><li class="toc-2"><a href="#prebuilt">AIで事前に作ったコードを使う条件</a></li><li class="toc-3"><a href="#this-site">このサイトのテンプレの場合</a></li><li class="toc-3"><a href="#this-repo">このリポジトリの AI 作業手順について</a></li><li class="toc-2"><a href="#history">ルールの経緯（参考）</a></li><li class="toc-2"><a href="#sources">公式の原文</a></li></ul></nav>
+</main>
+</div>
+<footer class="footer"><p>AHC 道しるべ — 生成AI（Claude）が作成した学習資料です。コンテスト中に使う前に <a href="../start/ai-rules.html">AI利用ルール</a> を確認してください。</p><p>build 2026-12-01 · <a href="https://github.com/cuahohmasin-hash/Kyopro_library_by-siooisi" target="_blank" rel="noopener">GitHub</a></p></footer>
+<div id="tip" class="tip-pop" role="tooltip" hidden></div>
+</body>
+</html>

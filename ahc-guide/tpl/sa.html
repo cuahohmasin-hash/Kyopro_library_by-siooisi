@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="TSPで山登りと焼きなましを比べられるsa_tsp.cppと、自分の問題に書き換えて使うsa_skeleton.cpp（複数近傍・差分・巻き戻し・温度の自動推定）。">
+<meta name="generator" content="ahc-guide build.py">
+<title>焼きなましテンプレ（sa_tsp.cpp / sa_skeleton.cpp） | AHC 道しるべ</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script>try{var t=localStorage.getItem('ahcg-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../assets/app.js" defer></script>
+</head>
+<body data-page="tpl/sa" data-root="../">
+<a class="skip" href="#main">本文へ移動</a>
+<header class="topbar">
+<button type="button" class="icon-btn menu-btn" aria-label="メニューを開閉" aria-expanded="false" aria-controls="sidebar">☰</button>
+<a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">道</span><span class="brand-text">AHC 道しるべ<small>ヒューリスティックの考え方と手順</small></span></a>
+<div class="search"><input type="search" id="q" placeholder="検索（/ で移動）例: 焼きなまし 温度" autocomplete="off" aria-label="サイト内検索" aria-controls="search-results"><div id="search-results" class="search-results" role="listbox" hidden></div></div>
+<button type="button" class="icon-btn theme-btn" aria-label="ライト/ダーク切り替え" title="ライト/ダーク切り替え">◐</button>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="サイトの目次"><a class="side-home" href="../index.html">トップ</a>
+<details class="side-sec" data-sec="start"><summary>はじめに</summary><ul><li><a href="../start/what-is-ahc.html" data-page="start/what-is-ahc">AHCとは</a></li><li><a href="../start/ai-rules.html" data-page="start/ai-rules">AI利用ルール（必読）</a></li><li><a href="../start/setup.html" data-page="start/setup">環境構築・ローカル実行</a></li><li><a href="../start/roadmap.html" data-page="start/roadmap">学習ロードマップ</a></li></ul></details>
+<details class="side-sec" data-sec="think"><summary>考え方・進め方</summary><ul><li><a href="../think/process.html" data-page="think/process">段階的な思考の道筋</a></li><li><a href="../think/read-problem.html" data-page="think/read-problem">問題の読み方・得点分析</a></li><li><a href="../think/choose-method.html" data-page="think/choose-method">手法の選び方</a></li><li><a href="../think/evaluation.html" data-page="think/evaluation">評価関数の作り方</a></li><li><a href="../think/when-stuck.html" data-page="think/when-stuck">詰まったときの問いリスト</a></li><li><a href="../think/review.html" data-page="think/review">コンテスト後の復習</a></li></ul></details>
+<details class="side-sec" data-sec="learn"><summary>教科書・基礎</summary><ul><li><a href="../learn/baseline.html" data-page="learn/baseline">有効な解を出す</a></li><li><a href="../learn/greedy.html" data-page="learn/greedy">貪欲法</a></li><li><a href="../learn/time-random.html" data-page="learn/time-random">時間管理と乱数</a></li><li><a href="../learn/hill-climbing.html" data-page="learn/hill-climbing">山登り法</a></li><li><a href="../learn/simulated-annealing.html" data-page="learn/simulated-annealing">焼きなまし法</a></li><li><a href="../learn/sa-tuning.html" data-page="learn/sa-tuning">焼きなましの調整</a></li><li><a href="../learn/beam-search.html" data-page="learn/beam-search">ビームサーチ</a></li><li><a href="../learn/beam-advanced.html" data-page="learn/beam-advanced">ビームサーチの改善</a></li><li><a href="../learn/multistart-chokudai.html" data-page="learn/multistart-chokudai">多点スタート・chokudaiサーチ</a></li><li><a href="../learn/incremental.html" data-page="learn/incremental">差分計算と巻き戻し</a></li><li><a href="../learn/speedup.html" data-page="learn/speedup">高速化の基本</a></li><li><a href="../learn/experiments.html" data-page="learn/experiments">実験の回し方</a></li></ul></details>
+<details class="side-sec" data-sec="adv"><summary>教科書・応用</summary><ul><li><a href="../adv/lns.html" data-page="adv/lns">破壊再構築（LNS）</a></li><li><a href="../adv/routing.html" data-page="adv/routing">経路・巡回の問題</a></li><li><a href="../adv/grid.html" data-page="adv/grid">グリッド問題の典型</a></li><li><a href="../adv/estimation.html" data-page="adv/estimation">推定・インタラクティブ問題</a></li><li><a href="../adv/exact-subproblem.html" data-page="adv/exact-subproblem">部分問題を厳密に解く</a></li><li><a href="../adv/turn-based.html" data-page="adv/turn-based">ターン制・オンライン問題</a></li></ul></details>
+<details class="side-sec" data-sec="contest"><summary>コンテスト中</summary><ul><li><a href="../contest/short-playbook.html" data-page="contest/short-playbook">短期の手順書（4時間）</a></li><li><a href="../contest/long-playbook.html" data-page="contest/long-playbook">長期の手順書（約10日）</a></li><li><a href="../contest/submit-check.html" data-page="contest/submit-check">提出前チェックリスト</a></li><li><a href="../contest/reverse-index.html" data-page="contest/reverse-index">困ったときの逆引き</a></li></ul></details>
+<details class="side-sec" data-sec="tpl" open><summary>C++テンプレ</summary><ul><li><a href="../tpl/index.html" data-page="tpl/index">テンプレ一覧と注意</a></li><li><a href="../tpl/basic.html" data-page="tpl/basic">基本骨組み</a></li><li><a href="../tpl/sa.html" data-page="tpl/sa" aria-current="page">焼きなましテンプレ</a></li><li><a href="../tpl/beam.html" data-page="tpl/beam">ビームサーチテンプレ</a></li></ul></details>
+<details class="side-sec" data-sec="problems"><summary>過去問</summary><ul><li><a href="../problems/index.html" data-page="problems/index">過去問カタログ</a></li><li><a href="../problems/practice.html" data-page="problems/practice">手法別の練習セット</a></li></ul></details>
+<details class="side-sec" data-sec="retro"><summary>自分のAHC振り返り</summary><ul><li><a href="../retro/index.html" data-page="retro/index">振り返りの一覧</a></li><li><a href="../retro/ahc046.html" data-page="retro/ahc046">AHC046 Skating with Blocks</a></li><li><a href="../retro/ahc063.html" data-page="retro/ahc063">AHC063 Colorful Ouroboros</a></li><li><a href="../retro/ahc064.html" data-page="retro/ahc064">AHC064 Non-Crossing Railcar Rearrangement</a></li><li><a href="../retro/ahc065.html" data-page="retro/ahc065">AHC065 Conveyor Design</a></li><li><a href="../retro/ahc066.html" data-page="retro/ahc066">AHC066 Macro Controller</a></li><li><a href="../retro/ahc067.html" data-page="retro/ahc067">AHC067 Castle Renovation with Linked Doors</a></li><li><a href="../retro/ahc068.html" data-page="retro/ahc068">AHC068 Rectangle Swap</a></li><li><a href="../retro/ahc069.html" data-page="retro/ahc069">AHC069 Picnic</a></li><li><a href="../retro/ahc071.html" data-page="retro/ahc071">AHC071 Brick Cover</a></li><li><a href="../retro/ahc072.html" data-page="retro/ahc072">AHC072 Somersault Slimes</a></li><li><a href="../retro/ahc073.html" data-page="retro/ahc073">AHC073 Circles of Inversion</a></li><li><a href="../retro/ahc074.html" data-page="retro/ahc074">AHC074 Layered Barcode Display</a></li><li><a href="../retro/ahc075.html" data-page="retro/ahc075">AHC075 Testcase Generation</a></li></ul></details>
+<details class="side-sec" data-sec="ref"><summary>資料</summary><ul><li><a href="../ref/resources.html" data-page="ref/resources">学習資料リンク集</a></li><li><a href="../ref/glossary.html" data-page="ref/glossary">用語集</a></li><li><a href="../ref/about.html" data-page="ref/about">このサイトについて</a></li></ul></details></aside>
+<main id="main" tabindex="-1">
+<article class="content">
+<p class="crumbs"><a href="../index.html">トップ</a> › C++テンプレ</p>
+<h1>焼きなましテンプレ（sa_tsp.cpp / sa_skeleton.cpp）</h1>
+<p class="page-meta">基礎 · 読む目安 15分</p>
+<p class="lead">焼きなましのテンプレは2本です。<strong>sa_tsp.cpp</strong> は学習用で、同じ問題を貪欲・山登り・焼きなましで解き比べられます。<strong>sa_skeleton.cpp</strong> は実戦用の骨組みで、★印の部分を書き換えれば自分の問題に使えます。</p>
+
+<h2 id="tsp"><a class="anchor" href="#tsp" aria-hidden="true">#</a>sa_tsp.cpp（学習用）</h2>
+<p>200 点の巡回路を 2-opt の近傍で改善します。引数で方法を切り替えられます。</p>
+<div class="codeblock" data-lang="bash"><div class="code-bar"><span class="code-title">比べてみる</span><span class="code-actions"><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code>g++ -std=c++20 -O2 sa_tsp.cpp -o tsp
+./tsp greedy &lt; tests/sa_tsp.in &gt; /dev/null   <span class="tk-c"># greedy length = 12993.9</span>
+./tsp hc     &lt; tests/sa_tsp.in &gt; /dev/null   <span class="tk-c"># final length = 10913.9（採用 52 回）</span>
+./tsp        &lt; tests/sa_tsp.in &gt; /dev/null   <span class="tk-c"># final length ≈ 10500（焼きなまし）</span></code></pre></div>
+<div class="codeblock" data-lang="cpp"><div class="code-bar"><span class="code-title">templates/sa_tsp.cpp</span><span class="code-actions"><a class="code-file" href="../templates/sa_tsp.cpp">ファイルを開く</a><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code><span class="tk-c">// AHC 道しるべ テンプレ: sa_tsp.cpp — 巡回セールスマン問題（TSP）で学ぶ 貪欲 → 山登り → 焼きなまし</span>
+<span class="tk-c">//</span>
+<span class="tk-c">// 例題: 平面上の N 点をすべて 1 回ずつ訪れて元に戻る巡回路の長さを最小化する。</span>
+<span class="tk-c">//   入力:  N  /  x_0 y_0  /  ...  /  x_{N-1} y_{N-1}   （入力が無ければ乱数で N=200 点を作る）</span>
+<span class="tk-c">//   出力:  訪れる順番（0..N-1 の並べ替え）を 1 行</span>
+<span class="tk-c">//   実行:  ./a.out &lt; in.txt            焼きなまし（既定）</span>
+<span class="tk-c">//          ./a.out hc &lt; in.txt         山登り（悪くなる変更は受け入れない）</span>
+<span class="tk-c">//          ./a.out greedy &lt; in.txt     最近傍法の貪欲だけ</span>
+<span class="tk-c">// 近傍は 2-opt（巡回路の一部を反転する）。差分計算で長さの変化を O(1) で求める。</span>
+<span class="tk-c">//</span>
+<span class="tk-c">// 作成: 生成AI（Claude）。開催中の AHC で使う場合は、コンテスト開始前に公開済みであることを確認し、</span>
+<span class="tk-c">//       提出コードのこの部分に公開URLを書くこと（サイトの「AI利用ルール」ページ参照）。</span>
+<span class="tk-c">// 公開URL: https://github.com/cuahohmasin-hash/Kyopro_library_by-siooisi/blob/main/ahc-guide/templates/sa_tsp.cpp</span>
+<span class="tk-p">#include &lt;bits/stdc++.h&gt;</span>
+<span class="tk-k">using</span> <span class="tk-k">namespace</span> std;
+
+<span class="tk-k">namespace</span> param {
+<span class="tk-k">constexpr</span> <span class="tk-k">double</span> TIME_LIMIT = <span class="tk-n">1.80</span>;  <span class="tk-c">// 秒</span>
+<span class="tk-k">constexpr</span> <span class="tk-k">double</span> T_START = <span class="tk-n">30.0</span>;     <span class="tk-c">// 開始温度: 序盤に受け入れたい「悪化量」くらい</span>
+<span class="tk-k">constexpr</span> <span class="tk-k">double</span> T_END = <span class="tk-n">0.3</span>;        <span class="tk-c">// 終了温度: ほぼ山登りになるくらい小さく</span>
+<span class="tk-k">constexpr</span> <span class="tk-t">uint64_t</span> SEED = <span class="tk-n">1</span>;
+}  <span class="tk-c">// namespace param</span>
+
+<span class="tk-k">struct</span> Timer {
+    chrono::steady_clock::time_point start = chrono::steady_clock::now();
+    <span class="tk-k">double</span> elapsed() <span class="tk-k">const</span> { <span class="tk-k">return</span> chrono::duration&lt;<span class="tk-k">double</span>&gt;(chrono::steady_clock::now() - start).count(); }
+};
+Timer timer;
+
+<span class="tk-k">struct</span> Rng {
+    <span class="tk-t">uint64_t</span> x;
+    <span class="tk-k">explicit</span> Rng(<span class="tk-t">uint64_t</span> seed) : x(seed ? seed : <span class="tk-n">88172645463325252ULL</span>) {}
+    <span class="tk-t">uint64_t</span> next() { x ^= x &lt;&lt; <span class="tk-n">13</span>; x ^= x &gt;&gt; <span class="tk-n">7</span>; x ^= x &lt;&lt; <span class="tk-n">17</span>; <span class="tk-k">return</span> x; }
+    <span class="tk-k">int</span> next_int(<span class="tk-k">int</span> n) { <span class="tk-k">return</span> <span class="tk-k">int</span>((<span class="tk-k">unsigned</span> __int128)next() * <span class="tk-t">uint64_t</span>(n) &gt;&gt; <span class="tk-n">64</span>); }
+    <span class="tk-k">double</span> next_double() { <span class="tk-k">return</span> <span class="tk-k">double</span>(next() &gt;&gt; <span class="tk-n">11</span>) * (<span class="tk-n">1.0</span> / <span class="tk-n">9007199254740992.0</span>); }
+};
+
+<span class="tk-k">int</span> N;
+<span class="tk-t">vector</span>&lt;<span class="tk-k">double</span>&gt; X, Y;
+<span class="tk-t">vector</span>&lt;<span class="tk-k">double</span>&gt; D;  <span class="tk-c">// D[i * N + j] = 点 i と点 j の距離（前計算しておく）</span>
+<span class="tk-k">inline</span> <span class="tk-k">double</span> dist(<span class="tk-k">int</span> i, <span class="tk-k">int</span> j) { <span class="tk-k">return</span> D[i * N + j]; }
+
+<span class="tk-k">void</span> read_input() {
+    <span class="tk-k">if</span> (!(cin &gt;&gt; N)) {  <span class="tk-c">// 入力が無ければ乱数で作る（手元の動作確認用）</span>
+        Rng r(<span class="tk-n">2024</span>);
+        N = <span class="tk-n">200</span>;
+        X.resize(N), Y.resize(N);
+        <span class="tk-k">for</span> (<span class="tk-k">int</span> i = <span class="tk-n">0</span>; i &lt; N; ++i) X[i] = r.next_int(<span class="tk-n">1001</span>), Y[i] = r.next_int(<span class="tk-n">1001</span>);
+    } <span class="tk-k">else</span> {
+        X.resize(N), Y.resize(N);
+        <span class="tk-k">for</span> (<span class="tk-k">int</span> i = <span class="tk-n">0</span>; i &lt; N; ++i) cin &gt;&gt; X[i] &gt;&gt; Y[i];
+    }
+    D.assign(N * N, <span class="tk-n">0.0</span>);
+    <span class="tk-k">for</span> (<span class="tk-k">int</span> i = <span class="tk-n">0</span>; i &lt; N; ++i)
+        <span class="tk-k">for</span> (<span class="tk-k">int</span> j = <span class="tk-n">0</span>; j &lt; N; ++j) D[i * N + j] = hypot(X[i] - X[j], Y[i] - Y[j]);
+}
+
+<span class="tk-k">double</span> tour_length(<span class="tk-k">const</span> <span class="tk-t">vector</span>&lt;<span class="tk-k">int</span>&gt;&amp; t) {
+    <span class="tk-k">double</span> s = <span class="tk-n">0</span>;
+    <span class="tk-k">for</span> (<span class="tk-k">int</span> i = <span class="tk-n">0</span>; i &lt; N; ++i) s += dist(t[i], t[(i + <span class="tk-n">1</span>) % N]);
+    <span class="tk-k">return</span> s;
+}
+
+<span class="tk-c">// 最近傍法: 今いる点から、まだ訪れていない一番近い点へ進むことを繰り返す</span>
+<span class="tk-t">vector</span>&lt;<span class="tk-k">int</span>&gt; nearest_neighbor() {
+    <span class="tk-t">vector</span>&lt;<span class="tk-k">int</span>&gt; t = {<span class="tk-n">0</span>};
+    <span class="tk-t">vector</span>&lt;<span class="tk-k">bool</span>&gt; used(N, <span class="tk-k">false</span>);
+    used[<span class="tk-n">0</span>] = <span class="tk-k">true</span>;
+    <span class="tk-k">for</span> (<span class="tk-k">int</span> k = <span class="tk-n">1</span>; k &lt; N; ++k) {
+        <span class="tk-k">int</span> cur = t.back(), best = -<span class="tk-n">1</span>;
+        <span class="tk-k">for</span> (<span class="tk-k">int</span> j = <span class="tk-n">0</span>; j &lt; N; ++j)
+            <span class="tk-k">if</span> (!used[j] &amp;&amp; (best &lt; <span class="tk-n">0</span> || dist(cur, j) &lt; dist(cur, best))) best = j;
+        used[best] = <span class="tk-k">true</span>;
+        t.push_back(best);
+    }
+    <span class="tk-k">return</span> t;
+}
+
+<span class="tk-c">// 2-opt: 位置 i と i+1 の間、j と j+1 の間の 2 本の辺を切り、</span>
+<span class="tk-c">//        区間 [i+1, j] を反転してつなぎ直す。変わるのは辺 2 本だけなので O(1) で差分が出る。</span>
+<span class="tk-c">//   変更前: a-b ... c-d    変更後: a-c ... b-d</span>
+<span class="tk-k">double</span> two_opt_delta(<span class="tk-k">const</span> <span class="tk-t">vector</span>&lt;<span class="tk-k">int</span>&gt;&amp; t, <span class="tk-k">int</span> i, <span class="tk-k">int</span> j) {
+    <span class="tk-k">int</span> a = t[i], b = t[i + <span class="tk-n">1</span>], c = t[j], d = t[(j + <span class="tk-n">1</span>) % N];
+    <span class="tk-k">return</span> dist(a, c) + dist(b, d) - dist(a, b) - dist(c, d);
+}
+
+<span class="tk-c">// mode = 0: 焼きなまし, 1: 山登り</span>
+<span class="tk-t">vector</span>&lt;<span class="tk-k">int</span>&gt; anneal(<span class="tk-t">vector</span>&lt;<span class="tk-k">int</span>&gt; t, <span class="tk-k">int</span> mode) {
+    Rng rng(param::SEED);
+    <span class="tk-k">double</span> cur = tour_length(t);
+    <span class="tk-t">vector</span>&lt;<span class="tk-k">int</span>&gt; best = t;
+    <span class="tk-k">double</span> best_len = cur;
+    <span class="tk-k">double</span> temp = param::T_START;
+    <span class="tk-k">long</span> <span class="tk-k">long</span> iter = <span class="tk-n">0</span>, accepted = <span class="tk-n">0</span>;
+    <span class="tk-k">while</span> (<span class="tk-k">true</span>) {
+        <span class="tk-k">if</span> ((iter &amp; <span class="tk-n">255</span>) == <span class="tk-n">0</span>) {  <span class="tk-c">// 256 回に 1 回だけ時計を見て温度を更新</span>
+            <span class="tk-k">double</span> progress = timer.elapsed() / param::TIME_LIMIT;  <span class="tk-c">// 0 → 1</span>
+            <span class="tk-k">if</span> (progress &gt;= <span class="tk-n">1.0</span>) <span class="tk-k">break</span>;
+            <span class="tk-c">// 温度は開始温度から終了温度へ「指数的に」下げる</span>
+            temp = param::T_START * pow(param::T_END / param::T_START, progress);
+        }
+        ++iter;
+        <span class="tk-k">int</span> i = rng.next_int(N), j = rng.next_int(N);
+        <span class="tk-k">if</span> (i &gt; j) swap(i, j);
+        <span class="tk-k">if</span> (j - i &lt; <span class="tk-n">2</span> || (i == <span class="tk-n">0</span> &amp;&amp; j == N - <span class="tk-n">1</span>)) <span class="tk-k">continue</span>;  <span class="tk-c">// 変化しない組は飛ばす</span>
+        <span class="tk-k">double</span> delta = two_opt_delta(t, i, j);  <span class="tk-c">// 負なら短くなる（良くなる）</span>
+        <span class="tk-k">bool</span> ok;
+        <span class="tk-k">if</span> (delta &lt;= <span class="tk-n">0</span>) ok = <span class="tk-k">true</span>;                     <span class="tk-c">// 良くなる・同じなら必ず採用</span>
+        <span class="tk-k">else</span> <span class="tk-k">if</span> (mode == <span class="tk-n">1</span>) ok = <span class="tk-k">false</span>;                <span class="tk-c">// 山登りは悪化を受け入れない</span>
+        <span class="tk-k">else</span> ok = rng.next_double() &lt; exp(-delta / temp);  <span class="tk-c">// 焼きなまし: 悪化量と温度で確率的に採用</span>
+        <span class="tk-k">if</span> (!ok) <span class="tk-k">continue</span>;
+        reverse(t.begin() + i + <span class="tk-n">1</span>, t.begin() + j + <span class="tk-n">1</span>);  <span class="tk-c">// 採用したら実際に反転</span>
+        cur += delta;
+        ++accepted;
+        <span class="tk-k">if</span> (cur &lt; best_len - <span class="tk-n">1e-9</span>) best_len = cur, best = t;  <span class="tk-c">// 最良解は別に保存しておく</span>
+    }
+    cerr &lt;&lt; <span class="tk-s">&quot;iterations = &quot;</span> &lt;&lt; iter &lt;&lt; <span class="tk-s">&quot;, accepted = &quot;</span> &lt;&lt; accepted &lt;&lt; <span class="tk-s">&#x27;\n&#x27;</span>;
+    <span class="tk-k">return</span> best;
+}
+
+<span class="tk-k">int</span> main(<span class="tk-k">int</span> argc, <span class="tk-k">char</span>** argv) {
+    ios::sync_with_stdio(<span class="tk-k">false</span>);
+    cin.tie(<span class="tk-k">nullptr</span>);
+    <span class="tk-t">string</span> mode = argc &gt;= <span class="tk-n">2</span> ? argv[<span class="tk-n">1</span>] : <span class="tk-s">&quot;sa&quot;</span>;
+    read_input();
+    <span class="tk-t">vector</span>&lt;<span class="tk-k">int</span>&gt; t = nearest_neighbor();
+    cerr &lt;&lt; <span class="tk-s">&quot;greedy length = &quot;</span> &lt;&lt; tour_length(t) &lt;&lt; <span class="tk-s">&#x27;\n&#x27;</span>;
+    <span class="tk-k">if</span> (mode != <span class="tk-s">&quot;greedy&quot;</span>) t = anneal(t, mode == <span class="tk-s">&quot;hc&quot;</span> ? <span class="tk-n">1</span> : <span class="tk-n">0</span>);
+    <span class="tk-k">double</span> len = tour_length(t);
+    cerr &lt;&lt; <span class="tk-s">&quot;mode = &quot;</span> &lt;&lt; mode &lt;&lt; <span class="tk-s">&quot;, final length = &quot;</span> &lt;&lt; len &lt;&lt; <span class="tk-s">&#x27;\n&#x27;</span>;
+    <span class="tk-k">for</span> (<span class="tk-k">int</span> i = <span class="tk-n">0</span>; i &lt; N; ++i) cout &lt;&lt; t[i] &lt;&lt; (i + <span class="tk-n">1</span> == N ? <span class="tk-s">&#x27;\n&#x27;</span> : <span class="tk-s">&#x27; &#x27;</span>);
+    cerr &lt;&lt; <span class="tk-s">&quot;Score = &quot;</span> &lt;&lt; llround(len) &lt;&lt; <span class="tk-s">&#x27;\n&#x27;</span>;
+    <span class="tk-k">return</span> <span class="tk-n">0</span>;
+}</code></pre></div>
+
+<h2 id="skeleton"><a class="anchor" href="#skeleton" aria-hidden="true">#</a>sa_skeleton.cpp（実戦用の骨組み）</h2>
+<p>例題は「重さの違う荷物 200 個を 10 台のトラックに均等に積む」問題です。近傍は「1個を別のトラックへ移す」と「違うトラックの2個を交換する」の2種類です。</p>
+<h3 id="stars"><a class="anchor" href="#stars" aria-hidden="true">#</a>書き換える場所（★）</h3>
+<table>
+<thead><tr><th>場所</th><th>役割</th><th>例題での中身</th></tr></thead>
+<tbody>
+<tr><td><code>State</code></td><td>解と集計値</td><td><code>bin[i]</code>（荷物の行き先）と <code>load[k]</code>（積載量）</td></tr>
+<tr><td><code>Move</code> / <code>propose</code></td><td>近傍の種類と作り方</td><td>移動（RELOCATE）・交換（SWAP）</td></tr>
+<tr><td><code>delta</code></td><td>適用せずに評価の変化を計算</td><td>トラック 2 台分の二乗和の差</td></tr>
+<tr><td><code>apply</code> / <code>undo</code></td><td>適用と取り消し</td><td>集計値も一緒に更新</td></tr>
+</tbody>
+</table>
+<p><code>anneal</code>（ループ本体）と <code>estimate_start_temp</code>（開始温度の自動推定）は、問題によらずほぼそのまま使えます。</p>
+<div class="codeblock" data-lang="cpp"><div class="code-bar"><span class="code-title">templates/sa_skeleton.cpp</span><span class="code-actions"><a class="code-file" href="../templates/sa_skeleton.cpp">ファイルを開く</a><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code><span class="tk-c">// AHC 道しるべ テンプレ: sa_skeleton.cpp — 書き換えて使う焼きなましの骨組み（複数の近傍・差分計算・巻き戻し）</span>
+<span class="tk-c">//</span>
+<span class="tk-c">// 例題（説明用の架空の問題）:</span>
+<span class="tk-c">//   重さ w_i の荷物 N 個を K 台のトラックに分ける。各トラックの積載量 L_k がなるべく均等になるように、</span>
+<span class="tk-c">//   「平均からのずれの二乗和」 sum_k (L_k - 平均)^2 を最小化する。</span>
+<span class="tk-c">//   入力:  N K  /  w_0 ... w_{N-1}</span>
+<span class="tk-c">//   出力:  各荷物のトラック番号を空白区切り</span>
+<span class="tk-c">//</span>
+<span class="tk-c">// 自分の問題に使うときに書き換える場所（★印）:</span>
+<span class="tk-c">//   ★ State: 解を表す変数と、差分計算に必要な集計値（ここでは各トラックの積載量）</span>
+<span class="tk-c">//   ★ Move / propose: 近傍（小さな変更）の種類と、そのランダムな作り方</span>
+<span class="tk-c">//   ★ delta: 変更したら評価値がいくつ変わるか（適用せずに計算できると速い）</span>
+<span class="tk-c">//   ★ apply / undo: 変更の適用と取り消し</span>
+<span class="tk-c">// ループ本体（anneal）は問題によらずほぼそのまま使える。</span>
+<span class="tk-c">//</span>
+<span class="tk-c">// 作成: 生成AI（Claude）。開催中の AHC で使う場合は、コンテスト開始前に公開済みであることを確認し、</span>
+<span class="tk-c">//       提出コードのこの部分に公開URLを書くこと（サイトの「AI利用ルール」ページ参照）。</span>
+<span class="tk-c">// 公開URL: https://github.com/cuahohmasin-hash/Kyopro_library_by-siooisi/blob/main/ahc-guide/templates/sa_skeleton.cpp</span>
+<span class="tk-p">#include &lt;bits/stdc++.h&gt;</span>
+<span class="tk-k">using</span> <span class="tk-k">namespace</span> std;
+<span class="tk-k">using</span> <span class="tk-t">ll</span> = <span class="tk-k">long</span> <span class="tk-k">long</span>;
+
+<span class="tk-k">namespace</span> param {
+<span class="tk-k">constexpr</span> <span class="tk-k">double</span> TIME_LIMIT = <span class="tk-n">1.80</span>;
+<span class="tk-k">constexpr</span> <span class="tk-k">double</span> MOVE_RATIO = <span class="tk-n">0.5</span>;  <span class="tk-c">// 近傍の選び方: この確率で「移動」、残りで「交換」</span>
+<span class="tk-k">constexpr</span> <span class="tk-k">double</span> START_QUANTILE = <span class="tk-n">0.25</span>;  <span class="tk-c">// 開始温度 = 悪化量の下位 25% の値（estimate_start_temp 参照）</span>
+<span class="tk-k">constexpr</span> <span class="tk-k">double</span> T_END_RATIO = <span class="tk-n">1e-8</span>;     <span class="tk-c">// 終了温度 = 開始温度 × これ</span>
+<span class="tk-k">constexpr</span> <span class="tk-t">uint64_t</span> SEED = <span class="tk-n">1</span>;
+}  <span class="tk-c">// namespace param</span>
+
+<span class="tk-k">struct</span> Timer {
+    chrono::steady_clock::time_point start = chrono::steady_clock::now();
+    <span class="tk-k">double</span> elapsed() <span class="tk-k">const</span> { <span class="tk-k">return</span> chrono::duration&lt;<span class="tk-k">double</span>&gt;(chrono::steady_clock::now() - start).count(); }
+};
+Timer timer;
+
+<span class="tk-k">struct</span> Rng {
+    <span class="tk-t">uint64_t</span> x;
+    <span class="tk-k">explicit</span> Rng(<span class="tk-t">uint64_t</span> seed) : x(seed ? seed : <span class="tk-n">88172645463325252ULL</span>) {}
+    <span class="tk-t">uint64_t</span> next() { x ^= x &lt;&lt; <span class="tk-n">13</span>; x ^= x &gt;&gt; <span class="tk-n">7</span>; x ^= x &lt;&lt; <span class="tk-n">17</span>; <span class="tk-k">return</span> x; }
+    <span class="tk-k">int</span> next_int(<span class="tk-k">int</span> n) { <span class="tk-k">return</span> <span class="tk-k">int</span>((<span class="tk-k">unsigned</span> __int128)next() * <span class="tk-t">uint64_t</span>(n) &gt;&gt; <span class="tk-n">64</span>); }
+    <span class="tk-k">double</span> next_double() { <span class="tk-k">return</span> <span class="tk-k">double</span>(next() &gt;&gt; <span class="tk-n">11</span>) * (<span class="tk-n">1.0</span> / <span class="tk-n">9007199254740992.0</span>); }
+};
+
+<span class="tk-k">int</span> N, K;
+<span class="tk-t">vector</span>&lt;<span class="tk-t">ll</span>&gt; W;
+
+<span class="tk-c">// ★ 解と、差分計算のための集計値をまとめて持つ</span>
+<span class="tk-k">struct</span> State {
+    <span class="tk-t">vector</span>&lt;<span class="tk-k">int</span>&gt; bin;  <span class="tk-c">// bin[i] = 荷物 i を積むトラック</span>
+    <span class="tk-t">vector</span>&lt;<span class="tk-t">ll</span>&gt; load;  <span class="tk-c">// load[k] = トラック k の積載量（bin から計算できるが、毎回数えると遅いので持つ）</span>
+    <span class="tk-t">ll</span> cost = <span class="tk-n">0</span>;      <span class="tk-c">// 評価値 = sum_k load[k]^2（合計は一定なので、ずれの二乗和の最小化と同じ）</span>
+
+    <span class="tk-k">void</span> init_greedy() {  <span class="tk-c">// 初期解: 重い順に、いま一番軽いトラックへ</span>
+        <span class="tk-t">vector</span>&lt;<span class="tk-k">int</span>&gt; order(N);
+        iota(order.begin(), order.end(), <span class="tk-n">0</span>);
+        sort(order.begin(), order.end(), [](<span class="tk-k">int</span> a, <span class="tk-k">int</span> b) { <span class="tk-k">return</span> W[a] &gt; W[b]; });
+        bin.assign(N, <span class="tk-n">0</span>);
+        load.assign(K, <span class="tk-n">0</span>);
+        <span class="tk-k">for</span> (<span class="tk-k">int</span> i : order) {
+            <span class="tk-k">int</span> k = <span class="tk-k">int</span>(min_element(load.begin(), load.end()) - load.begin());
+            bin[i] = k;
+            load[k] += W[i];
+        }
+        cost = <span class="tk-n">0</span>;
+        <span class="tk-k">for</span> (<span class="tk-t">ll</span> l : load) cost += l * l;
+    }
+};
+
+<span class="tk-c">// ★ 近傍の種類。ここでは 2 種類: 1 個を別のトラックへ移す / 違うトラックの 2 個を交換する</span>
+<span class="tk-k">struct</span> Move {
+    <span class="tk-k">enum</span> Type { RELOCATE, SWAP } type;
+    <span class="tk-k">int</span> i = -<span class="tk-n">1</span>, j = -<span class="tk-n">1</span>;   <span class="tk-c">// 対象の荷物</span>
+    <span class="tk-k">int</span> from = -<span class="tk-n">1</span>, to = -<span class="tk-n">1</span>;  <span class="tk-c">// RELOCATE 用: 移動元と移動先</span>
+};
+
+<span class="tk-c">// ランダムに近傍を 1 つ作る。意味のない変更（同じトラックへの移動など）は作らない</span>
+<span class="tk-k">bool</span> propose(<span class="tk-k">const</span> State&amp; s, Rng&amp; rng, Move&amp; m) {
+    <span class="tk-k">if</span> (rng.next_double() &lt; param::MOVE_RATIO) {
+        m.type = Move::RELOCATE;
+        m.i = rng.next_int(N);
+        m.from = s.bin[m.i];
+        m.to = rng.next_int(K - <span class="tk-n">1</span>);
+        <span class="tk-k">if</span> (m.to &gt;= m.from) ++m.to;  <span class="tk-c">// from 以外から一様に選ぶ小技</span>
+        <span class="tk-k">return</span> <span class="tk-k">true</span>;
+    }
+    m.type = Move::SWAP;
+    m.i = rng.next_int(N);
+    m.j = rng.next_int(N);
+    <span class="tk-k">return</span> s.bin[m.i] != s.bin[m.j] &amp;&amp; W[m.i] != W[m.j];
+}
+
+<span class="tk-c">// ★ 適用せずに評価値の変化量を計算する（変わるのはトラック 2 台分だけ → O(1)）</span>
+<span class="tk-t">ll</span> delta(<span class="tk-k">const</span> State&amp; s, <span class="tk-k">const</span> Move&amp; m) {
+    <span class="tk-k">if</span> (m.type == Move::RELOCATE) {
+        <span class="tk-t">ll</span> w = W[m.i], a = s.load[m.from], b = s.load[m.to];
+        <span class="tk-c">// (a-w)^2 + (b+w)^2 - a^2 - b^2</span>
+        <span class="tk-k">return</span> <span class="tk-n">2</span> * w * (b - a + w);
+    }
+    <span class="tk-k">int</span> ka = s.bin[m.i], kb = s.bin[m.j];
+    <span class="tk-t">ll</span> d = W[m.j] - W[m.i];  <span class="tk-c">// トラック ka は d 増え、kb は d 減る</span>
+    <span class="tk-t">ll</span> a = s.load[ka], b = s.load[kb];
+    <span class="tk-c">// (a+d)^2 + (b-d)^2 - a^2 - b^2</span>
+    <span class="tk-k">return</span> <span class="tk-n">2</span> * d * (a - b + d);
+}
+
+<span class="tk-c">// ★ 変更の適用と取り消し。delta を適用せずに計算できない問題では、</span>
+<span class="tk-c">//    「apply → 評価値を計算 → 不採用なら undo」という使い方をする（巻き戻し方式）。</span>
+<span class="tk-k">void</span> apply(State&amp; s, <span class="tk-k">const</span> Move&amp; m, <span class="tk-t">ll</span> d) {
+    <span class="tk-k">if</span> (m.type == Move::RELOCATE) {
+        s.load[m.from] -= W[m.i];
+        s.load[m.to] += W[m.i];
+        s.bin[m.i] = m.to;
+    } <span class="tk-k">else</span> {
+        <span class="tk-k">int</span> ka = s.bin[m.i], kb = s.bin[m.j];
+        <span class="tk-t">ll</span> diff = W[m.j] - W[m.i];
+        s.load[ka] += diff;
+        s.load[kb] -= diff;
+        swap(s.bin[m.i], s.bin[m.j]);
+    }
+    s.cost += d;
+}
+<span class="tk-k">void</span> undo(State&amp; s, <span class="tk-k">const</span> Move&amp; m, <span class="tk-t">ll</span> d) {
+    <span class="tk-k">if</span> (m.type == Move::RELOCATE) {
+        Move back = m;
+        swap(back.from, back.to);
+        apply(s, back, -d);
+    } <span class="tk-k">else</span> {
+        apply(s, m, -d);  <span class="tk-c">// 交換はもう一度同じ交換をすれば元に戻る</span>
+    }
+}
+
+<span class="tk-c">// 開始温度の目安を自動で測る: ランダムな近傍を 1000 個作り、「悪化量」の小さい方から</span>
+<span class="tk-c">// START_QUANTILE の位置の値を使う。平均を使うと、たまにある巨大な悪化に引っ張られて熱すぎる。</span>
+<span class="tk-k">double</span> estimate_start_temp(<span class="tk-k">const</span> State&amp; s, Rng&amp; rng) {
+    <span class="tk-t">vector</span>&lt;<span class="tk-k">double</span>&gt; worse;
+    <span class="tk-k">for</span> (<span class="tk-k">int</span> t = <span class="tk-n">0</span>; t &lt; <span class="tk-n">1000</span>; ++t) {
+        Move m;
+        <span class="tk-k">if</span> (!propose(s, rng, m)) <span class="tk-k">continue</span>;
+        <span class="tk-t">ll</span> d = delta(s, m);
+        <span class="tk-k">if</span> (d &gt; <span class="tk-n">0</span>) worse.push_back(<span class="tk-k">double</span>(d));
+    }
+    <span class="tk-k">if</span> (worse.empty()) <span class="tk-k">return</span> <span class="tk-n">1.0</span>;
+    sort(worse.begin(), worse.end());
+    <span class="tk-k">return</span> worse[<span class="tk-t">size_t</span>(param::START_QUANTILE * <span class="tk-k">double</span>(worse.size() - <span class="tk-n">1</span>))];
+}
+
+<span class="tk-c">// 焼きなましの本体（問題によらずほぼ共通）</span>
+State anneal(State s) {
+    Rng rng(param::SEED);
+    <span class="tk-k">const</span> <span class="tk-k">double</span> t_start = estimate_start_temp(s, rng);
+    <span class="tk-k">const</span> <span class="tk-k">double</span> t_end = t_start * param::T_END_RATIO;
+    State best = s;
+    <span class="tk-k">double</span> temp = t_start;
+    <span class="tk-k">const</span> <span class="tk-k">double</span> t0 = timer.elapsed();
+    <span class="tk-t">ll</span> iter = <span class="tk-n">0</span>, accepted = <span class="tk-n">0</span>;
+    <span class="tk-k">while</span> (<span class="tk-k">true</span>) {
+        <span class="tk-k">if</span> ((iter &amp; <span class="tk-n">255</span>) == <span class="tk-n">0</span>) {
+            <span class="tk-k">double</span> progress = (timer.elapsed() - t0) / (param::TIME_LIMIT - t0);
+            <span class="tk-k">if</span> (progress &gt;= <span class="tk-n">1.0</span>) <span class="tk-k">break</span>;
+            temp = t_start * pow(t_end / t_start, progress);
+        }
+        ++iter;
+        Move m;
+        <span class="tk-k">if</span> (!propose(s, rng, m)) <span class="tk-k">continue</span>;
+        <span class="tk-t">ll</span> d = delta(s, m);
+        <span class="tk-c">// 最小化なので d &lt;= 0 なら改善。悪化なら確率 exp(-d / temp) で受け入れる</span>
+        <span class="tk-k">if</span> (d &lt;= <span class="tk-n">0</span> || rng.next_double() &lt; exp(-<span class="tk-k">double</span>(d) / temp)) {
+            apply(s, m, d);
+            ++accepted;
+            <span class="tk-k">if</span> (s.cost &lt; best.cost) best = s;  <span class="tk-c">// 状態が大きい問題では、コピーの代わりに更新回数を減らす工夫をする</span>
+        }
+    }
+    cerr &lt;&lt; <span class="tk-s">&quot;start temp = &quot;</span> &lt;&lt; t_start &lt;&lt; <span class="tk-s">&quot;, iterations = &quot;</span> &lt;&lt; iter &lt;&lt; <span class="tk-s">&quot;, accepted = &quot;</span> &lt;&lt; accepted &lt;&lt; <span class="tk-s">&#x27;\n&#x27;</span>;
+    <span class="tk-k">return</span> best;
+}
+
+<span class="tk-k">double</span> spread_score(<span class="tk-k">const</span> State&amp; s) {  <span class="tk-c">// 表示用: 平均からのずれの二乗和</span>
+    <span class="tk-k">double</span> avg = <span class="tk-n">0</span>;
+    <span class="tk-k">for</span> (<span class="tk-t">ll</span> l : s.load) avg += <span class="tk-k">double</span>(l);
+    avg /= K;
+    <span class="tk-k">double</span> r = <span class="tk-n">0</span>;
+    <span class="tk-k">for</span> (<span class="tk-t">ll</span> l : s.load) r += (<span class="tk-k">double</span>(l) - avg) * (<span class="tk-k">double</span>(l) - avg);
+    <span class="tk-k">return</span> r;
+}
+
+<span class="tk-k">int</span> main() {
+    ios::sync_with_stdio(<span class="tk-k">false</span>);
+    cin.tie(<span class="tk-k">nullptr</span>);
+    <span class="tk-k">if</span> (!(cin &gt;&gt; N &gt;&gt; K)) {  <span class="tk-c">// 入力が無ければ乱数で作る</span>
+        Rng r(<span class="tk-n">7</span>);
+        N = <span class="tk-n">200</span>, K = <span class="tk-n">10</span>;
+        W.resize(N);
+        <span class="tk-k">for</span> (<span class="tk-k">auto</span>&amp; w : W) w = <span class="tk-n">1</span> + r.next_int(<span class="tk-n">1000000</span>);
+    } <span class="tk-k">else</span> {
+        W.resize(N);
+        <span class="tk-k">for</span> (<span class="tk-k">auto</span>&amp; w : W) cin &gt;&gt; w;
+    }
+    State s;
+    s.init_greedy();
+    cerr &lt;&lt; <span class="tk-s">&quot;greedy: max-min = &quot;</span> &lt;&lt; *max_element(s.load.begin(), s.load.end()) - *min_element(s.load.begin(), s.load.end()) &lt;&lt; <span class="tk-s">&#x27;\n&#x27;</span>;
+    <span class="tk-c">// 巻き戻しの確認（デバッグの基本）: ランダムな変更を apply → undo して元に戻るか</span>
+    {
+        Rng r(<span class="tk-n">99</span>);
+        State copy = s;
+        <span class="tk-k">for</span> (<span class="tk-k">int</span> t = <span class="tk-n">0</span>; t &lt; <span class="tk-n">1000</span>; ++t) {
+            Move m;
+            <span class="tk-k">if</span> (!propose(s, r, m)) <span class="tk-k">continue</span>;
+            <span class="tk-t">ll</span> d = delta(s, m);
+            apply(s, m, d);
+            undo(s, m, d);
+        }
+        assert(copy.bin == s.bin &amp;&amp; copy.load == s.load &amp;&amp; copy.cost == s.cost);
+    }
+    State best = anneal(s);
+    cerr &lt;&lt; <span class="tk-s">&quot;final:  max-min = &quot;</span> &lt;&lt; *max_element(best.load.begin(), best.load.end()) - *min_element(best.load.begin(), best.load.end()) &lt;&lt; <span class="tk-s">&#x27;\n&#x27;</span>;
+    <span class="tk-k">for</span> (<span class="tk-k">int</span> i = <span class="tk-n">0</span>; i &lt; N; ++i) cout &lt;&lt; best.bin[i] &lt;&lt; (i + <span class="tk-n">1</span> == N ? <span class="tk-s">&#x27;\n&#x27;</span> : <span class="tk-s">&#x27; &#x27;</span>);
+    cerr &lt;&lt; <span class="tk-s">&quot;Score = &quot;</span> &lt;&lt; llround(spread_score(best)) &lt;&lt; <span class="tk-s">&#x27;\n&#x27;</span>;
+    <span class="tk-k">return</span> <span class="tk-n">0</span>;
+}</code></pre></div>
+
+<h3 id="sk-result"><a class="anchor" href="#sk-result" aria-hidden="true">#</a>実行結果</h3>
+<table>
+<thead><tr><th>方法</th><th>max − min（トラックの積載量の差）</th><th>Score（ずれの二乗和、小さいほど良い）</th></tr></thead>
+<tbody>
+<tr><td>貪欲（重い順に一番軽いトラックへ）</td><td>7,340</td><td>—</td></tr>
+<tr><td>山登りだけ</td><td>458</td><td>183,126</td></tr>
+<tr><td>焼きなまし（既定の温度、6回）</td><td>約 230〜400</td><td>約 5万〜14万（実行ごとにぶれる）</td></tr>
+</tbody>
+</table>
+<p>温度の設定による違いは <a href="../learn/sa-tuning.html#bins-table">焼きなましの調整</a> にまとめています（設定を誤ると山登りより悪くなります）。</p>
+
+<h2 id="adapt"><a class="anchor" href="#adapt" aria-hidden="true">#</a>自分の問題に移す手順</h2>
+<ol class="steps">
+<li><code>State</code> に解と集計値を書き、初期解（貪欲）を作る。</li>
+<li>近傍を1種類だけ書き、<code>delta</code> と <code>apply</code>/<code>undo</code> を作る。</li>
+<li>main の「巻き戻しの確認」を通し、さらに <code>delta</code> と全計算が一致するか確かめる。</li>
+<li>温度 0（山登り）で動かして基準を取り、温度を入れて比べる。</li>
+<li>近傍を増やし、<code>MOVE_RATIO</code> などの確率を比べる。</li>
+</ol>
+
+<label class="read-mark"><input type="checkbox" data-read="tpl/sa"> このページを読んだ（ブラウザに記録）</label>
+<nav class="prev-next" aria-label="前後のページ"><a class="pn prev" href="../tpl/basic.html"><small>前へ</small>基本骨組み（basic.cpp）</a><a class="pn next" href="../tpl/beam.html"><small>次へ</small>ビームサーチテンプレ（beam_grid.cpp）</a></nav>
+</article>
+<nav class="toc" aria-label="このページの目次"><p>このページの目次</p><ul><li class="toc-2"><a href="#tsp">sa_tsp.cpp（学習用）</a></li><li class="toc-2"><a href="#skeleton">sa_skeleton.cpp（実戦用の骨組み）</a></li><li class="toc-3"><a href="#stars">書き換える場所（★）</a></li><li class="toc-3"><a href="#sk-result">実行結果</a></li><li class="toc-2"><a href="#adapt">自分の問題に移す手順</a></li></ul></nav>
+</main>
+</div>
+<footer class="footer"><p>AHC 道しるべ — 生成AI（Claude）が作成した学習資料です。コンテスト中に使う前に <a href="../start/ai-rules.html">AI利用ルール</a> を確認してください。</p><p>build 2026-12-01 · <a href="https://github.com/cuahohmasin-hash/Kyopro_library_by-siooisi" target="_blank" rel="noopener">GitHub</a></p></footer>
+<div id="tip" class="tip-pop" role="tooltip" hidden></div>
+</body>
+</html>

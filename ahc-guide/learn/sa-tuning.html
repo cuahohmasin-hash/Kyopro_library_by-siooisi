@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="開始温度・終了温度の決め方（悪化量を測る）、近傍の選び方と確率、高速化、よくあるバグ。実測の比較表つき。">
+<meta name="generator" content="ahc-guide build.py">
+<title>焼きなましの調整 | AHC 道しるべ</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script>try{var t=localStorage.getItem('ahcg-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../assets/app.js" defer></script>
+</head>
+<body data-page="learn/sa-tuning" data-root="../">
+<a class="skip" href="#main">本文へ移動</a>
+<header class="topbar">
+<button type="button" class="icon-btn menu-btn" aria-label="メニューを開閉" aria-expanded="false" aria-controls="sidebar">☰</button>
+<a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">道</span><span class="brand-text">AHC 道しるべ<small>ヒューリスティックの考え方と手順</small></span></a>
+<div class="search"><input type="search" id="q" placeholder="検索（/ で移動）例: 焼きなまし 温度" autocomplete="off" aria-label="サイト内検索" aria-controls="search-results"><div id="search-results" class="search-results" role="listbox" hidden></div></div>
+<button type="button" class="icon-btn theme-btn" aria-label="ライト/ダーク切り替え" title="ライト/ダーク切り替え">◐</button>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="サイトの目次"><a class="side-home" href="../index.html">トップ</a>
+<details class="side-sec" data-sec="start"><summary>はじめに</summary><ul><li><a href="../start/what-is-ahc.html" data-page="start/what-is-ahc">AHCとは</a></li><li><a href="../start/ai-rules.html" data-page="start/ai-rules">AI利用ルール（必読）</a></li><li><a href="../start/setup.html" data-page="start/setup">環境構築・ローカル実行</a></li><li><a href="../start/roadmap.html" data-page="start/roadmap">学習ロードマップ</a></li></ul></details>
+<details class="side-sec" data-sec="think"><summary>考え方・進め方</summary><ul><li><a href="../think/process.html" data-page="think/process">段階的な思考の道筋</a></li><li><a href="../think/read-problem.html" data-page="think/read-problem">問題の読み方・得点分析</a></li><li><a href="../think/choose-method.html" data-page="think/choose-method">手法の選び方</a></li><li><a href="../think/evaluation.html" data-page="think/evaluation">評価関数の作り方</a></li><li><a href="../think/when-stuck.html" data-page="think/when-stuck">詰まったときの問いリスト</a></li><li><a href="../think/review.html" data-page="think/review">コンテスト後の復習</a></li></ul></details>
+<details class="side-sec" data-sec="learn" open><summary>教科書・基礎</summary><ul><li><a href="../learn/baseline.html" data-page="learn/baseline">有効な解を出す</a></li><li><a href="../learn/greedy.html" data-page="learn/greedy">貪欲法</a></li><li><a href="../learn/time-random.html" data-page="learn/time-random">時間管理と乱数</a></li><li><a href="../learn/hill-climbing.html" data-page="learn/hill-climbing">山登り法</a></li><li><a href="../learn/simulated-annealing.html" data-page="learn/simulated-annealing">焼きなまし法</a></li><li><a href="../learn/sa-tuning.html" data-page="learn/sa-tuning" aria-current="page">焼きなましの調整</a></li><li><a href="../learn/beam-search.html" data-page="learn/beam-search">ビームサーチ</a></li><li><a href="../learn/beam-advanced.html" data-page="learn/beam-advanced">ビームサーチの改善</a></li><li><a href="../learn/multistart-chokudai.html" data-page="learn/multistart-chokudai">多点スタート・chokudaiサーチ</a></li><li><a href="../learn/incremental.html" data-page="learn/incremental">差分計算と巻き戻し</a></li><li><a href="../learn/speedup.html" data-page="learn/speedup">高速化の基本</a></li><li><a href="../learn/experiments.html" data-page="learn/experiments">実験の回し方</a></li></ul></details>
+<details class="side-sec" data-sec="adv"><summary>教科書・応用</summary><ul><li><a href="../adv/lns.html" data-page="adv/lns">破壊再構築（LNS）</a></li><li><a href="../adv/routing.html" data-page="adv/routing">経路・巡回の問題</a></li><li><a href="../adv/grid.html" data-page="adv/grid">グリッド問題の典型</a></li><li><a href="../adv/estimation.html" data-page="adv/estimation">推定・インタラクティブ問題</a></li><li><a href="../adv/exact-subproblem.html" data-page="adv/exact-subproblem">部分問題を厳密に解く</a></li><li><a href="../adv/turn-based.html" data-page="adv/turn-based">ターン制・オンライン問題</a></li></ul></details>
+<details class="side-sec" data-sec="contest"><summary>コンテスト中</summary><ul><li><a href="../contest/short-playbook.html" data-page="contest/short-playbook">短期の手順書（4時間）</a></li><li><a href="../contest/long-playbook.html" data-page="contest/long-playbook">長期の手順書（約10日）</a></li><li><a href="../contest/submit-check.html" data-page="contest/submit-check">提出前チェックリスト</a></li><li><a href="../contest/reverse-index.html" data-page="contest/reverse-index">困ったときの逆引き</a></li></ul></details>
+<details class="side-sec" data-sec="tpl"><summary>C++テンプレ</summary><ul><li><a href="../tpl/index.html" data-page="tpl/index">テンプレ一覧と注意</a></li><li><a href="../tpl/basic.html" data-page="tpl/basic">基本骨組み</a></li><li><a href="../tpl/sa.html" data-page="tpl/sa">焼きなましテンプレ</a></li><li><a href="../tpl/beam.html" data-page="tpl/beam">ビームサーチテンプレ</a></li></ul></details>
+<details class="side-sec" data-sec="problems"><summary>過去問</summary><ul><li><a href="../problems/index.html" data-page="problems/index">過去問カタログ</a></li><li><a href="../problems/practice.html" data-page="problems/practice">手法別の練習セット</a></li></ul></details>
+<details class="side-sec" data-sec="retro"><summary>自分のAHC振り返り</summary><ul><li><a href="../retro/index.html" data-page="retro/index">振り返りの一覧</a></li><li><a href="../retro/ahc046.html" data-page="retro/ahc046">AHC046 Skating with Blocks</a></li><li><a href="../retro/ahc063.html" data-page="retro/ahc063">AHC063 Colorful Ouroboros</a></li><li><a href="../retro/ahc064.html" data-page="retro/ahc064">AHC064 Non-Crossing Railcar Rearrangement</a></li><li><a href="../retro/ahc065.html" data-page="retro/ahc065">AHC065 Conveyor Design</a></li><li><a href="../retro/ahc066.html" data-page="retro/ahc066">AHC066 Macro Controller</a></li><li><a href="../retro/ahc067.html" data-page="retro/ahc067">AHC067 Castle Renovation with Linked Doors</a></li><li><a href="../retro/ahc068.html" data-page="retro/ahc068">AHC068 Rectangle Swap</a></li><li><a href="../retro/ahc069.html" data-page="retro/ahc069">AHC069 Picnic</a></li><li><a href="../retro/ahc071.html" data-page="retro/ahc071">AHC071 Brick Cover</a></li><li><a href="../retro/ahc072.html" data-page="retro/ahc072">AHC072 Somersault Slimes</a></li><li><a href="../retro/ahc073.html" data-page="retro/ahc073">AHC073 Circles of Inversion</a></li><li><a href="../retro/ahc074.html" data-page="retro/ahc074">AHC074 Layered Barcode Display</a></li><li><a href="../retro/ahc075.html" data-page="retro/ahc075">AHC075 Testcase Generation</a></li></ul></details>
+<details class="side-sec" data-sec="ref"><summary>資料</summary><ul><li><a href="../ref/resources.html" data-page="ref/resources">学習資料リンク集</a></li><li><a href="../ref/glossary.html" data-page="ref/glossary">用語集</a></li><li><a href="../ref/about.html" data-page="ref/about">このサイトについて</a></li></ul></details></aside>
+<main id="main" tabindex="-1">
+<article class="content">
+<p class="crumbs"><a href="../index.html">トップ</a> › 教科書・基礎</p>
+<h1>焼きなましの調整</h1>
+<p class="page-meta">基礎 · 読む目安 25分</p>
+<p class="lead">焼きなましは、温度と近傍の設定で結果が大きく変わります。このページでは、勘ではなく<strong>測って決める</strong>方法を、実際に動かした数字とともに説明します。</p>
+
+<div class="keypoints"><p class="kp-title">この章で分かること</p><ul>
+<li>温度は「悪化量の大きさ」に合わせて決める</li>
+<li>温度を間違えると、焼きなましが山登りに負ける</li>
+<li>近傍の選び方・確率・高速化・よくあるバグ</li>
+</ul></div>
+
+<h2 id="temperature"><a class="anchor" href="#temperature" aria-hidden="true">#</a>温度は悪化量の「単位」で決める</h2>
+<p>受理確率 exp(−Δ/T) は、Δ と T の<strong>比</strong>で決まります。だから温度の正しい大きさは、問題ごとに違います。巡回路の長さが 1 万の問題と、誤差が 10^11 の問題では、同じ温度は使えません。</p>
+<ul>
+<li><strong>開始温度</strong>：序盤に「これくらいの悪化なら受け入れてよい」と思う悪化量くらい。目安は、ランダムな近傍の悪化量の中くらい〜小さめ。</li>
+<li><strong>終了温度</strong>：終盤には悪化をほぼ受け入れないくらい。「最後に受け入れたい小さな悪化」より低く。</li>
+</ul>
+
+<h3 id="measure"><a class="anchor" href="#measure" aria-hidden="true">#</a>悪化量を測る</h3>
+<p><a href="../tpl/sa.html">sa_skeleton.cpp</a> では、探索の前にランダムな近傍を 1000 個作って悪化量を集め、その下位 25% の値を開始温度にしています。</p>
+<div class="codeblock" data-lang="cpp"><div class="code-bar"><span class="code-title">templates/sa_skeleton.cpp — temperature</span><span class="code-actions"><a class="code-file" href="../templates/sa_skeleton.cpp">ファイルを開く</a><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code><span class="tk-c">// 開始温度の目安を自動で測る: ランダムな近傍を 1000 個作り、「悪化量」の小さい方から</span>
+<span class="tk-c">// START_QUANTILE の位置の値を使う。平均を使うと、たまにある巨大な悪化に引っ張られて熱すぎる。</span>
+<span class="tk-k">double</span> estimate_start_temp(<span class="tk-k">const</span> State&amp; s, Rng&amp; rng) {
+    <span class="tk-t">vector</span>&lt;<span class="tk-k">double</span>&gt; worse;
+    <span class="tk-k">for</span> (<span class="tk-k">int</span> t = <span class="tk-n">0</span>; t &lt; <span class="tk-n">1000</span>; ++t) {
+        Move m;
+        <span class="tk-k">if</span> (!propose(s, rng, m)) <span class="tk-k">continue</span>;
+        <span class="tk-t">ll</span> d = delta(s, m);
+        <span class="tk-k">if</span> (d &gt; <span class="tk-n">0</span>) worse.push_back(<span class="tk-k">double</span>(d));
+    }
+    <span class="tk-k">if</span> (worse.empty()) <span class="tk-k">return</span> <span class="tk-n">1.0</span>;
+    sort(worse.begin(), worse.end());
+    <span class="tk-k">return</span> worse[<span class="tk-t">size_t</span>(param::START_QUANTILE * <span class="tk-k">double</span>(worse.size() - <span class="tk-n">1</span>))];
+}</code></pre></div>
+<p>平均を使わないのは、たまにある巨大な悪化（重い荷物を大きく動かすなど）に引っ張られて、温度が高くなりすぎるからです。</p>
+
+<h2 id="tsp-table"><a class="anchor" href="#tsp-table" aria-hidden="true">#</a>実測1: 巡回路（sa_tsp.cpp）</h2>
+<p>200 点の巡回路で、開始温度と終了温度（いつも開始の 1/100）を変えた結果です。平均的な辺の長さは 35〜50 程度です。</p>
+<table>
+<thead><tr><th>開始 → 終了温度</th><th>巡回路の長さ</th><th>コメント</th></tr></thead>
+<tbody>
+<tr><td>300 → 3</td><td>10,461</td><td>この問題では高めでも良い</td></tr>
+<tr><td>100 → 1</td><td>10,491</td><td></td></tr>
+<tr><td>30 → 0.3</td><td>10,483</td><td>テンプレの既定値</td></tr>
+<tr><td>10 → 0.1</td><td>10,720</td><td>少し低い</td></tr>
+<tr><td>3 → 0.03</td><td>10,915</td><td>低すぎて山登り（10,914）と同じ</td></tr>
+</tbody>
+</table>
+<p>温度が低すぎると悪化を受け入れず、山登りと同じになります。この問題では 30〜300 の広い範囲でうまくいきました。</p>
+
+<h2 id="bins-table"><a class="anchor" href="#bins-table" aria-hidden="true">#</a>実測2: 荷物の積み分け（sa_skeleton.cpp）</h2>
+<p>200 個の荷物を 10 台に均等に分ける問題（積載量のずれの二乗和を最小化）です。山登りだけだと Score は 183,126 でした（毎回同じ）。焼きなましは時間で温度を決めるので実行ごとにぶれます。各設定を3回ずつ動かした範囲を載せます。</p>
+<table>
+<thead><tr><th>開始温度</th><th>終了温度</th><th>Score（3回の範囲、小さいほど良い）</th></tr></thead>
+<tbody>
+<tr><td>悪化量の平均（約 5×10^11）</td><td>開始 × 10^−4</td><td>1,100万〜1,900万（<strong>山登りより大幅に悪い</strong>）</td></tr>
+<tr><td>悪化量の平均</td><td>開始 × 10^−6</td><td>34万〜44万（山登りより悪い）</td></tr>
+<tr><td>悪化量の平均</td><td>開始 × 10^−8</td><td>4.5万〜10万</td></tr>
+<tr><td>悪化量の下位 25%</td><td>開始 × 10^−6</td><td>4.9万〜16万</td></tr>
+<tr><td>悪化量の下位 25%</td><td>開始 × 10^−8</td><td>5.1万〜14万（テンプレの既定）</td></tr>
+<tr><td>悪化量の下位 25%</td><td>開始 × 10^−10</td><td>8.8万〜13万</td></tr>
+</tbody>
+</table>
+<p>この例では、<strong>終了温度が一番効き</strong>、開始温度の決め方の差は小さめでした。また、同じ設定でも実行ごとに 2〜3 倍ぶれています。1回の結果で設定を決めず、複数回・複数ケースで比べることが大切です（<a href="../learn/experiments.html">実験の回し方</a>）。</p>
+<div class="box warn">
+<p class="box-title">温度を間違えると焼きなましは山登りに負ける</p>
+<p>終了温度が高すぎると、最後まで解がふらふら動いて細かい改善ができません。「焼きなましにしたのに山登りより悪い」ときは、まず<strong>終了温度が高すぎないか</strong>を疑い、10 分の 1 ずつ下げて比べます。</p>
+</div>
+
+<h2 id="tune-steps"><a class="anchor" href="#tune-steps" aria-hidden="true">#</a>温度を調整する手順</h2>
+<ol class="steps">
+<li>温度 0（山登り）の結果を基準として記録する。</li>
+<li>悪化量を測り、開始温度をその中くらい〜下位 25%、終了温度を開始の 1/100〜1/10^8 で試す。</li>
+<li>10 倍ずつ変えて、平均が一番良い所を探す（seed 0〜20 程度で十分）。</li>
+<li>良い所の近くを 2 倍ずつ変えて詰める。100 ケースで確認する。</li>
+<li>受理率（採用された回数 ÷ 試した回数）のログを見る。序盤 30〜50%、終盤数%が一つの目安。</li>
+</ol>
+
+<h2 id="neighbors"><a class="anchor" href="#neighbors" aria-hidden="true">#</a>近傍の選び方</h2>
+<ul>
+<li><strong>複数の近傍を確率で選ぶ</strong>：大きな変更（交換・区間反転）と小さな変更（1つ移動・1つずらす）を混ぜる。確率もパラメータとして比べる。</li>
+<li><strong>意味のない変更を作らない</strong>：同じグループへの移動、何も変わらない反転などは最初から除く（<code>propose</code> で <code>false</code> を返す）。</li>
+<li><strong>「良くなりそうな」変更を多めに</strong>：完全にランダムではなく、近い点同士・問題のありそうな所を優先して選ぶと、同じ時間で多く改善できる。</li>
+<li><strong>終盤は小さな変更だけにする</strong>：progress を見て、近傍の確率を切り替える方法もある。</li>
+</ul>
+<div class="codeblock" data-lang="cpp"><div class="code-bar"><span class="code-title">templates/sa_skeleton.cpp — move</span><span class="code-actions"><a class="code-file" href="../templates/sa_skeleton.cpp">ファイルを開く</a><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code><span class="tk-c">// ★ 近傍の種類。ここでは 2 種類: 1 個を別のトラックへ移す / 違うトラックの 2 個を交換する</span>
+<span class="tk-k">struct</span> Move {
+    <span class="tk-k">enum</span> Type { RELOCATE, SWAP } type;
+    <span class="tk-k">int</span> i = -<span class="tk-n">1</span>, j = -<span class="tk-n">1</span>;   <span class="tk-c">// 対象の荷物</span>
+    <span class="tk-k">int</span> from = -<span class="tk-n">1</span>, to = -<span class="tk-n">1</span>;  <span class="tk-c">// RELOCATE 用: 移動元と移動先</span>
+};
+
+<span class="tk-c">// ランダムに近傍を 1 つ作る。意味のない変更（同じトラックへの移動など）は作らない</span>
+<span class="tk-k">bool</span> propose(<span class="tk-k">const</span> State&amp; s, Rng&amp; rng, Move&amp; m) {
+    <span class="tk-k">if</span> (rng.next_double() &lt; param::MOVE_RATIO) {
+        m.type = Move::RELOCATE;
+        m.i = rng.next_int(N);
+        m.from = s.bin[m.i];
+        m.to = rng.next_int(K - <span class="tk-n">1</span>);
+        <span class="tk-k">if</span> (m.to &gt;= m.from) ++m.to;  <span class="tk-c">// from 以外から一様に選ぶ小技</span>
+        <span class="tk-k">return</span> <span class="tk-k">true</span>;
+    }
+    m.type = Move::SWAP;
+    m.i = rng.next_int(N);
+    m.j = rng.next_int(N);
+    <span class="tk-k">return</span> s.bin[m.i] != s.bin[m.j] &amp;&amp; W[m.i] != W[m.j];
+}</code></pre></div>
+
+<h2 id="speed"><a class="anchor" href="#speed" aria-hidden="true">#</a>速くする工夫</h2>
+<ul>
+<li><strong>差分計算</strong>：最優先。<a href="../learn/incremental.html">差分計算と巻き戻し</a>。</li>
+<li><strong>exp を減らす</strong>：<code>Δ &lt;= 0</code> のときは exp を計算しない。さらに、悪化が大きすぎる（Δ &gt; 20T など）ときは確率がほぼ 0 なので計算せず棄却してよい。</li>
+<li><strong>先に閾値を決める</strong>：「乱数 r を先に引き、許せる悪化量 = −T·log(r) を求めてから、それより悪くなるか判定する」と、評価の途中で打ち切れる場合がある。</li>
+<li><strong>状態をコピーしない</strong>：最良解の保存は、改善したときだけにする。状態が大きいなら、終盤だけ保存する・変更の記録から復元するなどの工夫をする。</li>
+</ul>
+
+<h2 id="bugs"><a class="anchor" href="#bugs" aria-hidden="true">#</a>よくあるバグ</h2>
+<ul class="checklist" data-key="sa-bugs">
+<li>最大化なのに exp(−Δ/T) を使っている（符号の逆転）</li>
+<li>差分計算の値が、全部計算し直した値と違う</li>
+<li>不採用のときの巻き戻しが不完全（集計値を戻し忘れる）</li>
+<li>最良解を保存していない／最後の解を出力している</li>
+<li>温度の更新を忘れ、ずっと開始温度のまま</li>
+<li>時間で止めているため、比較のたびに結果がぶれて判断を誤る</li>
+</ul>
+<p>どれも、<strong>小さいケースで「差分の値＝全計算の値」を毎回確かめるデバッグ版</strong>を作ると見つかります。<a href="../tpl/sa.html">sa_skeleton.cpp</a> の main には、apply → undo で元に戻るかを確かめるコードがあります。</p>
+
+<label class="read-mark"><input type="checkbox" data-read="learn/sa-tuning"> このページを読んだ（ブラウザに記録）</label>
+<nav class="prev-next" aria-label="前後のページ"><a class="pn prev" href="../learn/simulated-annealing.html"><small>前へ</small>焼きなまし法</a><a class="pn next" href="../learn/beam-search.html"><small>次へ</small>ビームサーチ</a></nav>
+</article>
+<nav class="toc" aria-label="このページの目次"><p>このページの目次</p><ul><li class="toc-2"><a href="#temperature">温度は悪化量の「単位」で決める</a></li><li class="toc-3"><a href="#measure">悪化量を測る</a></li><li class="toc-2"><a href="#tsp-table">実測1: 巡回路（sa_tsp.cpp）</a></li><li class="toc-2"><a href="#bins-table">実測2: 荷物の積み分け（sa_skeleton.cpp）</a></li><li class="toc-2"><a href="#tune-steps">温度を調整する手順</a></li><li class="toc-2"><a href="#neighbors">近傍の選び方</a></li><li class="toc-2"><a href="#speed">速くする工夫</a></li><li class="toc-2"><a href="#bugs">よくあるバグ</a></li></ul></nav>
+</main>
+</div>
+<footer class="footer"><p>AHC 道しるべ — 生成AI（Claude）が作成した学習資料です。コンテスト中に使う前に <a href="../start/ai-rules.html">AI利用ルール</a> を確認してください。</p><p>build 2026-12-01 · <a href="https://github.com/cuahohmasin-hash/Kyopro_library_by-siooisi" target="_blank" rel="noopener">GitHub</a></p></footer>
+<div id="tip" class="tip-pop" role="tooltip" hidden></div>
+</body>
+</html>

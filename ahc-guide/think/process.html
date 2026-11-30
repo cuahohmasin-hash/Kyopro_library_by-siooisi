@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="AHCを「問題を読む→得点を分析→有効な解→方針を2つ→改善サイクル→前提を疑う→仕上げ」の7段階で進める考え方。各段階の問いと成果物を具体例つきで示す。">
+<meta name="generator" content="ahc-guide build.py">
+<title>段階的な思考の道筋 | AHC 道しるべ</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script>try{var t=localStorage.getItem('ahcg-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../assets/app.js" defer></script>
+</head>
+<body data-page="think/process" data-root="../">
+<a class="skip" href="#main">本文へ移動</a>
+<header class="topbar">
+<button type="button" class="icon-btn menu-btn" aria-label="メニューを開閉" aria-expanded="false" aria-controls="sidebar">☰</button>
+<a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">道</span><span class="brand-text">AHC 道しるべ<small>ヒューリスティックの考え方と手順</small></span></a>
+<div class="search"><input type="search" id="q" placeholder="検索（/ で移動）例: 焼きなまし 温度" autocomplete="off" aria-label="サイト内検索" aria-controls="search-results"><div id="search-results" class="search-results" role="listbox" hidden></div></div>
+<button type="button" class="icon-btn theme-btn" aria-label="ライト/ダーク切り替え" title="ライト/ダーク切り替え">◐</button>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="サイトの目次"><a class="side-home" href="../index.html">トップ</a>
+<details class="side-sec" data-sec="start"><summary>はじめに</summary><ul><li><a href="../start/what-is-ahc.html" data-page="start/what-is-ahc">AHCとは</a></li><li><a href="../start/ai-rules.html" data-page="start/ai-rules">AI利用ルール（必読）</a></li><li><a href="../start/setup.html" data-page="start/setup">環境構築・ローカル実行</a></li><li><a href="../start/roadmap.html" data-page="start/roadmap">学習ロードマップ</a></li></ul></details>
+<details class="side-sec" data-sec="think" open><summary>考え方・進め方</summary><ul><li><a href="../think/process.html" data-page="think/process" aria-current="page">段階的な思考の道筋</a></li><li><a href="../think/read-problem.html" data-page="think/read-problem">問題の読み方・得点分析</a></li><li><a href="../think/choose-method.html" data-page="think/choose-method">手法の選び方</a></li><li><a href="../think/evaluation.html" data-page="think/evaluation">評価関数の作り方</a></li><li><a href="../think/when-stuck.html" data-page="think/when-stuck">詰まったときの問いリスト</a></li><li><a href="../think/review.html" data-page="think/review">コンテスト後の復習</a></li></ul></details>
+<details class="side-sec" data-sec="learn"><summary>教科書・基礎</summary><ul><li><a href="../learn/baseline.html" data-page="learn/baseline">有効な解を出す</a></li><li><a href="../learn/greedy.html" data-page="learn/greedy">貪欲法</a></li><li><a href="../learn/time-random.html" data-page="learn/time-random">時間管理と乱数</a></li><li><a href="../learn/hill-climbing.html" data-page="learn/hill-climbing">山登り法</a></li><li><a href="../learn/simulated-annealing.html" data-page="learn/simulated-annealing">焼きなまし法</a></li><li><a href="../learn/sa-tuning.html" data-page="learn/sa-tuning">焼きなましの調整</a></li><li><a href="../learn/beam-search.html" data-page="learn/beam-search">ビームサーチ</a></li><li><a href="../learn/beam-advanced.html" data-page="learn/beam-advanced">ビームサーチの改善</a></li><li><a href="../learn/multistart-chokudai.html" data-page="learn/multistart-chokudai">多点スタート・chokudaiサーチ</a></li><li><a href="../learn/incremental.html" data-page="learn/incremental">差分計算と巻き戻し</a></li><li><a href="../learn/speedup.html" data-page="learn/speedup">高速化の基本</a></li><li><a href="../learn/experiments.html" data-page="learn/experiments">実験の回し方</a></li></ul></details>
+<details class="side-sec" data-sec="adv"><summary>教科書・応用</summary><ul><li><a href="../adv/lns.html" data-page="adv/lns">破壊再構築（LNS）</a></li><li><a href="../adv/routing.html" data-page="adv/routing">経路・巡回の問題</a></li><li><a href="../adv/grid.html" data-page="adv/grid">グリッド問題の典型</a></li><li><a href="../adv/estimation.html" data-page="adv/estimation">推定・インタラクティブ問題</a></li><li><a href="../adv/exact-subproblem.html" data-page="adv/exact-subproblem">部分問題を厳密に解く</a></li><li><a href="../adv/turn-based.html" data-page="adv/turn-based">ターン制・オンライン問題</a></li></ul></details>
+<details class="side-sec" data-sec="contest"><summary>コンテスト中</summary><ul><li><a href="../contest/short-playbook.html" data-page="contest/short-playbook">短期の手順書（4時間）</a></li><li><a href="../contest/long-playbook.html" data-page="contest/long-playbook">長期の手順書（約10日）</a></li><li><a href="../contest/submit-check.html" data-page="contest/submit-check">提出前チェックリスト</a></li><li><a href="../contest/reverse-index.html" data-page="contest/reverse-index">困ったときの逆引き</a></li></ul></details>
+<details class="side-sec" data-sec="tpl"><summary>C++テンプレ</summary><ul><li><a href="../tpl/index.html" data-page="tpl/index">テンプレ一覧と注意</a></li><li><a href="../tpl/basic.html" data-page="tpl/basic">基本骨組み</a></li><li><a href="../tpl/sa.html" data-page="tpl/sa">焼きなましテンプレ</a></li><li><a href="../tpl/beam.html" data-page="tpl/beam">ビームサーチテンプレ</a></li></ul></details>
+<details class="side-sec" data-sec="problems"><summary>過去問</summary><ul><li><a href="../problems/index.html" data-page="problems/index">過去問カタログ</a></li><li><a href="../problems/practice.html" data-page="problems/practice">手法別の練習セット</a></li></ul></details>
+<details class="side-sec" data-sec="retro"><summary>自分のAHC振り返り</summary><ul><li><a href="../retro/index.html" data-page="retro/index">振り返りの一覧</a></li><li><a href="../retro/ahc046.html" data-page="retro/ahc046">AHC046 Skating with Blocks</a></li><li><a href="../retro/ahc063.html" data-page="retro/ahc063">AHC063 Colorful Ouroboros</a></li><li><a href="../retro/ahc064.html" data-page="retro/ahc064">AHC064 Non-Crossing Railcar Rearrangement</a></li><li><a href="../retro/ahc065.html" data-page="retro/ahc065">AHC065 Conveyor Design</a></li><li><a href="../retro/ahc066.html" data-page="retro/ahc066">AHC066 Macro Controller</a></li><li><a href="../retro/ahc067.html" data-page="retro/ahc067">AHC067 Castle Renovation with Linked Doors</a></li><li><a href="../retro/ahc068.html" data-page="retro/ahc068">AHC068 Rectangle Swap</a></li><li><a href="../retro/ahc069.html" data-page="retro/ahc069">AHC069 Picnic</a></li><li><a href="../retro/ahc071.html" data-page="retro/ahc071">AHC071 Brick Cover</a></li><li><a href="../retro/ahc072.html" data-page="retro/ahc072">AHC072 Somersault Slimes</a></li><li><a href="../retro/ahc073.html" data-page="retro/ahc073">AHC073 Circles of Inversion</a></li><li><a href="../retro/ahc074.html" data-page="retro/ahc074">AHC074 Layered Barcode Display</a></li><li><a href="../retro/ahc075.html" data-page="retro/ahc075">AHC075 Testcase Generation</a></li></ul></details>
+<details class="side-sec" data-sec="ref"><summary>資料</summary><ul><li><a href="../ref/resources.html" data-page="ref/resources">学習資料リンク集</a></li><li><a href="../ref/glossary.html" data-page="ref/glossary">用語集</a></li><li><a href="../ref/about.html" data-page="ref/about">このサイトについて</a></li></ul></details></aside>
+<main id="main" tabindex="-1">
+<article class="content">
+<p class="crumbs"><a href="../index.html">トップ</a> › 考え方・進め方</p>
+<h1>段階的な思考の道筋</h1>
+<p class="page-meta">全員 · 読む目安 25分</p>
+<p class="lead">AHC で伸び悩む一番の原因は、手法の知識より「次に何を考えればいいか分からない」ことです。このページでは、強い人が自然にやっている考え方を7つの段階に分け、各段階で<strong>自分に問いかけること</strong>と<strong>終わったときに手元にあるべきもの</strong>を決めます。</p>
+
+<div class="keypoints"><p class="kp-title">このページで分かること</p><ul>
+<li>AHC の取り組みの全体像（7段階）</li>
+<li>各段階の「問い」「成果物」「よくある失敗」</li>
+<li>過去問 AHC026 を例にした、段階ごとの考え方の実演</li>
+</ul></div>
+
+<figure class="fig">
+<svg viewBox="0 0 760 210" role="img" aria-label="7段階の流れ">
+<defs><marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-muted"/></marker></defs>
+<g stroke-width="1.5">
+<rect x="8" y="20" width="96" height="54" rx="9" class="f-soft s-accent"/>
+<rect x="116" y="20" width="96" height="54" rx="9" class="f-paper s-line"/>
+<rect x="224" y="20" width="96" height="54" rx="9" class="f-soft s-accent"/>
+<rect x="332" y="20" width="96" height="54" rx="9" class="f-paper s-line"/>
+<rect x="440" y="20" width="96" height="54" rx="9" class="f-paper s-line"/>
+<rect x="548" y="20" width="96" height="54" rx="9" class="f-paper s-line"/>
+<rect x="656" y="20" width="96" height="54" rx="9" class="f-soft s-accent"/>
+<line x1="104" y1="47" x2="114" y2="47" class="s-muted" marker-end="url(#pa)"/>
+<line x1="212" y1="47" x2="222" y2="47" class="s-muted" marker-end="url(#pa)"/>
+<line x1="320" y1="47" x2="330" y2="47" class="s-muted" marker-end="url(#pa)"/>
+<line x1="428" y1="47" x2="438" y2="47" class="s-muted" marker-end="url(#pa)"/>
+<line x1="536" y1="47" x2="546" y2="47" class="s-muted" marker-end="url(#pa)"/>
+<line x1="644" y1="47" x2="654" y2="47" class="s-muted" marker-end="url(#pa)"/>
+<path d="M 596 76 C 596 140, 488 140, 488 78" class="s-accent2" marker-end="url(#pa)"/>
+<path d="M 596 76 C 596 175, 380 175, 380 78" class="s-accent2" marker-end="url(#pa)"/>
+</g>
+<text x="56" y="44" text-anchor="middle">①読む</text><text x="56" y="62" text-anchor="middle" class="small">入出力・得点</text>
+<text x="164" y="44" text-anchor="middle">②分析</text><text x="164" y="62" text-anchor="middle" class="small">何が効くか</text>
+<text x="272" y="44" text-anchor="middle">③有効解</text><text x="272" y="62" text-anchor="middle" class="small">0点を脱出</text>
+<text x="380" y="44" text-anchor="middle">④方針</text><text x="380" y="62" text-anchor="middle" class="small">2つ以上</text>
+<text x="488" y="44" text-anchor="middle">⑤改善</text><text x="488" y="62" text-anchor="middle" class="small">仮説→比較</text>
+<text x="596" y="44" text-anchor="middle">⑥疑う</text><text x="596" y="62" text-anchor="middle" class="small">前提を変える</text>
+<text x="704" y="44" text-anchor="middle">⑦仕上げ</text><text x="704" y="62" text-anchor="middle" class="small">安全に提出</text>
+<text x="380" y="200" text-anchor="middle" class="small">⑤と⑥を何周も回すのが本体。①〜④は短く、でも飛ばさない。</text>
+</svg>
+<figcaption>7段階の流れ。改善が止まったら⑥で前提を疑い、④（方針）や⑤（改善）に戻ります。</figcaption>
+</figure>
+
+<h2 id="step1"><a class="anchor" href="#step1" aria-hidden="true">#</a>① 問題を正しく読む</h2>
+<p><strong>問い：</strong>入力は何で、出力は何か。どんな出力が「不正」か。得点はどの式で決まるか。</p>
+<ul>
+<li>入力のサイズ（N の範囲）と、<strong>入力生成方法</strong>の節を必ず読む。ランダムに作られる部分が分かると、問題の「平均的な姿」が分かる。</li>
+<li>得点の式を書き写し、<strong>どの量を良くすれば点が上がるか</strong>を言葉にする。</li>
+<li>不正になる条件（範囲外・回数上限・未完了など）を箇条書きにする。</li>
+</ul>
+<p><strong>成果物：</strong>得点の式と不正条件のメモ。<a href="../think/read-problem.html">問題の読み方</a> で詳しく説明します。</p>
+<p><strong>よくある失敗：</strong>ストーリーを読んで分かった気になり、得点の節や制約の数字を読み飛ばす。</p>
+
+<h2 id="step2"><a class="anchor" href="#step2" aria-hidden="true">#</a>② 得点の構造を分析する</h2>
+<p><strong>問い：</strong>得点を大きく左右するのはどの部分か。理想的には何点くらい取れるか。今の解はそこから何がどれだけ足りないか。</p>
+<ul>
+<li>得点を「手数」「距離」「誤差」など<strong>自分が操作できる量</strong>に言い換える（例: <code>5000 − ターン数</code> なら「1手減らすと1点」）。</li>
+<li>大ざっぱな上界（これ以上は無理という値）を見積もる。たとえば「各対象に最低1手は必要」など。</li>
+<li>ビジュアライザで、サンプル出力や自分の出力を<strong>目で見る</strong>。数字より先に、どこが無駄かが見えることが多い。</li>
+</ul>
+<p><strong>成果物：</strong>「この量をこう減らせば点が上がる」という一文と、上界の見積もり。</p>
+<p><strong>よくある失敗：</strong>上界を見積もらずに改善を始め、上位との差が「数%」なのか「数倍」なのか分からないまま進む。差が大きいときは、パラメータではなく方針が違います。</p>
+
+<h2 id="step3"><a class="anchor" href="#step3" aria-hidden="true">#</a>③ とにかく有効な解を出す</h2>
+<p><strong>問い：</strong>どんなに弱くてもいいので、<em>必ず</em>不正にならない答えは何か。</p>
+<ul>
+<li>最初の 30 分以内に、全ケースで有効な出力を出して<strong>提出</strong>する。得点が 0 でないことを確かめる。</li>
+<li>同時に、自分で得点を計算する関数を作り、公式ツールの得点と一致するか確かめる。</li>
+<li>100 ケースを動かして平均を出す仕組み（<a href="../start/setup.html#many">並列実行</a>）を用意する。</li>
+</ul>
+<p><strong>成果物：</strong>提出済みの有効な解、自作の得点計算、多数ケースの実行環境。詳しくは <a href="../learn/baseline.html">有効な解を出す</a>。</p>
+<p><strong>よくある失敗：</strong>最初から凝った方針を書き始め、2時間たっても提出できない。</p>
+
+<h2 id="step4"><a class="anchor" href="#step4" aria-hidden="true">#</a>④ 方針を2つ以上考える</h2>
+<p><strong>問い：</strong>この問題の「答え」は、どんな形の変数で表せるか。それを少し変える操作は何か。手順を順に決めていく形か、全体を一度に決めて直す形か。</p>
+<ul>
+<li>答えを<strong>完成形（配置・順列・割り当て）</strong>として持つなら、焼きなまし・山登りが候補。</li>
+<li>答えが<strong>操作の列</strong>で、途中の状態が次に影響するなら、貪欲・ビームサーチが候補。</li>
+<li>情報が隠れている・後から分かるなら、推定やシミュレーションが候補。</li>
+<li>「今の延長」の方針と、「前提を変えた」方針を最低1つずつ書き出す。</li>
+</ul>
+<p><strong>成果物：</strong>方針A・方針Bと、それぞれの「状態・近傍（または次の手）・評価」。選び方は <a href="../think/choose-method.html">手法の選び方</a>。</p>
+<p><strong>よくある失敗：</strong>最初に思いついた方針だけを延々と調整する。</p>
+
+<h2 id="step5"><a class="anchor" href="#step5" aria-hidden="true">#</a>⑤ 改善サイクルを回す</h2>
+<p>ここに一番時間を使います。1周を短く（短期なら 10〜20 分）するのがコツです。</p>
+<ol class="steps">
+<li><strong>仮説を立てる</strong>：「この無駄を減らせば平均が上がるはず」と、理由とともに書く。</li>
+<li><strong>小さく実装する</strong>：1回に変えるのは1か所。前の版はファイル名を変えて残す。</li>
+<li><strong>多数ケースで比べる</strong>：平均だけでなく、勝ち／負けのケース数・最悪ケース・最大時間を見る。</li>
+<li><strong>記録する</strong>：「何を変えて、何点変わったか、なぜか」を1行で残す。</li>
+</ol>
+<p><strong>成果物：</strong>改善の記録（版ごとのスコア表）と、今の最良版。比較の方法は <a href="../learn/experiments.html">実験の回し方</a>。</p>
+<p><strong>よくある失敗：</strong>1ケースのビジュアライザだけ見て「良くなった」と判断する。複数の変更を同時に入れて、どれが効いたか分からなくなる。</p>
+
+<h2 id="step6"><a class="anchor" href="#step6" aria-hidden="true">#</a>⑥ 伸びなくなったら前提を疑う</h2>
+<p><strong>問い：</strong>伸びないのは、バグか、速さか、候補（近傍）の不足か、評価の問題か、探索の単位か、状態の表し方か。</p>
+<p>改善が 0.1% 単位でしか進まなくなったら、パラメータ調整をやめる合図です。次の順に疑います。</p>
+<table>
+<thead><tr><th>疑う所</th><th>確かめ方</th><th>変える例</th></tr></thead>
+<tbody>
+<tr><td>正しさ</td><td>自作の得点と公式の得点が一致するか。巻き戻しで元に戻るか</td><td>検証用の関数を書く</td></tr>
+<tr><td>速さ</td><td>1秒に何回試せているか</td><td>差分計算、時計を見る回数を減らす</td></tr>
+<tr><td>候補（近傍）</td><td>良い解に「1回の変更」でたどり着けるか</td><td>近傍を増やす、大きな変更（破壊再構築）を入れる</td></tr>
+<tr><td>評価</td><td>評価が良い＝得点が良い、になっているか</td><td>将来の価値を入れる、同点の比べ方を工夫する</td></tr>
+<tr><td>探索の単位</td><td>1手ずつではなく「意味のある塊」で区切れないか</td><td>1ターンの操作の組、目標が1つ進むまで、など</td></tr>
+<tr><td>状態の表し方</td><td>別の見方（順列・割り当て・グラフ）で表せないか</td><td>問題を TSP やマッチングに言い換える</td></tr>
+</tbody>
+</table>
+<p><strong>成果物：</strong>「次に試す別方針」1つ。詳しくは <a href="../think/when-stuck.html">詰まったときの問いリスト</a>。</p>
+
+<h2 id="step7"><a class="anchor" href="#step7" aria-hidden="true">#</a>⑦ 仕上げて安全に提出する</h2>
+<ul>
+<li>時間制限に対して余裕を持つ（2秒なら 1.8〜1.9 秒で止める）。最大時間を多数ケースで確かめる。</li>
+<li>デバッグ出力が標準出力に混ざっていないか、不正出力になるケースがないか確認する。</li>
+<li>長期では<strong>最後の提出</strong>が本番。最後に出すのは、比較で一番良かった版にする。</li>
+</ul>
+<p>チェック項目は <a href="../contest/submit-check.html">提出前チェックリスト</a> にまとめています。</p>
+
+<h2 id="example"><a class="anchor" href="#example" aria-hidden="true">#</a>実演: AHC026 で7段階を回す</h2>
+<p><a class="contest" href="../problems/index.html#ahc026" data-tip="AHC026 Stack of Boxes：山積みの箱を番号順に取り出す。邪魔な箱を別の山へ移す回数・重さのコストを小さくする。">AHC026</a>（Stack of Boxes）を例に、各段階で何を考えるかを示します。</p>
+<div class="box example">
+<p class="box-title">① 読む</p>
+<p>箱が 200 個、10 個の山に 20 個ずつ積まれている。操作1「箱 v とその上の箱をまとめて別の山へ移す」は、動かした箱の数を k として k+1 の体力を使う。操作2「残りで一番小さい番号の箱が一番上にあれば運び出す」は体力0。全部運び出したとき <code>max(1, 10000 − 体力の合計)</code> 点。操作は 5000 回まで。箱の並びはランダム。</p>
+</div>
+<div class="box example">
+<p class="box-title">② 分析</p>
+<p>得点を上げる＝体力を減らす＝<strong>動かす箱の数を減らす</strong>。次に運び出す箱の上に乗っている箱は、どこかへ動かすしかない。その動かし先が悪いと、後でもう一度動かすことになる。つまり「どの山の上に置くか」がすべて。</p>
+</div>
+<div class="box example">
+<p class="box-title">③ 有効な解</p>
+<p>次の箱の上にある箱をまとめて、いま次の箱が無い適当な山へ移し、運び出す。これを 200 回繰り返せば必ず全部運び出せる（操作回数も上限内）。ここで提出して、0 点でないことを確かめる。</p>
+</div>
+<div class="box example">
+<p class="box-title">④ 方針を2つ</p>
+<p>方針A（延長）: 移し先の山を「評価」で選ぶ貪欲。たとえば「その山で一番小さい番号が、移す箱より大きい山」を優先すれば、移した箱は先に運び出されるので、二度動かさずに済む。方針B（前提を変える）: 移すときに箱の塊を途中で分けて、別々の山へ置く。あるいは数手先まで探索して移し先を決める。</p>
+</div>
+<div class="box example">
+<p class="box-title">⑤ 改善 → ⑥ 疑う</p>
+<p>方針Aで評価の式を何通りか比べ、100 ケースの平均で良いものを残す。伸びが止まったら「1回の移動で決める」という探索の単位を疑い、数手先まで考えるビームサーチや、塊を分ける操作（方針B）を試す。</p>
+</div>
+
+<h2 id="time"><a class="anchor" href="#time" aria-hidden="true">#</a>時間の使い方の目安</h2>
+<table>
+<thead><tr><th>段階</th><th>短期（4時間）</th><th>長期（約10日）</th></tr></thead>
+<tbody>
+<tr><td>① 読む・② 分析</td><td>20〜30分</td><td>1日目（問題を眺める時間を惜しまない）</td></tr>
+<tr><td>③ 有効な解</td><td>開始 30〜60 分までに提出</td><td>1日目に提出</td></tr>
+<tr><td>④ 方針</td><td>10分で2案を書き出す</td><td>2〜3日目に複数の方針を小さく試作して比べる</td></tr>
+<tr><td>⑤⑥ 改善・疑う</td><td>残りの大部分</td><td>4〜8日目。1日1回は「前提を疑う」時間を取る</td></tr>
+<tr><td>⑦ 仕上げ</td><td>最後の 20〜30 分</td><td>最終日。新しいことはしない</td></tr>
+</tbody>
+</table>
+<p>手順書としてそのまま使える版は <a href="../contest/short-playbook.html">短期の手順書</a>・<a href="../contest/long-playbook.html">長期の手順書</a> にあります。</p>
+
+<h2 id="summary"><a class="anchor" href="#summary" aria-hidden="true">#</a>まとめ</h2>
+<ul>
+<li>①〜④は短く済ませるが、飛ばさない。特に「得点の式」と「入力生成方法」を読み、<strong>上界を見積もる</strong>。</li>
+<li>⑤では1回に1か所だけ変え、多数ケースで比べ、記録する。</li>
+<li>伸びが止まったら、パラメータではなく「候補・評価・探索の単位・状態」を疑う。</li>
+</ul>
+
+<label class="read-mark"><input type="checkbox" data-read="think/process"> このページを読んだ（ブラウザに記録）</label>
+<nav class="prev-next" aria-label="前後のページ"><a class="pn prev" href="../start/roadmap.html"><small>前へ</small>学習ロードマップ</a><a class="pn next" href="../think/read-problem.html"><small>次へ</small>問題の読み方と得点の分析</a></nav>
+</article>
+<nav class="toc" aria-label="このページの目次"><p>このページの目次</p><ul><li class="toc-2"><a href="#step1">① 問題を正しく読む</a></li><li class="toc-2"><a href="#step2">② 得点の構造を分析する</a></li><li class="toc-2"><a href="#step3">③ とにかく有効な解を出す</a></li><li class="toc-2"><a href="#step4">④ 方針を2つ以上考える</a></li><li class="toc-2"><a href="#step5">⑤ 改善サイクルを回す</a></li><li class="toc-2"><a href="#step6">⑥ 伸びなくなったら前提を疑う</a></li><li class="toc-2"><a href="#step7">⑦ 仕上げて安全に提出する</a></li><li class="toc-2"><a href="#example">実演: AHC026 で7段階を回す</a></li><li class="toc-2"><a href="#time">時間の使い方の目安</a></li><li class="toc-2"><a href="#summary">まとめ</a></li></ul></nav>
+</main>
+</div>
+<footer class="footer"><p>AHC 道しるべ — 生成AI（Claude）が作成した学習資料です。コンテスト中に使う前に <a href="../start/ai-rules.html">AI利用ルール</a> を確認してください。</p><p>build 2026-12-01 · <a href="https://github.com/cuahohmasin-hash/Kyopro_library_by-siooisi" target="_blank" rel="noopener">GitHub</a></p></footer>
+<div id="tip" class="tip-pop" role="tooltip" hidden></div>
+</body>
+</html>

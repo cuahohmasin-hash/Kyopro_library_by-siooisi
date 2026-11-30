@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="探索が何を目指すかを決める評価関数を、真の得点・途中の状態の評価・ペナルティ・タイブレークの4つの観点で設計する方法。">
+<meta name="generator" content="ahc-guide build.py">
+<title>評価関数の作り方 | AHC 道しるべ</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script>try{var t=localStorage.getItem('ahcg-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../assets/app.js" defer></script>
+</head>
+<body data-page="think/evaluation" data-root="../">
+<a class="skip" href="#main">本文へ移動</a>
+<header class="topbar">
+<button type="button" class="icon-btn menu-btn" aria-label="メニューを開閉" aria-expanded="false" aria-controls="sidebar">☰</button>
+<a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">道</span><span class="brand-text">AHC 道しるべ<small>ヒューリスティックの考え方と手順</small></span></a>
+<div class="search"><input type="search" id="q" placeholder="検索（/ で移動）例: 焼きなまし 温度" autocomplete="off" aria-label="サイト内検索" aria-controls="search-results"><div id="search-results" class="search-results" role="listbox" hidden></div></div>
+<button type="button" class="icon-btn theme-btn" aria-label="ライト/ダーク切り替え" title="ライト/ダーク切り替え">◐</button>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="サイトの目次"><a class="side-home" href="../index.html">トップ</a>
+<details class="side-sec" data-sec="start"><summary>はじめに</summary><ul><li><a href="../start/what-is-ahc.html" data-page="start/what-is-ahc">AHCとは</a></li><li><a href="../start/ai-rules.html" data-page="start/ai-rules">AI利用ルール（必読）</a></li><li><a href="../start/setup.html" data-page="start/setup">環境構築・ローカル実行</a></li><li><a href="../start/roadmap.html" data-page="start/roadmap">学習ロードマップ</a></li></ul></details>
+<details class="side-sec" data-sec="think" open><summary>考え方・進め方</summary><ul><li><a href="../think/process.html" data-page="think/process">段階的な思考の道筋</a></li><li><a href="../think/read-problem.html" data-page="think/read-problem">問題の読み方・得点分析</a></li><li><a href="../think/choose-method.html" data-page="think/choose-method">手法の選び方</a></li><li><a href="../think/evaluation.html" data-page="think/evaluation" aria-current="page">評価関数の作り方</a></li><li><a href="../think/when-stuck.html" data-page="think/when-stuck">詰まったときの問いリスト</a></li><li><a href="../think/review.html" data-page="think/review">コンテスト後の復習</a></li></ul></details>
+<details class="side-sec" data-sec="learn"><summary>教科書・基礎</summary><ul><li><a href="../learn/baseline.html" data-page="learn/baseline">有効な解を出す</a></li><li><a href="../learn/greedy.html" data-page="learn/greedy">貪欲法</a></li><li><a href="../learn/time-random.html" data-page="learn/time-random">時間管理と乱数</a></li><li><a href="../learn/hill-climbing.html" data-page="learn/hill-climbing">山登り法</a></li><li><a href="../learn/simulated-annealing.html" data-page="learn/simulated-annealing">焼きなまし法</a></li><li><a href="../learn/sa-tuning.html" data-page="learn/sa-tuning">焼きなましの調整</a></li><li><a href="../learn/beam-search.html" data-page="learn/beam-search">ビームサーチ</a></li><li><a href="../learn/beam-advanced.html" data-page="learn/beam-advanced">ビームサーチの改善</a></li><li><a href="../learn/multistart-chokudai.html" data-page="learn/multistart-chokudai">多点スタート・chokudaiサーチ</a></li><li><a href="../learn/incremental.html" data-page="learn/incremental">差分計算と巻き戻し</a></li><li><a href="../learn/speedup.html" data-page="learn/speedup">高速化の基本</a></li><li><a href="../learn/experiments.html" data-page="learn/experiments">実験の回し方</a></li></ul></details>
+<details class="side-sec" data-sec="adv"><summary>教科書・応用</summary><ul><li><a href="../adv/lns.html" data-page="adv/lns">破壊再構築（LNS）</a></li><li><a href="../adv/routing.html" data-page="adv/routing">経路・巡回の問題</a></li><li><a href="../adv/grid.html" data-page="adv/grid">グリッド問題の典型</a></li><li><a href="../adv/estimation.html" data-page="adv/estimation">推定・インタラクティブ問題</a></li><li><a href="../adv/exact-subproblem.html" data-page="adv/exact-subproblem">部分問題を厳密に解く</a></li><li><a href="../adv/turn-based.html" data-page="adv/turn-based">ターン制・オンライン問題</a></li></ul></details>
+<details class="side-sec" data-sec="contest"><summary>コンテスト中</summary><ul><li><a href="../contest/short-playbook.html" data-page="contest/short-playbook">短期の手順書（4時間）</a></li><li><a href="../contest/long-playbook.html" data-page="contest/long-playbook">長期の手順書（約10日）</a></li><li><a href="../contest/submit-check.html" data-page="contest/submit-check">提出前チェックリスト</a></li><li><a href="../contest/reverse-index.html" data-page="contest/reverse-index">困ったときの逆引き</a></li></ul></details>
+<details class="side-sec" data-sec="tpl"><summary>C++テンプレ</summary><ul><li><a href="../tpl/index.html" data-page="tpl/index">テンプレ一覧と注意</a></li><li><a href="../tpl/basic.html" data-page="tpl/basic">基本骨組み</a></li><li><a href="../tpl/sa.html" data-page="tpl/sa">焼きなましテンプレ</a></li><li><a href="../tpl/beam.html" data-page="tpl/beam">ビームサーチテンプレ</a></li></ul></details>
+<details class="side-sec" data-sec="problems"><summary>過去問</summary><ul><li><a href="../problems/index.html" data-page="problems/index">過去問カタログ</a></li><li><a href="../problems/practice.html" data-page="problems/practice">手法別の練習セット</a></li></ul></details>
+<details class="side-sec" data-sec="retro"><summary>自分のAHC振り返り</summary><ul><li><a href="../retro/index.html" data-page="retro/index">振り返りの一覧</a></li><li><a href="../retro/ahc046.html" data-page="retro/ahc046">AHC046 Skating with Blocks</a></li><li><a href="../retro/ahc063.html" data-page="retro/ahc063">AHC063 Colorful Ouroboros</a></li><li><a href="../retro/ahc064.html" data-page="retro/ahc064">AHC064 Non-Crossing Railcar Rearrangement</a></li><li><a href="../retro/ahc065.html" data-page="retro/ahc065">AHC065 Conveyor Design</a></li><li><a href="../retro/ahc066.html" data-page="retro/ahc066">AHC066 Macro Controller</a></li><li><a href="../retro/ahc067.html" data-page="retro/ahc067">AHC067 Castle Renovation with Linked Doors</a></li><li><a href="../retro/ahc068.html" data-page="retro/ahc068">AHC068 Rectangle Swap</a></li><li><a href="../retro/ahc069.html" data-page="retro/ahc069">AHC069 Picnic</a></li><li><a href="../retro/ahc071.html" data-page="retro/ahc071">AHC071 Brick Cover</a></li><li><a href="../retro/ahc072.html" data-page="retro/ahc072">AHC072 Somersault Slimes</a></li><li><a href="../retro/ahc073.html" data-page="retro/ahc073">AHC073 Circles of Inversion</a></li><li><a href="../retro/ahc074.html" data-page="retro/ahc074">AHC074 Layered Barcode Display</a></li><li><a href="../retro/ahc075.html" data-page="retro/ahc075">AHC075 Testcase Generation</a></li></ul></details>
+<details class="side-sec" data-sec="ref"><summary>資料</summary><ul><li><a href="../ref/resources.html" data-page="ref/resources">学習資料リンク集</a></li><li><a href="../ref/glossary.html" data-page="ref/glossary">用語集</a></li><li><a href="../ref/about.html" data-page="ref/about">このサイトについて</a></li></ul></details></aside>
+<main id="main" tabindex="-1">
+<article class="content">
+<p class="crumbs"><a href="../index.html">トップ</a> › 考え方・進め方</p>
+<h1>評価関数の作り方</h1>
+<p class="page-meta">基礎 · 読む目安 20分</p>
+<p class="lead">評価関数は、探索に「どちらが良いか」を教える関数です。同じ焼きなましやビームサーチでも、評価関数が違えば結果は大きく変わります。<a href="../tpl/beam.html">ビームサーチのテンプレ</a>でも、評価が「今の得点」だけだと幅を 10 倍にしても伸びませんでした。</p>
+
+<div class="keypoints"><p class="kp-title">この章で分かること</p><ul>
+<li>真の得点と、探索に使う評価関数を分けて考える理由</li>
+<li>途中の状態を評価する方法（将来の見込みを入れる）</li>
+<li>制約違反のペナルティ、同点の比べ方（タイブレーク）</li>
+</ul></div>
+
+<h2 id="two"><a class="anchor" href="#two" aria-hidden="true">#</a>2つの「良さ」を分ける</h2>
+<ul>
+<li><strong>真の得点</strong>：問題文の式で計算する、本当の点数。最後に一番良い解を選ぶときに使う。</li>
+<li><strong>評価関数</strong>：探索の途中で「こっちの方が見込みがある」と判断するための値。真の得点と同じでもよいが、違う方がうまくいくことも多い。</li>
+</ul>
+<p>焼きなましで完成形の解を扱うなら、評価関数＝真の得点が基本です。ビームサーチのように<strong>途中の状態</strong>を比べるなら、真の得点だけでは足りません。途中の状態はまだ得点が確定していないからです。</p>
+
+<h2 id="future"><a class="anchor" href="#future" aria-hidden="true">#</a>途中の状態には「見込み」を足す</h2>
+<p><a href="../learn/beam-search.html">ビームサーチ</a>の例題（グリッドのコイン集め）では、評価を「今までに取ったコイン」にすると、近くのコインを取り尽くした状態も、まだ周りにコインがたくさん残っている状態も、同じ値に見えます。そこで次のような<strong>見込み</strong>を足します。</p>
+<div class="codeblock" data-lang="cpp"><div class="code-bar"><span class="code-title">見込みを足した評価の例（考え方）</span><span class="code-actions"><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code><span class="tk-c">// 今の得点 + 「近くに残っているコイン」の重み付き和</span>
+<span class="tk-k">long</span> <span class="tk-k">long</span> evaluate(<span class="tk-k">const</span> State&amp; s) {
+    <span class="tk-k">long</span> <span class="tk-k">long</span> v = <span class="tk-n">100LL</span> * s.score;              <span class="tk-c">// 確定した得点を一番重く</span>
+    <span class="tk-k">for</span> (各マス c で 未取得 かつ 距離(今の位置, c) &lt;= <span class="tk-n">3</span>) {
+        v += coin[c] * (<span class="tk-n">4</span> - 距離(今の位置, c));  <span class="tk-c">// 近いほど高く評価</span>
+    }
+    <span class="tk-k">return</span> v;
+}</code></pre></div>
+<p>見込みの重みを大きくしすぎると、「得点にならない見込み」を追いかけてしまいます。<strong>確定した得点を主に、見込みは補助に</strong>するのが基本です。</p>
+
+<h3 id="order"><a class="anchor" href="#order" aria-hidden="true">#</a>先にそろえるべきものを評価する</h3>
+<p>手順の問題では、「目標の何割が完成したか」「次に必要なものが近くにあるか」「正しい順に並んでいるか」が良い見込みになります。たとえば番号順に運び出す問題なら、「次の番号の箱が出口の何手前にあるか」を評価に入れると、まとめて運び出せる状態を作りやすくなります。</p>
+
+<h2 id="penalty"><a class="anchor" href="#penalty" aria-hidden="true">#</a>制約違反をどう扱うか</h2>
+<p>制約を守る解だけを探すと、探索できる範囲が狭くなりすぎることがあります。その場合は、<strong>違反を許して、違反量に罰（ペナルティ）を付ける</strong>方法があります。</p>
+<div class="codeblock" data-lang="cpp"><div class="code-bar"><span class="code-title">ペナルティ付きの評価</span><span class="code-actions"><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code><span class="tk-c">// 最小化する評価 = 本来のコスト + 重み × 違反量</span>
+<span class="tk-k">double</span> eval = cost + penalty_weight * violation;
+<span class="tk-c">// 序盤は penalty_weight を小さくして自由に動き、終盤に大きくして違反をなくす</span></code></pre></div>
+<div class="box warn">
+<p class="box-title">最後は必ず有効な解を出す</p>
+<p>ペナルティ方式では、時間切れのときに違反が残る可能性があります。<strong>違反のない最良解を別に保存しておき</strong>、出力はそちらを使うようにします。</p>
+</div>
+
+<h2 id="tiebreak"><a class="anchor" href="#tiebreak" aria-hidden="true">#</a>同点の比べ方（タイブレーク）</h2>
+<p>評価値が同じ候補がたくさんあるとき、どれを選ぶかで結果が変わります。</p>
+<ul>
+<li><strong>将来の見込みを同点のときだけ使う</strong>：不確かな見込みを主な評価に混ぜるのが怖いときに、安全な使い方。</li>
+<li><strong>ランダムに選ぶ</strong>：多様性が保てる。いつも「最初の候補」を選ぶと、同じ所を行き来しやすい（<a href="../tpl/beam.html">テンプレ</a>の貪欲が 14 点で止まったのはこれ）。</li>
+<li><strong>小さな乱数を足す</strong>：評価に 0〜1 未満の乱数を足すと、同点だけがランダムに並ぶ。</li>
+</ul>
+
+<h2 id="resolution"><a class="anchor" href="#resolution" aria-hidden="true">#</a>評価の「細かさ」を上げる</h2>
+<p>得点が「全部そろったら 1 点」のような粗い式だと、途中の差が見えず、探索が迷います。細かく差がつく量に置き換えます。</p>
+<table>
+<thead><tr><th>粗い評価</th><th>細かくした評価</th></tr></thead>
+<tbody>
+<tr><td>正しい位置にある物の数</td><td>各物の目標までの距離の合計（BFS 距離）</td></tr>
+<tr><td>覆えたかどうか（0/1）</td><td>覆えていないマスの数、または覆うのに必要な残り手数</td></tr>
+<tr><td>最終的な所持金</td><td>所持金＋資産の換金価値の見積もり</td></tr>
+</tbody>
+</table>
+
+<h2 id="check"><a class="anchor" href="#check" aria-hidden="true">#</a>評価関数のチェックリスト</h2>
+<ul class="checklist" data-key="evaluation">
+<li>真の得点を計算する関数があり、公式ツールと一致する</li>
+<li>評価が良くなると、真の得点も良くなる傾向がある（多数ケースで確かめた）</li>
+<li>途中の状態の評価に、確定した得点と将来の見込みの両方がある</li>
+<li>見込みの重みを変えた比較をした</li>
+<li>同点の比べ方を決めた（ランダム・見込み・小さな乱数）</li>
+<li>ペナルティを使うなら、有効な最良解を別に保存している</li>
+</ul>
+
+<label class="read-mark"><input type="checkbox" data-read="think/evaluation"> このページを読んだ（ブラウザに記録）</label>
+<nav class="prev-next" aria-label="前後のページ"><a class="pn prev" href="../think/choose-method.html"><small>前へ</small>手法の選び方</a><a class="pn next" href="../think/when-stuck.html"><small>次へ</small>詰まったときの問いリスト</a></nav>
+</article>
+<nav class="toc" aria-label="このページの目次"><p>このページの目次</p><ul><li class="toc-2"><a href="#two">2つの「良さ」を分ける</a></li><li class="toc-2"><a href="#future">途中の状態には「見込み」を足す</a></li><li class="toc-3"><a href="#order">先にそろえるべきものを評価する</a></li><li class="toc-2"><a href="#penalty">制約違反をどう扱うか</a></li><li class="toc-2"><a href="#tiebreak">同点の比べ方（タイブレーク）</a></li><li class="toc-2"><a href="#resolution">評価の「細かさ」を上げる</a></li><li class="toc-2"><a href="#check">評価関数のチェックリスト</a></li></ul></nav>
+</main>
+</div>
+<footer class="footer"><p>AHC 道しるべ — 生成AI（Claude）が作成した学習資料です。コンテスト中に使う前に <a href="../start/ai-rules.html">AI利用ルール</a> を確認してください。</p><p>build 2026-12-01 · <a href="https://github.com/cuahohmasin-hash/Kyopro_library_by-siooisi" target="_blank" rel="noopener">GitHub</a></p></footer>
+<div id="tip" class="tip-pop" role="tooltip" hidden></div>
+</body>
+</html>

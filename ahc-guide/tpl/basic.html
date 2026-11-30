@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="パラメータ・タイマー・xorshift乱数・入力・貪欲・山登り・出力とログを1ファイルにまとめたAHCの骨組み。書き換える場所の説明つき。">
+<meta name="generator" content="ahc-guide build.py">
+<title>基本骨組み（basic.cpp） | AHC 道しるべ</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script>try{var t=localStorage.getItem('ahcg-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../assets/app.js" defer></script>
+</head>
+<body data-page="tpl/basic" data-root="../">
+<a class="skip" href="#main">本文へ移動</a>
+<header class="topbar">
+<button type="button" class="icon-btn menu-btn" aria-label="メニューを開閉" aria-expanded="false" aria-controls="sidebar">☰</button>
+<a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">道</span><span class="brand-text">AHC 道しるべ<small>ヒューリスティックの考え方と手順</small></span></a>
+<div class="search"><input type="search" id="q" placeholder="検索（/ で移動）例: 焼きなまし 温度" autocomplete="off" aria-label="サイト内検索" aria-controls="search-results"><div id="search-results" class="search-results" role="listbox" hidden></div></div>
+<button type="button" class="icon-btn theme-btn" aria-label="ライト/ダーク切り替え" title="ライト/ダーク切り替え">◐</button>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="サイトの目次"><a class="side-home" href="../index.html">トップ</a>
+<details class="side-sec" data-sec="start"><summary>はじめに</summary><ul><li><a href="../start/what-is-ahc.html" data-page="start/what-is-ahc">AHCとは</a></li><li><a href="../start/ai-rules.html" data-page="start/ai-rules">AI利用ルール（必読）</a></li><li><a href="../start/setup.html" data-page="start/setup">環境構築・ローカル実行</a></li><li><a href="../start/roadmap.html" data-page="start/roadmap">学習ロードマップ</a></li></ul></details>
+<details class="side-sec" data-sec="think"><summary>考え方・進め方</summary><ul><li><a href="../think/process.html" data-page="think/process">段階的な思考の道筋</a></li><li><a href="../think/read-problem.html" data-page="think/read-problem">問題の読み方・得点分析</a></li><li><a href="../think/choose-method.html" data-page="think/choose-method">手法の選び方</a></li><li><a href="../think/evaluation.html" data-page="think/evaluation">評価関数の作り方</a></li><li><a href="../think/when-stuck.html" data-page="think/when-stuck">詰まったときの問いリスト</a></li><li><a href="../think/review.html" data-page="think/review">コンテスト後の復習</a></li></ul></details>
+<details class="side-sec" data-sec="learn"><summary>教科書・基礎</summary><ul><li><a href="../learn/baseline.html" data-page="learn/baseline">有効な解を出す</a></li><li><a href="../learn/greedy.html" data-page="learn/greedy">貪欲法</a></li><li><a href="../learn/time-random.html" data-page="learn/time-random">時間管理と乱数</a></li><li><a href="../learn/hill-climbing.html" data-page="learn/hill-climbing">山登り法</a></li><li><a href="../learn/simulated-annealing.html" data-page="learn/simulated-annealing">焼きなまし法</a></li><li><a href="../learn/sa-tuning.html" data-page="learn/sa-tuning">焼きなましの調整</a></li><li><a href="../learn/beam-search.html" data-page="learn/beam-search">ビームサーチ</a></li><li><a href="../learn/beam-advanced.html" data-page="learn/beam-advanced">ビームサーチの改善</a></li><li><a href="../learn/multistart-chokudai.html" data-page="learn/multistart-chokudai">多点スタート・chokudaiサーチ</a></li><li><a href="../learn/incremental.html" data-page="learn/incremental">差分計算と巻き戻し</a></li><li><a href="../learn/speedup.html" data-page="learn/speedup">高速化の基本</a></li><li><a href="../learn/experiments.html" data-page="learn/experiments">実験の回し方</a></li></ul></details>
+<details class="side-sec" data-sec="adv"><summary>教科書・応用</summary><ul><li><a href="../adv/lns.html" data-page="adv/lns">破壊再構築（LNS）</a></li><li><a href="../adv/routing.html" data-page="adv/routing">経路・巡回の問題</a></li><li><a href="../adv/grid.html" data-page="adv/grid">グリッド問題の典型</a></li><li><a href="../adv/estimation.html" data-page="adv/estimation">推定・インタラクティブ問題</a></li><li><a href="../adv/exact-subproblem.html" data-page="adv/exact-subproblem">部分問題を厳密に解く</a></li><li><a href="../adv/turn-based.html" data-page="adv/turn-based">ターン制・オンライン問題</a></li></ul></details>
+<details class="side-sec" data-sec="contest"><summary>コンテスト中</summary><ul><li><a href="../contest/short-playbook.html" data-page="contest/short-playbook">短期の手順書（4時間）</a></li><li><a href="../contest/long-playbook.html" data-page="contest/long-playbook">長期の手順書（約10日）</a></li><li><a href="../contest/submit-check.html" data-page="contest/submit-check">提出前チェックリスト</a></li><li><a href="../contest/reverse-index.html" data-page="contest/reverse-index">困ったときの逆引き</a></li></ul></details>
+<details class="side-sec" data-sec="tpl" open><summary>C++テンプレ</summary><ul><li><a href="../tpl/index.html" data-page="tpl/index">テンプレ一覧と注意</a></li><li><a href="../tpl/basic.html" data-page="tpl/basic" aria-current="page">基本骨組み</a></li><li><a href="../tpl/sa.html" data-page="tpl/sa">焼きなましテンプレ</a></li><li><a href="../tpl/beam.html" data-page="tpl/beam">ビームサーチテンプレ</a></li></ul></details>
+<details class="side-sec" data-sec="problems"><summary>過去問</summary><ul><li><a href="../problems/index.html" data-page="problems/index">過去問カタログ</a></li><li><a href="../problems/practice.html" data-page="problems/practice">手法別の練習セット</a></li></ul></details>
+<details class="side-sec" data-sec="retro"><summary>自分のAHC振り返り</summary><ul><li><a href="../retro/index.html" data-page="retro/index">振り返りの一覧</a></li><li><a href="../retro/ahc046.html" data-page="retro/ahc046">AHC046 Skating with Blocks</a></li><li><a href="../retro/ahc063.html" data-page="retro/ahc063">AHC063 Colorful Ouroboros</a></li><li><a href="../retro/ahc064.html" data-page="retro/ahc064">AHC064 Non-Crossing Railcar Rearrangement</a></li><li><a href="../retro/ahc065.html" data-page="retro/ahc065">AHC065 Conveyor Design</a></li><li><a href="../retro/ahc066.html" data-page="retro/ahc066">AHC066 Macro Controller</a></li><li><a href="../retro/ahc067.html" data-page="retro/ahc067">AHC067 Castle Renovation with Linked Doors</a></li><li><a href="../retro/ahc068.html" data-page="retro/ahc068">AHC068 Rectangle Swap</a></li><li><a href="../retro/ahc069.html" data-page="retro/ahc069">AHC069 Picnic</a></li><li><a href="../retro/ahc071.html" data-page="retro/ahc071">AHC071 Brick Cover</a></li><li><a href="../retro/ahc072.html" data-page="retro/ahc072">AHC072 Somersault Slimes</a></li><li><a href="../retro/ahc073.html" data-page="retro/ahc073">AHC073 Circles of Inversion</a></li><li><a href="../retro/ahc074.html" data-page="retro/ahc074">AHC074 Layered Barcode Display</a></li><li><a href="../retro/ahc075.html" data-page="retro/ahc075">AHC075 Testcase Generation</a></li></ul></details>
+<details class="side-sec" data-sec="ref"><summary>資料</summary><ul><li><a href="../ref/resources.html" data-page="ref/resources">学習資料リンク集</a></li><li><a href="../ref/glossary.html" data-page="ref/glossary">用語集</a></li><li><a href="../ref/about.html" data-page="ref/about">このサイトについて</a></li></ul></details></aside>
+<main id="main" tabindex="-1">
+<article class="content">
+<p class="crumbs"><a href="../index.html">トップ</a> › C++テンプレ</p>
+<h1>基本骨組み（basic.cpp）</h1>
+<p class="page-meta">入門 · 読む目安 10分</p>
+<p class="lead">AHC で毎回使う部品をまとめた骨組みです。例題は「N 個の数を2グループに分け、和の差を小さくする」架空の問題で、貪欲 → 山登りの流れが入っています。</p>
+
+<h2 id="rewrite"><a class="anchor" href="#rewrite" aria-hidden="true">#</a>書き換える場所</h2>
+<ol class="steps">
+<li><code>Input</code> と <code>read_input</code>：問題の入力形式に合わせる。</li>
+<li><code>Solver</code> のメンバ：解を表す変数と、差分計算のための集計値。</li>
+<li><code>greedy</code>：最初の有効な解。</li>
+<li><code>hill_climb</code>：近傍と差分計算（不要なら消す）。</li>
+<li><code>output</code>：出力形式。<code>Score =</code> のログは残す。</li>
+<li>先頭の <code>// 公開URL:</code> を、公開したファイルの URL にする。</li>
+</ol>
+
+<h2 id="code"><a class="anchor" href="#code" aria-hidden="true">#</a>全体</h2>
+<div class="codeblock" data-lang="cpp"><div class="code-bar"><span class="code-title">templates/basic.cpp</span><span class="code-actions"><a class="code-file" href="../templates/basic.cpp">ファイルを開く</a><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code><span class="tk-c">// AHC 道しるべ テンプレ: basic.cpp — AHC の基本骨組み（パラメータ・タイマー・乱数・入出力・ログ）</span>
+<span class="tk-c">//</span>
+<span class="tk-c">// 例題（説明用の架空の問題）:</span>
+<span class="tk-c">//   N 個の正整数 a_i を 2 つのグループに分け、グループの和の差 |S0 - S1| を最小化する。</span>
+<span class="tk-c">//   入力:  N  /  a_0 a_1 ... a_{N-1}</span>
+<span class="tk-c">//   出力:  各 i のグループ番号 (0 または 1) を空白区切りで 1 行</span>
+<span class="tk-c">//</span>
+<span class="tk-c">// 流れ: 入力 → 貪欲で初期解 → 時間いっぱい山登り → 出力。標準エラーに Score を出す。</span>
+<span class="tk-c">// 自分の問題に使うときに書き換える場所: Input / read_input / Solver の中身 / output</span>
+<span class="tk-c">//</span>
+<span class="tk-c">// 作成: 生成AI（Claude）。開催中の AHC で使う場合は、コンテスト開始前に公開済みであることを確認し、</span>
+<span class="tk-c">//       提出コードのこの部分に公開URLを書くこと（サイトの「AI利用ルール」ページ参照）。</span>
+<span class="tk-c">// 公開URL: https://github.com/cuahohmasin-hash/Kyopro_library_by-siooisi/blob/main/ahc-guide/templates/basic.cpp</span>
+<span class="tk-p">#include &lt;bits/stdc++.h&gt;</span>
+<span class="tk-k">using</span> <span class="tk-k">namespace</span> std;
+<span class="tk-k">using</span> <span class="tk-t">ll</span> = <span class="tk-k">long</span> <span class="tk-k">long</span>;
+
+<span class="tk-c">// 調整したい値は 1 か所に集める（あとで変えやすい・実験しやすい）</span>
+<span class="tk-k">namespace</span> param {
+<span class="tk-k">constexpr</span> <span class="tk-k">double</span> TIME_LIMIT = <span class="tk-n">1.80</span>;  <span class="tk-c">// 秒。実行時間制限 2 秒なら 1.8〜1.9 秒くらいで止める</span>
+<span class="tk-k">constexpr</span> <span class="tk-t">uint64_t</span> SEED = <span class="tk-n">12345</span>;     <span class="tk-c">// 乱数の種。固定すると毎回同じ結果になり、比較しやすい</span>
+}  <span class="tk-c">// namespace param</span>
+
+<span class="tk-c">// 経過時間を測る。steady_clock は時刻合わせの影響を受けない時計</span>
+<span class="tk-k">struct</span> Timer {
+    chrono::steady_clock::time_point start = chrono::steady_clock::now();
+    <span class="tk-k">double</span> elapsed() <span class="tk-k">const</span> {  <span class="tk-c">// 開始からの経過秒</span>
+        <span class="tk-k">return</span> chrono::duration&lt;<span class="tk-k">double</span>&gt;(chrono::steady_clock::now() - start).count();
+    }
+};
+<span class="tk-c">// グローバルに置くとプログラム開始と同時に動き出す（入力の読み込み時間も含めて測れる）</span>
+Timer timer;
+
+<span class="tk-c">// xorshift64（Marsaglia）: とても速い乱数。焼きなましなどで何千万回も呼ぶので速さが大事</span>
+<span class="tk-k">struct</span> Rng {
+    <span class="tk-t">uint64_t</span> x;
+    <span class="tk-k">explicit</span> Rng(<span class="tk-t">uint64_t</span> seed) : x(seed ? seed : <span class="tk-n">88172645463325252ULL</span>) {}
+    <span class="tk-t">uint64_t</span> next() {
+        x ^= x &lt;&lt; <span class="tk-n">13</span>;
+        x ^= x &gt;&gt; <span class="tk-n">7</span>;
+        x ^= x &lt;&lt; <span class="tk-n">17</span>;
+        <span class="tk-k">return</span> x;
+    }
+    <span class="tk-c">// [0, n) の整数（掛け算で範囲に縮める。% より速く偏りも小さい）</span>
+    <span class="tk-k">int</span> next_int(<span class="tk-k">int</span> n) { <span class="tk-k">return</span> <span class="tk-k">int</span>((<span class="tk-k">unsigned</span> __int128)next() * <span class="tk-t">uint64_t</span>(n) &gt;&gt; <span class="tk-n">64</span>); }
+    <span class="tk-c">// [lo, hi] の整数</span>
+    <span class="tk-k">int</span> next_int(<span class="tk-k">int</span> lo, <span class="tk-k">int</span> hi) { <span class="tk-k">return</span> lo + next_int(hi - lo + <span class="tk-n">1</span>); }
+    <span class="tk-c">// [0, 1) の実数</span>
+    <span class="tk-k">double</span> next_double() { <span class="tk-k">return</span> <span class="tk-k">double</span>(next() &gt;&gt; <span class="tk-n">11</span>) * (<span class="tk-n">1.0</span> / <span class="tk-n">9007199254740992.0</span>); }
+};
+
+<span class="tk-k">struct</span> Input {
+    <span class="tk-k">int</span> n = <span class="tk-n">0</span>;
+    <span class="tk-t">vector</span>&lt;<span class="tk-t">ll</span>&gt; a;
+};
+
+Input read_input() {
+    Input in;
+    cin &gt;&gt; in.n;
+    in.a.resize(in.n);
+    <span class="tk-k">for</span> (<span class="tk-k">auto</span>&amp; v : in.a) cin &gt;&gt; v;
+    <span class="tk-k">return</span> in;
+}
+
+<span class="tk-k">struct</span> Solver {
+    <span class="tk-k">const</span> Input&amp; in;
+    Rng rng{param::SEED};
+    <span class="tk-t">vector</span>&lt;<span class="tk-k">int</span>&gt; group;  <span class="tk-c">// group[i] = 0 または 1（解そのもの）</span>
+    <span class="tk-t">ll</span> sum[<span class="tk-n">2</span>] = {<span class="tk-n">0</span>, <span class="tk-n">0</span>};  <span class="tk-c">// 各グループの和（差分計算のために持っておく）</span>
+
+    <span class="tk-k">explicit</span> Solver(<span class="tk-k">const</span> Input&amp; in_) : in(in_) {}
+
+    <span class="tk-t">ll</span> cost() <span class="tk-k">const</span> { <span class="tk-k">return</span> llabs(sum[<span class="tk-n">0</span>] - sum[<span class="tk-n">1</span>]); }  <span class="tk-c">// 小さいほど良い</span>
+
+    <span class="tk-c">// 貪欲: 大きい数から順に、いま和が小さい方のグループへ入れる</span>
+    <span class="tk-k">void</span> greedy() {
+        <span class="tk-t">vector</span>&lt;<span class="tk-k">int</span>&gt; order(in.n);
+        iota(order.begin(), order.end(), <span class="tk-n">0</span>);
+        sort(order.begin(), order.end(), [&amp;](<span class="tk-k">int</span> i, <span class="tk-k">int</span> j) { <span class="tk-k">return</span> in.a[i] &gt; in.a[j]; });
+        group.assign(in.n, <span class="tk-n">0</span>);
+        <span class="tk-k">for</span> (<span class="tk-k">int</span> i : order) {
+            <span class="tk-k">int</span> g = (sum[<span class="tk-n">0</span>] &lt;= sum[<span class="tk-n">1</span>]) ? <span class="tk-n">0</span> : <span class="tk-n">1</span>;
+            group[i] = g;
+            sum[g] += in.a[i];
+        }
+    }
+
+    <span class="tk-c">// 山登り: 「1個を反対へ移す」か「2個を入れ替える」をランダムに試し、悪くならなければ採用</span>
+    <span class="tk-k">void</span> hill_climb() {
+        <span class="tk-t">ll</span> iter = <span class="tk-n">0</span>, accepted = <span class="tk-n">0</span>;
+        <span class="tk-k">while</span> (<span class="tk-k">true</span>) {
+            <span class="tk-c">// 時計を見るのも時間がかかるので 128 回に 1 回だけ見る</span>
+            <span class="tk-k">if</span> ((iter &amp; <span class="tk-n">127</span>) == <span class="tk-n">0</span> &amp;&amp; timer.elapsed() &gt; param::TIME_LIMIT) <span class="tk-k">break</span>;
+            ++iter;
+            <span class="tk-k">if</span> (rng.next_int(<span class="tk-n">2</span>) == <span class="tk-n">0</span>) {
+                <span class="tk-c">// 近傍1: i を反対のグループへ移す</span>
+                <span class="tk-k">int</span> i = rng.next_int(in.n);
+                <span class="tk-k">int</span> g = group[i];
+                <span class="tk-t">ll</span> a = in.a[i];
+                <span class="tk-t">ll</span> new_cost = llabs((sum[g] - a) - (sum[<span class="tk-n">1</span> - g] + a));  <span class="tk-c">// 差分だけで新しいコストが分かる</span>
+                <span class="tk-k">if</span> (new_cost &lt;= cost()) {  <span class="tk-c">// 同点も受け入れると、平らな所を動き回れる</span>
+                    sum[g] -= a;
+                    sum[<span class="tk-n">1</span> - g] += a;
+                    group[i] = <span class="tk-n">1</span> - g;
+                    ++accepted;
+                }
+            } <span class="tk-k">else</span> {
+                <span class="tk-c">// 近傍2: 違うグループにいる i と j を入れ替える</span>
+                <span class="tk-k">int</span> i = rng.next_int(in.n), j = rng.next_int(in.n);
+                <span class="tk-k">int</span> gi = group[i], gj = group[j];
+                <span class="tk-k">if</span> (gi == gj) <span class="tk-k">continue</span>;
+                <span class="tk-t">ll</span> d = in.a[j] - in.a[i];  <span class="tk-c">// グループ gi の和は d だけ増え、gj は d だけ減る</span>
+                <span class="tk-t">ll</span> new_cost = llabs((sum[gi] + d) - (sum[gj] - d));
+                <span class="tk-k">if</span> (new_cost &lt;= cost()) {
+                    sum[gi] += d;
+                    sum[gj] -= d;
+                    swap(group[i], group[j]);
+                    ++accepted;
+                }
+            }
+        }
+        cerr &lt;&lt; <span class="tk-s">&quot;iterations = &quot;</span> &lt;&lt; iter &lt;&lt; <span class="tk-s">&quot;, accepted = &quot;</span> &lt;&lt; accepted &lt;&lt; <span class="tk-s">&#x27;\n&#x27;</span>;
+    }
+
+    <span class="tk-k">void</span> solve() {
+        greedy();
+        cerr &lt;&lt; <span class="tk-s">&quot;greedy cost = &quot;</span> &lt;&lt; cost() &lt;&lt; <span class="tk-s">&#x27;\n&#x27;</span>;
+        hill_climb();
+        cerr &lt;&lt; <span class="tk-s">&quot;final cost  = &quot;</span> &lt;&lt; cost() &lt;&lt; <span class="tk-s">&#x27;\n&#x27;</span>;
+    }
+
+    <span class="tk-k">void</span> output() <span class="tk-k">const</span> {
+        <span class="tk-k">for</span> (<span class="tk-k">int</span> i = <span class="tk-n">0</span>; i &lt; in.n; ++i) cout &lt;&lt; group[i] &lt;&lt; (i + <span class="tk-n">1</span> == in.n ? <span class="tk-s">&#x27;\n&#x27;</span> : <span class="tk-s">&#x27; &#x27;</span>);
+        <span class="tk-c">// ローカルの集計スクリプトが拾えるように、スコアは標準エラーに決まった形で出す</span>
+        cerr &lt;&lt; <span class="tk-s">&quot;Score = &quot;</span> &lt;&lt; cost() &lt;&lt; <span class="tk-s">&#x27;\n&#x27;</span>;
+        cerr &lt;&lt; <span class="tk-s">&quot;Time = &quot;</span> &lt;&lt; timer.elapsed() &lt;&lt; <span class="tk-s">&#x27;\n&#x27;</span>;
+    }
+};
+
+<span class="tk-k">int</span> main() {
+    ios::sync_with_stdio(<span class="tk-k">false</span>);
+    cin.tie(<span class="tk-k">nullptr</span>);
+    Input in = read_input();
+    Solver solver(in);
+    solver.solve();
+    solver.output();
+    <span class="tk-k">return</span> <span class="tk-n">0</span>;
+}</code></pre></div>
+
+<h2 id="result"><a class="anchor" href="#result" aria-hidden="true">#</a>実行結果</h2>
+<div class="codeblock" data-lang="text"><div class="code-bar"><span class="code-title">tests/basic.in（N=100, a_i ≤ 10^9）</span><span class="code-actions"><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code>greedy cost = 6875838
+iterations = 171639552, accepted = 5
+final cost  = 1209276
+Score = 1209276
+Time = 1.80005</code></pre></div>
+<p>山登りは 1.7 億回試して 5 回しか改善できず、局所最適で止まっています。この「止まる」様子が、<a href="../learn/hill-climbing.html#stuck">山登り法の章</a>と<a href="../learn/simulated-annealing.html">焼きなまし法の章</a>の出発点です。</p>
+
+<h2 id="parts"><a class="anchor" href="#parts" aria-hidden="true">#</a>部品の説明</h2>
+<ul>
+<li><code>param</code>：調整したい値を1か所に集める。<a href="../learn/time-random.html">時間管理と乱数</a></li>
+<li><code>Timer</code>：グローバルに置き、プログラム開始時から測る。</li>
+<li><code>Rng</code>：xorshift64。<code>next_int(n)</code> は [0, n)、<code>next_double()</code> は [0, 1)。</li>
+<li>時計を見るのは 128 回に 1 回（<code>(iter &amp; 127) == 0</code>）。</li>
+</ul>
+
+<label class="read-mark"><input type="checkbox" data-read="tpl/basic"> このページを読んだ（ブラウザに記録）</label>
+<nav class="prev-next" aria-label="前後のページ"><a class="pn prev" href="../tpl/index.html"><small>前へ</small>C++テンプレの使い方</a><a class="pn next" href="../tpl/sa.html"><small>次へ</small>焼きなましテンプレ（sa_tsp.cpp / sa_skeleton.cpp）</a></nav>
+</article>
+<nav class="toc" aria-label="このページの目次"><p>このページの目次</p><ul><li class="toc-2"><a href="#rewrite">書き換える場所</a></li><li class="toc-2"><a href="#code">全体</a></li><li class="toc-2"><a href="#result">実行結果</a></li><li class="toc-2"><a href="#parts">部品の説明</a></li></ul></nav>
+</main>
+</div>
+<footer class="footer"><p>AHC 道しるべ — 生成AI（Claude）が作成した学習資料です。コンテスト中に使う前に <a href="../start/ai-rules.html">AI利用ルール</a> を確認してください。</p><p>build 2026-12-01 · <a href="https://github.com/cuahohmasin-hash/Kyopro_library_by-siooisi" target="_blank" rel="noopener">GitHub</a></p></footer>
+<div id="tip" class="tip-pop" role="tooltip" hidden></div>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="何度も初めからやり直す多点スタートと、幅を決めずに時間いっぱい深さごとの優先度付きキューから展開する chokudai サーチ。">
+<meta name="generator" content="ahc-guide build.py">
+<title>多点スタートと chokudai サーチ | AHC 道しるべ</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script>try{var t=localStorage.getItem('ahcg-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../assets/app.js" defer></script>
+</head>
+<body data-page="learn/multistart-chokudai" data-root="../">
+<a class="skip" href="#main">本文へ移動</a>
+<header class="topbar">
+<button type="button" class="icon-btn menu-btn" aria-label="メニューを開閉" aria-expanded="false" aria-controls="sidebar">☰</button>
+<a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">道</span><span class="brand-text">AHC 道しるべ<small>ヒューリスティックの考え方と手順</small></span></a>
+<div class="search"><input type="search" id="q" placeholder="検索（/ で移動）例: 焼きなまし 温度" autocomplete="off" aria-label="サイト内検索" aria-controls="search-results"><div id="search-results" class="search-results" role="listbox" hidden></div></div>
+<button type="button" class="icon-btn theme-btn" aria-label="ライト/ダーク切り替え" title="ライト/ダーク切り替え">◐</button>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="サイトの目次"><a class="side-home" href="../index.html">トップ</a>
+<details class="side-sec" data-sec="start"><summary>はじめに</summary><ul><li><a href="../start/what-is-ahc.html" data-page="start/what-is-ahc">AHCとは</a></li><li><a href="../start/ai-rules.html" data-page="start/ai-rules">AI利用ルール（必読）</a></li><li><a href="../start/setup.html" data-page="start/setup">環境構築・ローカル実行</a></li><li><a href="../start/roadmap.html" data-page="start/roadmap">学習ロードマップ</a></li></ul></details>
+<details class="side-sec" data-sec="think"><summary>考え方・進め方</summary><ul><li><a href="../think/process.html" data-page="think/process">段階的な思考の道筋</a></li><li><a href="../think/read-problem.html" data-page="think/read-problem">問題の読み方・得点分析</a></li><li><a href="../think/choose-method.html" data-page="think/choose-method">手法の選び方</a></li><li><a href="../think/evaluation.html" data-page="think/evaluation">評価関数の作り方</a></li><li><a href="../think/when-stuck.html" data-page="think/when-stuck">詰まったときの問いリスト</a></li><li><a href="../think/review.html" data-page="think/review">コンテスト後の復習</a></li></ul></details>
+<details class="side-sec" data-sec="learn" open><summary>教科書・基礎</summary><ul><li><a href="../learn/baseline.html" data-page="learn/baseline">有効な解を出す</a></li><li><a href="../learn/greedy.html" data-page="learn/greedy">貪欲法</a></li><li><a href="../learn/time-random.html" data-page="learn/time-random">時間管理と乱数</a></li><li><a href="../learn/hill-climbing.html" data-page="learn/hill-climbing">山登り法</a></li><li><a href="../learn/simulated-annealing.html" data-page="learn/simulated-annealing">焼きなまし法</a></li><li><a href="../learn/sa-tuning.html" data-page="learn/sa-tuning">焼きなましの調整</a></li><li><a href="../learn/beam-search.html" data-page="learn/beam-search">ビームサーチ</a></li><li><a href="../learn/beam-advanced.html" data-page="learn/beam-advanced">ビームサーチの改善</a></li><li><a href="../learn/multistart-chokudai.html" data-page="learn/multistart-chokudai" aria-current="page">多点スタート・chokudaiサーチ</a></li><li><a href="../learn/incremental.html" data-page="learn/incremental">差分計算と巻き戻し</a></li><li><a href="../learn/speedup.html" data-page="learn/speedup">高速化の基本</a></li><li><a href="../learn/experiments.html" data-page="learn/experiments">実験の回し方</a></li></ul></details>
+<details class="side-sec" data-sec="adv"><summary>教科書・応用</summary><ul><li><a href="../adv/lns.html" data-page="adv/lns">破壊再構築（LNS）</a></li><li><a href="../adv/routing.html" data-page="adv/routing">経路・巡回の問題</a></li><li><a href="../adv/grid.html" data-page="adv/grid">グリッド問題の典型</a></li><li><a href="../adv/estimation.html" data-page="adv/estimation">推定・インタラクティブ問題</a></li><li><a href="../adv/exact-subproblem.html" data-page="adv/exact-subproblem">部分問題を厳密に解く</a></li><li><a href="../adv/turn-based.html" data-page="adv/turn-based">ターン制・オンライン問題</a></li></ul></details>
+<details class="side-sec" data-sec="contest"><summary>コンテスト中</summary><ul><li><a href="../contest/short-playbook.html" data-page="contest/short-playbook">短期の手順書（4時間）</a></li><li><a href="../contest/long-playbook.html" data-page="contest/long-playbook">長期の手順書（約10日）</a></li><li><a href="../contest/submit-check.html" data-page="contest/submit-check">提出前チェックリスト</a></li><li><a href="../contest/reverse-index.html" data-page="contest/reverse-index">困ったときの逆引き</a></li></ul></details>
+<details class="side-sec" data-sec="tpl"><summary>C++テンプレ</summary><ul><li><a href="../tpl/index.html" data-page="tpl/index">テンプレ一覧と注意</a></li><li><a href="../tpl/basic.html" data-page="tpl/basic">基本骨組み</a></li><li><a href="../tpl/sa.html" data-page="tpl/sa">焼きなましテンプレ</a></li><li><a href="../tpl/beam.html" data-page="tpl/beam">ビームサーチテンプレ</a></li></ul></details>
+<details class="side-sec" data-sec="problems"><summary>過去問</summary><ul><li><a href="../problems/index.html" data-page="problems/index">過去問カタログ</a></li><li><a href="../problems/practice.html" data-page="problems/practice">手法別の練習セット</a></li></ul></details>
+<details class="side-sec" data-sec="retro"><summary>自分のAHC振り返り</summary><ul><li><a href="../retro/index.html" data-page="retro/index">振り返りの一覧</a></li><li><a href="../retro/ahc046.html" data-page="retro/ahc046">AHC046 Skating with Blocks</a></li><li><a href="../retro/ahc063.html" data-page="retro/ahc063">AHC063 Colorful Ouroboros</a></li><li><a href="../retro/ahc064.html" data-page="retro/ahc064">AHC064 Non-Crossing Railcar Rearrangement</a></li><li><a href="../retro/ahc065.html" data-page="retro/ahc065">AHC065 Conveyor Design</a></li><li><a href="../retro/ahc066.html" data-page="retro/ahc066">AHC066 Macro Controller</a></li><li><a href="../retro/ahc067.html" data-page="retro/ahc067">AHC067 Castle Renovation with Linked Doors</a></li><li><a href="../retro/ahc068.html" data-page="retro/ahc068">AHC068 Rectangle Swap</a></li><li><a href="../retro/ahc069.html" data-page="retro/ahc069">AHC069 Picnic</a></li><li><a href="../retro/ahc071.html" data-page="retro/ahc071">AHC071 Brick Cover</a></li><li><a href="../retro/ahc072.html" data-page="retro/ahc072">AHC072 Somersault Slimes</a></li><li><a href="../retro/ahc073.html" data-page="retro/ahc073">AHC073 Circles of Inversion</a></li><li><a href="../retro/ahc074.html" data-page="retro/ahc074">AHC074 Layered Barcode Display</a></li><li><a href="../retro/ahc075.html" data-page="retro/ahc075">AHC075 Testcase Generation</a></li></ul></details>
+<details class="side-sec" data-sec="ref"><summary>資料</summary><ul><li><a href="../ref/resources.html" data-page="ref/resources">学習資料リンク集</a></li><li><a href="../ref/glossary.html" data-page="ref/glossary">用語集</a></li><li><a href="../ref/about.html" data-page="ref/about">このサイトについて</a></li></ul></details></aside>
+<main id="main" tabindex="-1">
+<article class="content">
+<p class="crumbs"><a href="../index.html">トップ</a> › 教科書・基礎</p>
+<h1>多点スタートと chokudai サーチ</h1>
+<p class="page-meta">基礎 · 読む目安 15分</p>
+<p class="lead">探索が速く終わって時間が余るとき、その時間を使う方法が2つあります。<strong>初めから何度もやり直す</strong>多点スタートと、<strong>ビームサーチを時間いっぱい少しずつ広げる</strong> chokudai サーチです。</p>
+
+<div class="keypoints"><p class="kp-title">この章で分かること</p><ul>
+<li>多点スタートの形と、使いどころ</li>
+<li>chokudai サーチの仕組みと、ビームサーチとの違い</li>
+<li>例題での結果（ビーム 370 点 → chokudai 390 点）</li>
+</ul></div>
+
+<h2 id="multistart"><a class="anchor" href="#multistart" aria-hidden="true">#</a>多点スタート</h2>
+<p><a class="term" href="../ref/glossary.html#g-multistart" data-tip="乱数を変えて初めから何度もやり直し、一番良い結果を使う方法。">多点スタート</a>は、乱数を変えて貪欲や山登りを何度も最初からやり直し、一番良い結果を使う方法です。</p>
+<div class="codeblock" data-lang="cpp"><div class="code-bar"><span class="code-title">多点スタートの形</span><span class="code-actions"><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code>Solution best;
+<span class="tk-k">for</span> (<span class="tk-k">int</span> run = <span class="tk-n">0</span>; timer.elapsed() &lt; TIME_LIMIT; ++run) {
+    Rng rng(seed + run);              <span class="tk-c">// 毎回違う乱数</span>
+    Solution s = greedy(rng);         <span class="tk-c">// 乱択した貪欲</span>
+    hill_climb(s, short_time);        <span class="tk-c">// 短い山登りで磨く（任意）</span>
+    <span class="tk-k">if</span> (s.score &gt; best.score) best = s;
+}</code></pre></div>
+<ul>
+<li>1回が速い（数ミリ秒）ときに効く。</li>
+<li>焼きなましを何回も短く回すより、1回を長く回す方が良いことが多い。多点にするのは、焼きなましがすぐ同じ所に落ち着いてしまうときや、ケースごとに当たり外れが大きいとき。</li>
+<li>「いくつかの戦略（評価の重み）を全部試して一番良い結果を使う」のも同じ考え方です。どの戦略が何回勝ったかをログに出すと、要らない戦略を削れます。</li>
+</ul>
+
+<h2 id="chokudai"><a class="anchor" href="#chokudai" aria-hidden="true">#</a>chokudai サーチ</h2>
+<p><a class="term" href="../ref/glossary.html#g-chokudai" data-tip="深さごとの優先度付きキューから1つずつ取り出して展開することを、時間いっぱい繰り返す探索。">chokudaiサーチ</a>は、AtCoder 社長の chokudai さんが紹介したことで知られる探索です。深さごとに<strong>優先度付きキュー</strong>を持ち、次を時間いっぱい繰り返します。</p>
+<ol class="steps">
+<li>深さ 0 のキューに初期状態を入れる。</li>
+<li>深さ 0, 1, 2, …, T−1 の順に、各キューから<strong>一番良い状態を1つ</strong>取り出して展開し、子を次の深さのキューに入れる。</li>
+<li>時間があれば 2 に戻る（2周目は、各深さで「2番目に良い」状態が展開される）。</li>
+</ol>
+<p>1周するたびに、ビーム幅が 1 ずつ増えたビームサーチを継ぎ足していくような動きになります。幅を決めなくても、<strong>時間に合わせて自然に探索量が決まる</strong>のが長所です。</p>
+<div class="codeblock" data-lang="cpp"><div class="code-bar"><span class="code-title">templates/beam_grid.cpp — chokudai</span><span class="code-actions"><a class="code-file" href="../templates/beam_grid.cpp">ファイルを開く</a><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></span></div><pre class="code"><code><span class="tk-c">// chokudaiサーチ: 深さごとに優先度付きキューを持ち、「各深さから 1 個ずつ取り出して展開」を</span>
+<span class="tk-c">// 時間いっぱい繰り返す。幅を決めなくてよく、時間に合わせて自然に探索量が決まる。</span>
+<span class="tk-t">string</span> solve_chokudai() {
+    <span class="tk-k">struct</span> Node {
+        State s;
+        <span class="tk-k">int</span> parent, dir;
+    };
+    <span class="tk-t">vector</span>&lt;Node&gt; pool;  <span class="tk-c">// 全ノード（親をたどって復元するので消さない）</span>
+    pool.reserve(<span class="tk-n">1</span> &lt;&lt; <span class="tk-n">20</span>);
+    pool.push_back({initial_state(), -<span class="tk-n">1</span>, -<span class="tk-n">1</span>});
+    <span class="tk-k">using</span> Item = <span class="tk-t">pair</span>&lt;<span class="tk-k">long</span> <span class="tk-k">long</span>, <span class="tk-k">int</span>&gt;;  <span class="tk-c">// (評価, ノード番号)</span>
+    <span class="tk-t">vector</span>&lt;<span class="tk-t">priority_queue</span>&lt;Item&gt;&gt; pq(T + <span class="tk-n">1</span>);
+    <span class="tk-t">vector</span>&lt;<span class="tk-t">unordered_set</span>&lt;<span class="tk-t">uint64_t</span>&gt;&gt; seen(T + <span class="tk-n">1</span>);
+    pq[<span class="tk-n">0</span>].push({<span class="tk-n">0</span>, <span class="tk-n">0</span>});
+    <span class="tk-k">int</span> loops = <span class="tk-n">0</span>;
+    <span class="tk-k">while</span> (timer.elapsed() &lt; param::TIME_LIMIT &amp;&amp; pool.size() &lt; param::CHOKUDAI_MAX_NODES) {
+        <span class="tk-k">bool</span> any = <span class="tk-k">false</span>;
+        <span class="tk-k">for</span> (<span class="tk-k">int</span> t = <span class="tk-n">0</span>; t &lt; T; ++t) {
+            <span class="tk-k">if</span> (pq[t].empty()) <span class="tk-k">continue</span>;
+            any = <span class="tk-k">true</span>;
+            <span class="tk-k">int</span> id = pq[t].top().second;
+            pq[t].pop();
+            <span class="tk-k">for</span> (<span class="tk-k">int</span> d = <span class="tk-n">0</span>; d &lt; <span class="tk-n">4</span>; ++d) {
+                <span class="tk-k">const</span> State&amp; ps = pool[id].s;
+                <span class="tk-k">if</span> (!can_move(ps, d)) <span class="tk-k">continue</span>;
+                <span class="tk-t">uint64_t</span> h = next_hash(ps, d);
+                <span class="tk-k">if</span> (!seen[t + <span class="tk-n">1</span>].insert(h).second) <span class="tk-k">continue</span>;
+                State s = ps;
+                apply_move(s, d);
+                pool.push_back({s, id, d});
+                pq[t + <span class="tk-n">1</span>].push({evaluate(s.score), (<span class="tk-k">int</span>)pool.size() - <span class="tk-n">1</span>});
+            }
+        }
+        ++loops;
+        <span class="tk-k">if</span> (!any) <span class="tk-k">break</span>;
+    }
+    <span class="tk-k">int</span> best = pq[T].top().second;
+    cerr &lt;&lt; <span class="tk-s">&quot;chokudai score = &quot;</span> &lt;&lt; pool[best].s.score &lt;&lt; <span class="tk-s">&quot;, loops = &quot;</span> &lt;&lt; loops &lt;&lt; <span class="tk-s">&quot;, nodes = &quot;</span> &lt;&lt; pool.size() &lt;&lt; <span class="tk-s">&#x27;\n&#x27;</span>;
+    <span class="tk-t">string</span> res;
+    <span class="tk-k">for</span> (<span class="tk-k">int</span> id = best; pool[id].parent &gt;= <span class="tk-n">0</span>; id = pool[id].parent) res += DC[pool[id].dir];
+    reverse(res.begin(), res.end());
+    <span class="tk-k">return</span> res;
+}</code></pre></div>
+<ul>
+<li>深さごとに重複除去（<code>seen</code>）をしています。</li>
+<li>全ノードを保存するのでメモリを使います。テンプレでは 150 万ノードで止めています。</li>
+</ul>
+
+<h2 id="result"><a class="anchor" href="#result" aria-hidden="true">#</a>結果</h2>
+<table>
+<thead><tr><th>方法</th><th>得点</th></tr></thead>
+<tbody>
+<tr><td>ビーム幅 1000（0.03 秒）</td><td>370</td></tr>
+<tr><td>ビーム幅 3000（0.07 秒）</td><td>368</td></tr>
+<tr><td>chokudai サーチ（1.8 秒、3725 周、150 万ノード）</td><td>390</td></tr>
+</tbody>
+</table>
+<p>同じ評価関数でも、chokudai サーチは「浅い所でいったん負けた状態」も後の周で展開されるので、ビームより多様な道を試せます。</p>
+
+<h2 id="choose"><a class="anchor" href="#choose" aria-hidden="true">#</a>どれを使うか</h2>
+<table>
+<thead><tr><th>状況</th><th>おすすめ</th></tr></thead>
+<tbody>
+<tr><td>1回の展開が重く、時間内に回せる量が読みにくい</td><td>chokudai サーチ</td></tr>
+<tr><td>幅を決めて安定した結果がほしい</td><td>ビームサーチ（幅は時間で自動調整）</td></tr>
+<tr><td>貪欲が一瞬で終わり、乱数で結果が大きく変わる</td><td>多点スタート</td></tr>
+<tr><td>焼きなましが速く収束し、最後は毎回同じ解になる</td><td>1回を長くするか、壊して作り直す（<a href="../adv/lns.html">破壊再構築</a>）</td></tr>
+</tbody>
+</table>
+<p><a class="contest" href="../problems/index.html#ahc063" data-tip="AHC063 Colorful Ouroboros：ヘビを動かして餌を食べ、好みの色の並びを作る操作回数を小さくする。">AHC063</a> の公式解説の解は、ビームの表を使い回しながら何周もやり直す、chokudai サーチに近い形で上位に入っています。</p>
+
+<label class="read-mark"><input type="checkbox" data-read="learn/multistart-chokudai"> このページを読んだ（ブラウザに記録）</label>
+<nav class="prev-next" aria-label="前後のページ"><a class="pn prev" href="../learn/beam-advanced.html"><small>前へ</small>ビームサーチの改善</a><a class="pn next" href="../learn/incremental.html"><small>次へ</small>差分計算と巻き戻し</a></nav>
+</article>
+<nav class="toc" aria-label="このページの目次"><p>このページの目次</p><ul><li class="toc-2"><a href="#multistart">多点スタート</a></li><li class="toc-2"><a href="#chokudai">chokudai サーチ</a></li><li class="toc-2"><a href="#result">結果</a></li><li class="toc-2"><a href="#choose">どれを使うか</a></li></ul></nav>
+</main>
+</div>
+<footer class="footer"><p>AHC 道しるべ — 生成AI（Claude）が作成した学習資料です。コンテスト中に使う前に <a href="../start/ai-rules.html">AI利用ルール</a> を確認してください。</p><p>build 2026-12-01 · <a href="https://github.com/cuahohmasin-hash/Kyopro_library_by-siooisi" target="_blank" rel="noopener">GitHub</a></p></footer>
+<div id="tip" class="tip-pop" role="tooltip" hidden></div>
+</body>
+</html>
