@@ -1,5 +1,6 @@
 // Library
 // https://github.com/cuahohmasin-hash/Kyopro_library_by-siooisi
+#define _GLIBCXX_ASSERTIONS
 #ifdef LOCAL
 #define _GLIBCXX_DEBUG
 #endif
