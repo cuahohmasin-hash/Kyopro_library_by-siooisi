@@ -287,6 +287,42 @@ template <int m> ostream& operator<<(ostream& os, const atcoder::static_modint<m
 template <int id> istream& operator>>(istream& is, atcoder::dynamic_modint<id>& v) { long long x; is >> x; v = x; return is; }
 template <int id> ostream& operator<<(ostream& os, const atcoder::dynamic_modint<id>& v) { return os << v.val(); }
 
+// min(-1, v.size()) == -1。異種整数は両方を表現できる型で返す（64bit size_t なら int128）。
+// 同型は std::min/max。型を明示すると引数が先に変換され得るので、型推論で呼ぶ。
+namespace minmax_detail {
+template<class T>
+concept Integer = integral<T> || same_as<remove_cv_t<T>, int128> || same_as<remove_cv_t<T>, uint128>;
+
+template<Integer T, Integer U>
+constexpr bool less_than(T a, U b) {
+    if constexpr (numeric_limits<T>::is_signed == numeric_limits<U>::is_signed) return a < b;
+    else if constexpr (numeric_limits<T>::is_signed) return a < 0 || uint128(a) < uint128(b);
+    else return b >= 0 && uint128(a) < uint128(b);
+}
+
+template<Integer T, Integer U>
+struct result {
+    using C = common_type_t<T, U>;
+    // 通常の算術変換で負数が符号なしになる場合だけ広げる。
+    static constexpr bool widen = !numeric_limits<C>::is_signed &&
+        (numeric_limits<T>::is_signed || numeric_limits<U>::is_signed);
+    static_assert(!widen || sizeof(C) < sizeof(int128), "signed and uint128 have no lossless common type");
+    using type = conditional_t<!widen, C, conditional_t<(sizeof(C) < sizeof(ll)), ll, int128>>;
+};
+}
+
+template<minmax_detail::Integer T, minmax_detail::Integer U> requires (!same_as<T, U>)
+constexpr auto min(T a, U b) {
+    using R = typename minmax_detail::result<T, U>::type;
+    return std::min(R(a), R(b));
+}
+
+template<minmax_detail::Integer T, minmax_detail::Integer U> requires (!same_as<T, U>)
+constexpr auto max(T a, U b) {
+    using R = typename minmax_detail::result<T, U>::type;
+    return std::max(R(a), R(b));
+}
+
 #define rep(i, x, limit) for (ll i = (ll)x; i < (ll)limit; i++)
 #define rrep(i, x, limit) for (ll i = (ll)x; i >= (ll)limit; i--)
 #define reps(i, a, b, s) for (long long i = (a); i < (b); i += (s))
@@ -398,8 +434,34 @@ template<typename T> T MAX(const vector<T>& v) { return *max_element(v.begin(), 
 template<typename T> T MIN(const vector<T>& v) { return *min_element(v.begin(), v.end()); }
 template<class T> using min_pq = priority_queue<T, vector<T>, greater<T>>;
 template<class T> using max_pq = priority_queue<T>;
-template<class T> bool chmax(T& a, const T& b) { if (a < b) { a = b; return 1; } return 0; }
-template<class T> bool chmin(T& a, const T& b) { if (a > b) { a = b; return 1; } return 0; }
+// 更新時だけ true。整数の更新値が左辺に収まらない場合は代入前に例外。
+// 実数を含む異種演算は、右辺の全値を左辺の実数型で正確に表せる場合のみ許可。
+namespace minmax_detail {
+template<class T, class U>
+concept Update = (!floating_point<T> && !floating_point<U>) ||
+    (floating_point<T> && (Integer<U> || floating_point<U>) &&
+     numeric_limits<T>::digits >= numeric_limits<U>::digits &&
+     numeric_limits<T>::max_exponent >= numeric_limits<U>::max_exponent);
+
+template<bool Max, class T, class U>
+constexpr bool update(T& a, const U& b) {
+    if constexpr (Integer<T> && Integer<U> && !same_as<T, U>) {
+        if (!(Max ? less_than(a, b) : less_than(b, a))) return false;
+        if (Max ? less_than(numeric_limits<T>::max(), b) : less_than(b, numeric_limits<T>::lowest()))
+            throw out_of_range("chmin/chmax: value does not fit destination");
+        a = static_cast<T>(b);
+    } else {
+        if constexpr (Max) { if (!(a < b)) return false; }
+        else { if (!(a > b)) return false; }
+        a = b;
+    }
+    return true;
+}
+}
+template<class T, class U = T> requires minmax_detail::Update<T, U>
+constexpr bool chmax(T& a, const U& b) { return minmax_detail::update<true>(a, b); }
+template<class T, class U = T> requires minmax_detail::Update<T, U>
+constexpr bool chmin(T& a, const U& b) { return minmax_detail::update<false>(a, b); }
 template<typename T> void uniq(vector<T>& v) { sort(v.begin(), v.end()); v.erase(unique(v.begin(), v.end()), v.end()); }
 template <typename T> void dec(vector<T>& a) { for (auto& x : a) x--; }
 bool in_range(int x, int y, int h, int w) { return x >= 0 && x < h && y >= 0 && y < w; }
