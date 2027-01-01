@@ -363,10 +363,16 @@ struct DA {
     }
 };
 
+// sort(nall(A), ad); / sort(nall(A), da);　setの比較型には AD / DA を指定
+inline constexpr AD ad{};
+inline constexpr DA da{};
+
 #define alp "abcdefghijklmnopqrstuvwxyz"
 #define ALP "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 #define nall(a) a.begin(),a.end()
 #define rall(a) a.rbegin(),a.rend() 
+// 逆順の範囲for（コピーなし）: for (auto x : rview(st)) / for (auto& [k,v] : rview(mp))
+#define rview(a) (::std::views::reverse((a)))
 #define pb push_back
 #define pob pop_back
 #define eb emplace_back
